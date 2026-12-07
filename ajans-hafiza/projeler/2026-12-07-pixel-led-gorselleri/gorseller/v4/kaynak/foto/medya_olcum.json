@@ -1,0 +1,95 @@
+{
+ "02-sahne": {
+  "gama": 0.635,
+  "orijinal_ekran_parlaklik": 64.2,
+  "yeni_ekran_parlaklik": 64.2,
+  "fark_yuzde": 0.0,
+  "gren_sigma": 3.04,
+  "sizma_opaklik": 0.1,
+  "sizma_yaricap": 70
+ },
+ "05-showroom": {
+  "gama": 1.708,
+  "orijinal_ekran_parlaklik": 124.3,
+  "yeni_ekran_parlaklik": 124.3,
+  "fark_yuzde": 0.0,
+  "gren_sigma": 0.27,
+  "sizma_opaklik": 0.14,
+  "sizma_yaricap": 60
+ },
+ "03-kafe-v3.1-arsiv": {
+  "fark_yuzde": -21.8,
+  "yontem": "gama 2.5 (reddedildi)"
+ },
+ "03-kafe": {
+  "yontem": "omuzlu ton egrisi (omuz 0.8) + bloom",
+  "kazanc": 3.072,
+  "omuz": 0.8,
+  "bloom_yaricap": 15,
+  "bloom_opaklik": 0.1,
+  "orijinal_ekran_parlaklik": 198.0,
+  "hedef_parlaklik": 178.2,
+  "yeni_ekran_parlaklik": 178.2,
+  "fark_yuzde": -10.0,
+  "kabul": "±15",
+  "hedef_yuzde": -10,
+  "sonuc": "KARSILANDI",
+  "deneme_sayisi": 1,
+  "gren_sigma": 2.91,
+  "sizma_opaklik": 0.16,
+  "sizma_yaricap": 70,
+  "beyaz_kirpilma_yuzde": 7.2
+ },
+ "kirpim": {
+  "01": {
+   "kaynak": "tanitim-kare-25.0s.png",
+   "pencere": [
+    0,
+    400,
+    720,
+    873.3
+   ],
+   "olcek": 1.5
+  },
+  "02": {
+   "kaynak": "sahne-islenmis-tam.jpg",
+   "pencere": [
+    390,
+    100,
+    1990,
+    1151.9
+   ],
+   "olcek": 0.675
+  },
+  "03": {
+   "kaynak": "kafe-islenmis-tam.jpg",
+   "pencere": [
+    0,
+    740,
+    1080,
+    1450.0
+   ],
+   "olcek": 1.0
+  },
+  "04": {
+   "kaynak": "totem-hosgeldiniz-logosuz.jpg",
+   "pencere": [
+    0,
+    380,
+    964,
+    1013.7
+   ],
+   "olcek": 1.12
+  },
+  "05": {
+   "kaynak": "showroom-islenmis-tam.jpg",
+   "pencere": [
+    0,
+    500,
+    1080,
+    1210.0
+   ],
+   "olcek": 1.0
+  }
+ }
+}

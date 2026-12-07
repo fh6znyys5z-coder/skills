@@ -170,16 +170,21 @@ Kural (`karar.md` §4): sayaç sıfırlanmaz, sonraki gönderi `PX-06`. Gelen Wh
 
 | # | Başlık (tam metin) | Web tam metin araması | Sonuç |
 |---|---|---|---|
-| 01 | "Ekran boşsa duvardır." | **kontrol edilmedi** | Metin yazarının bu oturumda web arama yetkisi yok. (`karar.md`'de marka sesi direktörünün aramasında kayıt çıkmadığı yazıyor; bu, metin yazarının kendi kontrolü değildir.) |
-| 02 | "Salon kararır, ekran başlar." | **kontrol edilmedi** | Web arama yetkisi yok |
-| 03 | "Işık da bir malzemedir." | **kontrol edilmedi** | Web arama yetkisi yok |
-| 04 | "İlk selamı ekran verir." | **kontrol edilmedi** | Web arama yetkisi yok |
-| 05 | "Yer seçimi tasarımdır." | **kontrol edilmedi** | Web arama yetkisi yok |
+Kontrol tarihi: **2026-12-07** · Kontrol eden: marka-sesi-direktoru (WebSearch). Her başlık tırnaklı tam metin + tırnaksız "slogan / LED ekran / reklam" bağlamıyla arandı.
 
-**K10 açık.** Yayından önce web arama yetkisi olan bir ajan (ya da koordinatör) beş başlığı tırnak içinde tam metin aramalı ve sonucu bu tabloya işlemeli. Eşleşme çıkarsa müdüre döner, metin yazarı başlığı değiştirmez.
+| # | Başlık (tam metin) | Web tam metin araması | Sonuç |
+|---|---|---|---|
+| 01 | "Ekran boşsa duvardır." | Tam eşleşme yok | Marka sloganı, sektör kullanımı ya da alıntı/şarkı sözü bulunmadı. LED sektöründe "boş ekran / boş envanter" kavramı geçiyor ama bu cümle yok ([LG DOOH Ads](https://www.lg.com/tr/business/ticari-ekranlar/yazilim-hizmetler/lg-dooh-ads/)). **Temiz.** |
+| 02 | "Salon kararır, ekran başlar." | Tam eşleşme yok | Slogan, kampanya, şarkı sözü bulunmadı; sonuçlar ilgisiz sinema ve İKSV Salon sayfaları ([Hürriyet "sinema salonu"](https://www.hurriyet.com.tr/haberleri/sinema-salonu), [BirGün "salon"](https://www.birgun.net/etiket/salon-5748)). Sinemada "ışıklar söner, film başlar" imgesine genel bir yakınlığı var; bu, tescilli ya da tanınır bir kalıp değil, ortak bir imge. **Temiz (düşük risk).** |
+| 03 | "Işık da bir malzemedir." | Tam eşleşme yok | Marka sloganı ya da birebir alıntı bulunmadı. "Işık mimari bir malzemedir" fikri mimarlık literatüründe yaygın bir kavram (Kahn vb. anılıyor), belirli bir kişiye ait birebir Türkçe söz olarak doğrulanamadı ([Daylight & Architecture](https://www.daylightandarchitecture.com/light-and-materials), [Küre Ansiklopedi "Mimaride ışık"](https://kureansiklopedi.com/en/detay/mimaride-isik-27c56)). Kavramsal yakınlık başlığa mimari bir derinlik katar; kopya değil. **Temiz.** |
+| 04 | "İlk selamı ekran verir." | Tam eşleşme yok | Slogan, sektör kullanımı, alıntı bulunmadı; LED totem/karşılama sayfalarında bu cümle yok ([Sony Ziyaretçi Deneyimi](https://pro.sony/tr_TR/corporate/visitor-experience), [LG SuperSign CMS](https://www.lg.com/tr/business/ticari-ekranlar/yazilim-hizmetler/lg-supersign-cms/)). **Temiz.** |
+| 05 | "Yer seçimi tasarımdır." | Tam eşleşme yok | Slogan bulunmadı; "yer seçimi" yalnız tesis planlama/akademik bağlamda geçiyor ([OMÜ END405 ders notu](https://avys.omu.edu.tr/storage/app/public/ahad.furugi/71577/END405-hafta%201.pdf), [Haber Gazetesi LED seçim rehberi](https://www.habergazetesi.com.tr/kagit-uzerinde-ayni-gercekte-farkli-led-ekrani-dogru-secmenin-puf-noktasi)). **Temiz.** |
+
+**K10 kapandı.** Beş başlıkta da tescilli/bilinen slogan, LED-reklam sektöründe yaygın kullanım ya da ünlü alıntı/şarkı sözü eşleşmesi bulunmadı. Sınır: web araması TÜRKPATENT marka veritabanını kapsamaz; başlıklar marka olarak tescil ettirilecekse ayrıca TÜRKPATENT sorgusu gerekir (yayın için gerekli değil).
 
 ---
 
 ## 5. Müdüre not (değişiklik değil, soru)
 
 - **"dahil" / "dâhil":** TDK'nin güncel yazımı "dâhil" (şapkalı). Kilitli metinlerde (02 ve 03 gövdesi, 02 chip'i) ve açıklamalarda "dahil" kullanıldı. Kilitli metne dokunmadım; açıklamalar tutarlı olsun diye onlarda da "dahil" yazdım. "mekân" şapkalı yazıldığına göre seride "dâhil" de istenirse karar.md'de düzeltilmesi gerekir, açıklamalar da birlikte güncellenir.
+  - **Marka sesi direktörü önerisi (2026-12-07):** TDK Güncel Türkçe Sözlük'te madde "dâhil" (şapkalı). Müşterinin kendi belgesi ise şapkasız yazıyor: `markalar/pixel/kaynak/sayfa-2.png` "Reklam yönetimi dahil değil"; `markalar/pixel.md` "Kurulum ve teknik destek dahil." Öneri: Müşterinin yazımı korunsun, seri **"dahil"** ile tutarlı kalsın. Şapkasız yazım yaygın, okuru yormaz. Tek uyarı: aynı seride "mekân" şapkalı yazılıyor. Tam TDK uyumu istenirse "dâhil" kullanılır ve kilitli metin, chip ve açıklamalar birlikte düzeltilir. Karar müdürün; müşteri tercihi sorulabilir.
