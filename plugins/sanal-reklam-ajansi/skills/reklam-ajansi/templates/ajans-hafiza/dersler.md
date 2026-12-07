@@ -2,7 +2,7 @@
 
 Eyleme dönük, kanıtlı kurallar. Biçim:
 `N. [alan] Kural. — kanıt: proje-adı, proje-adı (×sayı)`
-Alanlar: [genel] [strateji] [metin] [grafik] [video] [ai-video] [müşteri] [süreç]
+Alanlar: [genel] [strateji] [metin] [grafik] [video] [ai-video] [finans] [müşteri] [süreç]
 En fazla 60 madde; fazlası `dersler-arsiv.md`'ye taşınır.
 
 ## Başlangıç kuralları (ajans kuruluşu)

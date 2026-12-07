@@ -14,6 +14,7 @@ geri bildirim verir ve her projeden öğrendiklerini ajansın bilgi bankasına y
 | **grafik-tasarimci** | Afiş, gönderi, carousel, story, banner, kapak, logo taslağı (HTML/SVG → PNG/PDF) |
 | **video-editoru** | ffmpeg ile kurgu, kesme, altyazı, ses normalizasyonu, platform formatları, slayt-video |
 | **ai-video-uretmeni** | Stil rehberi, storyboard, Sora/Veo/Kling/Runway vb. için prompt paketleri; API anahtarı varsa üretim, yoksa animatik |
+| **finans-muduru** | Teklif fiyatı, maliyet ve kâr marjı, gelir-gider ve tahsilat takibi, geciken alacak uyarıları, aylık finans raporu |
 
 ## Kurulum
 
@@ -38,6 +39,7 @@ Gereksinimler: Python 3.10+, `ffmpeg`, Chrome/Chromium (veya Python Playwright).
 |---|---|
 | `/ajans <iş tarifi>` | Yeni iş: brief → plan → üretim → müdür kontrolü → teslim + Müdür Raporu → öğrenme |
 | `/ajans-rapor` | Müdürden yönetim raporu: metrikler, trend, açık işler, öneriler |
+| `/ajans-finans [istek]` | Finans: ödeme/gider/tahsilat kaydı, teklif fiyatı, aylık finans raporu |
 | `/ajans-gelistir [odak]` | Gelişim döngüsü: trend/araç araştırması, metrik analizi, dersleri ve ajan talimatlarını güncelleme |
 
 Komut kullanmadan da olur: "Kafem için 3 Instagram gönderisi hazırla" gibi bir istek
@@ -60,6 +62,7 @@ ajans-hafiza/
   trendler.md, araclar.md güncel trend ve araç bilgisi (araştırmacı günceller)
   gelisim-plani.md        dönem hedefleri
   metrikler.csv           puan, revizyon, müşteri memnuniyeti
+  finans/                 fiyat listesi, bütçe kuralları, gelir-gider kayıtları, aylık raporlar
   markalar/               marka profilleri
   ajan-talimatlari/       her ajana özel birikmiş talimatlar
   projeler/               her işin brief'i, çıktıları, incelemeleri, retrospektifi
@@ -88,17 +91,20 @@ içine yazar.
 - Fotoğraf gerçekçiliğinde görseller için kendi fotoğraflarınızı veya bir görsel üretim
   servisini bağlamanız sonucu belirgin şekilde iyileştirir.
 - Telifli müzik, başka markaların logo/karakterleri ve gerçek kişi taklidi kullanılmaz.
+- Finans kayıtları yönetim amaçlıdır; resmi muhasebe kaydının yerine geçmez. Vergi, KDV ve
+  e-fatura kararları için mali müşavirinize danışın. Finans müdürü rakam uydurmaz; fiyat
+  listesini (`ajans-hafiza/finans/fiyat-listesi.md`) sizin doldurmanız gerekir.
 
 ## Dosya yapısı
 
 ```
 plugins/sanal-reklam-ajansi/
   .claude-plugin/plugin.json
-  agents/        6 ajan
-  commands/      /ajans, /ajans-rapor, /ajans-gelistir
+  agents/        7 ajan
+  commands/      /ajans, /ajans-rapor, /ajans-finans, /ajans-gelistir
   skills/reklam-ajansi/
     SKILL.md     koordinatör iş akışı
     references/  iş akışları, gelişim döngüsü
-    scripts/     hafiza_baslat.py, metrik_kaydet.py, html_to_png.py, video_araclari.py
+    scripts/     hafiza_baslat.py, metrik_kaydet.py, finans.py, html_to_png.py, video_araclari.py
     templates/   brief şablonu, ajans-hafiza başlangıç dosyaları
 ```

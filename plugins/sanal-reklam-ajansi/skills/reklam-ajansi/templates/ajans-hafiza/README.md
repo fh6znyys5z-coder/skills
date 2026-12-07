@@ -11,6 +11,7 @@ düzenleyebilir, git ile sürümleyebilirsiniz.
 | `trendler.md` | Güncel reklam/tasarım/video trendleri, platform kuralları | Strateji araştırmacısı |
 | `araclar.md` | Yapay zeka video/görsel araçları: güçlü yan, sınır, erişim | Strateji araştırmacısı |
 | `gelisim-plani.md` | Dönemlik gelişim hedefleri | Müdür (gelişim döngüsü) |
+| `finans/` | Fiyat listesi, bütçe kuralları, gelir-gider kayıtları, aylık finans raporları | Finans müdürü |
 | `metrikler.csv` | Proje başına puan, revizyon sayısı, müşteri memnuniyeti | `metrik_kaydet.py` |
 | `markalar/` | Müşteri/marka profilleri (renk, font, ton, tercihler) | Koordinatör + müdür |
 | `ajan-talimatlari/` | Her ajana özel, deneyimle birikmiş ek talimatlar | Müdür |

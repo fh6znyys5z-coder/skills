@@ -12,7 +12,8 @@ Sonraki projede her ajan bu dosyaları okuyarak başlar → aynı hata ikinci ke
 1. **Araştırma** — `strateji-arastirmaci`: trend ve araç taraması, `trendler.md` ve
    `araclar.md` güncellemesi, önerilen talimat değişiklikleri.
 2. **Analiz** — `python3 scripts/metrik_kaydet.py ozet`: ortalama puan, revizyon sayısı,
-   müşteri memnuniyeti ve trendi (son 5 proje vs öncekiler).
+   müşteri memnuniyeti ve trendi (son 5 proje vs öncekiler). `python3 scripts/finans.py ozet`:
+   kâr marjı, tahsilat, iş türü/müşteri kârlılığı — `finans-muduru` yorumlar ve fiyat önerisi çıkarır.
 3. **Değerlendirme** — `ajans-muduru` (görev E): metrik + dersler + araştırma raporu →
    `gelisim-plani.md`'ye en fazla 3 hedef; `ajan-talimatlari/` güncellemeleri; gerekiyorsa
    rubrik değişikliği (değişiklik günlüğüyle).

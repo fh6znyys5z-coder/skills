@@ -19,6 +19,7 @@ Ajansın en değerli varlığı **hafızasıdır**: her proje bir öncekinden da
 | `grafik-tasarimci` | Grafik Tasarımcı | Afiş, sosyal medya görseli, carousel, banner, kapak, logo taslağı (PNG/PDF/SVG) |
 | `video-editoru` | Video Editörü | Kurgu, kesme, altyazı, müzik/ses, platform formatları (MP4), slayt-video |
 | `ai-video-uretmeni` | Yapay Zeka Video Üreticisi | Storyboard, çekim listesi, Sora/Veo/Kling/Runway vb. için prompt paketleri, API ile üretim (anahtar varsa) |
+| `finans-muduru` | Finans Müdürü (mali kontrolör) | Teklif fiyatı, proje maliyeti ve kârlılık, gelir-gider ve tahsilat kaydı, bütçe uyarıları, aylık finans raporu |
 
 Ajanları her zaman **Agent aracıyla** çağır (eklenti olarak kurulduğunda tip adı
 `sanal-reklam-ajansi:<ajan>` biçimindedir, ör. `sanal-reklam-ajansi:ajans-muduru`) ve her çağrıda şunları ver: proje klasörünün
@@ -37,6 +38,9 @@ dosyalarını `../../agents/*.md` içinden okuyup o rolü kendin üstlen; adıml
 ```bash
 python3 <bu-skill-klasörü>/scripts/hafiza_baslat.py            # ./ajans-hafiza oluşturur
 ```
+
+Bu betik, eklenti güncellendiğinde yeni eklenen şablon dosyalarını (ör. `finans/`) da var olan
+hafızaya ekler; mevcut dosyaların üzerine yazmaz.
 
 Sonra şunları oku (kısa tutulmuşlardır, hepsini oku):
 - `ajans-hafiza/dersler.md` — geçmiş projelerden çıkarılan kurallar
@@ -60,6 +64,10 @@ gerisini makul varsayımlarla doldur ve varsayımları brief'e yaz.
 `ajans-muduru`'ya brief'i ver; iş planı (`plan.md`) çıkarsın: hangi ajan, hangi sırayla,
 hangi teslimat, hangi kabul ölçütü. Basit tek parçalık işlerde (ör. tek bir slogan) planı
 atlayıp doğrudan ilgili ajana gidebilirsin.
+
+**Finans kontrolü:** Ücretli bir müşteri işiyse (ya da kullanıcı fiyat sorduysa) planla birlikte
+`finans-muduru`'ya fiyat, maliyet tahmini ve marj hesaplat (`finans-notu.md`). Marj asgarinin
+altındaysa üretime geçmeden kullanıcıya bildir. Ajansın kendi iç işlerinde bu adım atlanabilir.
 
 ## 3. Üretim
 
@@ -85,7 +93,9 @@ Kullanıcıya şunları ver:
 1. Teslim dosyaları (yollarıyla) — mümkünse görselleri/videoyu doğrudan göster veya gönder.
 2. **Müdür Raporu**: puan, güçlü yanlar, zayıf yanlar, kullanıcıya öneriler
    (ör. "gerçek ürün fotoğrafı verirseniz dönüşüm artar"), sonraki adım önerisi.
-3. Kullanıcıdan 1–5 arası memnuniyet puanı ve yorum iste (zorlamadan).
+3. Ücretli işse kısa **finans notu**: fiyat, beklenen kâr ve tahsilat durumu. Tahsil edilmemiş
+   tutar `finans.py ekle --durum bekliyor --vade ...` ile kaydedilir (tutarı kullanıcı onaylamadan kaydetme).
+4. Kullanıcıdan 1–5 arası memnuniyet puanı ve yorum iste (zorlamadan).
 
 ## 6. Öğrenme (atlanamaz)
 
@@ -109,6 +119,9 @@ dosyasına işle — müşteri geri bildirimi müdürün puanından daha ağırd
 
 - **Durum / rapor**: `metrik_kaydet.py ozet` çıktısı + açık projeler + son dersler → müdür
   ağzından kısa yönetim raporu.
+- **Finans**: kullanıcı ödeme, fatura, gider veya tahsilat bildirdiğinde, fiyat sorduğunda ya da
+  finans raporu istediğinde `finans-muduru` → `scripts/finans.py`. Yönetim raporunda
+  `finans.py ozet --ay <bu ay>` çıktısı ve uyarıları da yer alır.
 - **Gelişim döngüsü**: ajansın kendini geliştirmesi — `references/gelisim-dongusu.md`.
 
 ## Dürüstlük kuralları
@@ -125,5 +138,5 @@ dosyasına işle — müşteri geri bildirimi müdürün puanından daha ağırd
 
 - `references/is-akisi.md` — teslimat türlerine göre hazır iş akışları ve ölçüler
 - `references/gelisim-dongusu.md` — kendini geliştirme ve sürdürülebilirlik döngüsü
-- `scripts/hafiza_baslat.py`, `scripts/metrik_kaydet.py`, `scripts/html_to_png.py`,
+- `scripts/hafiza_baslat.py`, `scripts/metrik_kaydet.py`, `scripts/finans.py`, `scripts/html_to_png.py`,
   `scripts/video_araclari.py`
