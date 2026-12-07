@@ -1,0 +1,26 @@
+# PiXeL FINANCE – Render.com kurulum dosyası (Blueprint).
+# Uygulamayı bilgisayar olmadan, internette bir https:// adresinde çalıştırır.
+# Veriler kalıcı diskte (/var/data) tutulur; kalıcı disk için Render'da ücretli plan gerekir.
+services:
+  - type: web
+    name: pixel-finance
+    runtime: python
+    plan: starter
+    rootDir: apps/pixel-finance
+    branch: claude/pixel-finance-app-mopkpi
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: PIXEL_ADMIN_PASSWORD   # Kurulum sırasında Render sizden isteyecek
+        sync: false
+      - key: PIXEL_DATA_DIR
+        value: /var/data
+      - key: PIXEL_SECURE_COOKIE    # https üzerinde oturum çerezi yalnızca şifreli bağlantıda gönderilir
+        value: "1"
+    disk:
+      name: pixel-finance-data
+      mountPath: /var/data
+      sizeGB: 1

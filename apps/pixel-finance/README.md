@@ -61,6 +61,21 @@ python3 -m pytest          # 30 test
 
 ---
 
+### Bilgisayar olmadan, internette çalıştırma (Render.com – iPad'den yapılabilir)
+
+Depo kökündeki `render.yaml`, uygulamayı kalıcı diskli bir https:// adresinde kurar.
+
+1. iPad'de Safari ile **render.com** → *Get Started* → **GitHub ile giriş**.
+2. GitHub, Render'a erişim izni sorar: `skills` deposunu seçin.
+3. Render panelinde **New → Blueprint** → `skills` deposu → dal: `claude/pixel-finance-app-mopkpi`.
+4. Render `PIXEL_ADMIN_PASSWORD` değerini sorar: güçlü bir yönetici şifresi yazın.
+5. **Apply / Deploy**. Birkaç dakika sonra `https://pixel-finance-xxxx.onrender.com` adresi çıkar.
+6. Adresi Safari'de açın, `admin` ve 4. adımdaki şifreyle girin; Paylaş → **Ana Ekrana Ekle**.
+
+Notlar: Kalıcı disk (veritabanı ve yedekler `/var/data`) Render'da ücretli plan gerektirir; ücretsiz planda
+sunucu yeniden başladığında veriler silinir. Uygulama internete açık olduğundan güçlü şifre kullanın ve
+kullanıcıları gerektiği kadar yetkiyle açın.
+
 ## 2. Modüller
 
 | Menü | İçerik |
