@@ -1,0 +1,137 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<title>PiXeL v4 — PX-05</title><style>
+@font-face{font-family:'Poppins';font-style:normal;font-weight:400;font-display:block;src:url('file:///home/user/skills/ajans-hafiza/markalar/pixel/fontlar/poppins-latin-400-normal.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:400;font-display:block;src:url('file:///home/user/skills/ajans-hafiza/markalar/pixel/fontlar/poppins-latin-ext-400-normal.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:500;font-display:block;src:url('file:///home/user/skills/ajans-hafiza/markalar/pixel/fontlar/poppins-latin-500-normal.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:500;font-display:block;src:url('file:///home/user/skills/ajans-hafiza/markalar/pixel/fontlar/poppins-latin-ext-500-normal.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:block;src:url('file:///home/user/skills/ajans-hafiza/markalar/pixel/fontlar/poppins-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:block;src:url('file:///home/user/skills/ajans-hafiza/markalar/pixel/fontlar/poppins-latin-ext-700-normal.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden}
+body{background:#06070C;font-family:'Poppins',sans-serif;color:#FFFFFF;position:relative;-webkit-font-smoothing:antialiased}
+.mor{position:absolute;left:-340px;bottom:-320px;width:900px;height:800px;pointer-events:none;z-index:1;
+  background:radial-gradient(closest-side,rgba(139,92,246,.20),rgba(139,92,246,.06) 55%,rgba(139,92,246,0))}
+/* üst bant 0–132 */
+.ust{position:absolute;left:0;top:0;width:1080px;height:132px;background:#06070C;z-index:3}
+.ust img{position:absolute;left:72px;top:52px;height:40px;width:auto;display:block}
+.ddn{position:absolute;left:259px;top:52px;height:40px;line-height:40px;font-weight:500;font-size:16px;
+  letter-spacing:.22em;color:#9AA4BD;white-space:nowrap}
+.slogan{position:absolute;right:72px;top:52px;height:40px;line-height:40px;font-weight:700;font-size:24px;
+  color:#FFFFFF;white-space:nowrap}
+/* kahraman fotoğraf 132–842 */
+.foto{position:absolute;left:0;top:132px;width:1080px;height:710px;overflow:hidden;z-index:2}
+.foto img{display:block;width:1080px;height:710px}
+.foto::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(6,7,12,0) 0px,rgba(6,7,12,0) 468px,rgba(6,7,12,.85) 588px,rgba(6,7,12,1) 710px)}
+.yan-sol,.yan-sag{position:absolute;top:0;bottom:0;width:330px;z-index:1}
+.yan-sol{left:0;background:linear-gradient(90deg,rgba(6,7,12,.97) 0px,rgba(6,7,12,.95) 165px,rgba(6,7,12,0) 330px)}
+.yan-sag{right:0;background:linear-gradient(270deg,rgba(6,7,12,.97) 0px,rgba(6,7,12,.95) 165px,rgba(6,7,12,0) 330px)}
+.plaka{position:absolute;right:72px;top:164px;z-index:4;background:rgba(15,18,27,.8);border:1px solid #232A3B;
+  border-radius:10px;padding:14px 18px;line-height:0}
+.plaka svg{display:block}
+/* metin akışı: tek sütun, sabit bölge yükseklikleri (karar §5.1) */
+.akis{position:absolute;left:72px;top:646px;width:936px;z-index:5;display:flex;flex-direction:column}
+.etiket{height:34px;line-height:34px;font-weight:700;font-size:28px;letter-spacing:.12em;color:#22D3EE;
+  text-transform:uppercase;white-space:nowrap;text-shadow:0 0 3px rgba(6,7,12,.85),0 2px 12px rgba(6,7,12,.95),0 0 30px rgba(6,7,12,.85)}
+h1{margin-top:20px;height:200px;font-weight:700;font-size:92px;line-height:1.05;letter-spacing:-.01em;white-space:nowrap}
+h1 span{display:block}
+h1 .v{color:#3D8EFF}
+.govde{margin-top:24px;height:81px;font-weight:400;font-size:30px;line-height:1.35;color:#CFD6E6;overflow:hidden}
+.chipler{margin-top:19px;height:46px;display:flex;gap:12px}
+.chip{height:46px;background:#151A27;border:1px solid #232A3B;border-radius:999px;padding:0 22px 0 16px;
+  font-weight:500;font-size:24px;line-height:44px;color:#CFD6E6;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.chip svg{width:20px;height:20px;flex:none}
+.surec{margin-top:15px;height:64px;background:#0F121B;border:1px solid #232A3B;border-radius:16px;position:relative;
+  overflow:hidden;display:flex;align-items:center;padding:0 28px;gap:22px}
+.surec::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:#1F7BFF}
+.adim{display:flex;align-items:baseline;gap:12px;white-space:nowrap;padding-top:3px}
+.adim b{font-weight:700;font-size:26px;color:#22D3EE}
+.adim span{font-weight:500;font-size:24px;color:#FFFFFF}
+.surec .ok{font-weight:500;font-size:24px;color:#9AA4BD;padding-top:3px}
+.cta{margin-top:24px;align-self:flex-start;height:64px;background:#1F7BFF;border-radius:999px;padding:0 34px 0 36px;
+  font-weight:700;font-size:30px;line-height:64px;color:#FFFFFF;display:flex;align-items:center;gap:16px;white-space:nowrap}
+.surec+.cta{margin-top:16px}
+.k05 .ayrac{margin-top:12px}
+.kodsatir{margin-top:12px;height:26px;line-height:26px;font-weight:500;font-size:22px;color:#9AA4BD;white-space:nowrap}
+.kodsatir b{font-weight:700;color:#FFFFFF}
+.ayrac{margin-top:18px;height:1px;background:#232A3B;flex:none}
+.iletisim{margin-top:13px;height:30px;display:flex;align-items:center;justify-content:space-between;
+  font-weight:400;font-size:26px;line-height:30px;color:#CFD6E6;white-space:nowrap}
+.iletisim .g{display:flex;align-items:center;gap:10px}
+.gl{width:26px;height:26px;display:block;flex:none}
+.beyan{margin-top:8px;height:22px;line-height:22px;font-size:18px;color:#9AA4BD;white-space:nowrap}
+.beyan.yok{visibility:hidden}
+.serit{position:absolute;left:0;right:0;bottom:0;height:5px;z-index:6;background:linear-gradient(90deg,#1F7BFF,#22D3EE 50%,#8B5CF6)}
+#qa{position:absolute;z-index:9;left:0;right:0;top:0;font:700 22px monospace;color:#fff;background:#d00;white-space:pre-wrap;padding:10px}
+#qa:empty{display:none}
+</style></head><body class="k05">
+<div class="ust"><img class="qa" data-ad="logo" src="file:///home/user/skills/ajans-hafiza/markalar/pixel/logo-pixel-acik.svg" alt="PiXeL">
+  <div class="ddn qa" data-ad="ddn">DIGITAL DISPLAY NETWORK</div><div class="slogan qa" data-ad="slogan">Görünürlük Gelecektir.</div></div>
+<div class="foto"><img src="file:///home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v4/kaynak/foto/v4-05.jpg" alt=""></div>
+<div class="plaka qa" data-ad="plaka"><svg width="165.7" height="40.0" viewBox="0 0 165.7 40.0" role="img" aria-label="PX-05"><rect x="0.46" y="0.46" width="4.80" height="4.80" rx="0.58" fill="#CFD6E6"/><rect x="6.17" y="0.46" width="4.80" height="4.80" rx="0.58" fill="#CFD6E6"/><rect x="11.89" y="0.46" width="4.80" height="4.80" rx="0.58" fill="#CFD6E6"/><rect x="17.60" y="0.46" width="4.80" height="4.80" rx="0.58" fill="#CFD6E6"/><rect x="0.46" y="6.17" width="4.80" height="4.80" rx="0.58" fill="#CFD6E6"/><rect x="23.31" y="6.17" width="4.80" height="4.80" rx="0.58" fill="#CFD6E6"/><rect x="0.46" y="11.89" width="4.80" height="4.80" rx="0.58" fill="#CFD6E6"/><rect x="23.31" y="11.89" width="4.80" height="4.80" rx="0.58" fill="#CFD6E6"/><rect x="0.46" y="17.60" width="4.80" height="4.80" rx="0.58" fill="#CFD6E6"/><rect x="6.17" y="17.60" width="4.80" height="4.80" rx="0.58" fill="#CFD6E6"/><rect x="11.89" y="17.60" width="4.80" height="4.80" rx="0.58" fill="#CFD6E6"/><rect x="17.60" y="17.60" width="4.80" height="4.80" rx="0.58" fill="#CFD6E6"/><rect x="0.46" y="23.31" width="4.80" height="4.80" rx="0.58" fill="#CFD6E6"/><rect x="0.46" y="29.03" width="4.80" height="4.80" rx="0.58" fill="#CFD6E6"/><rect x="0.46" y="34.74" width="4.80" height="4.80" rx="0.58" fill="#CFD6E6"/><rect x="34.74" y="0.46" width="4.80" height="4.80" rx="0.58" fill="#1F7BFF"/><rect x="57.60" y="0.46" width="4.80" height="4.80" rx="0.58" fill="#1F7BFF"/><rect x="34.74" y="6.17" width="4.80" height="4.80" rx="0.58" fill="#1F7BFF"/><rect x="57.60" y="6.17" width="4.80" height="4.80" rx="0.58" fill="#1F7BFF"/><rect x="40.46" y="11.89" width="4.80" height="4.80" rx="0.58" fill="#1F7BFF"/><rect x="51.89" y="11.89" width="4.80" height="4.80" rx="0.58" fill="#1F7BFF"/><rect x="46.17" y="17.60" width="4.80" height="4.80" rx="0.58" fill="#1F7BFF"/><rect x="40.46" y="23.31" width="4.80" height="4.80" rx="0.58" fill="#1F7BFF"/><rect x="51.89" y="23.31" width="4.80" height="4.80" rx="0.58" fill="#1F7BFF"/><rect x="34.74" y="29.03" width="4.80" height="4.80" rx="0.58" fill="#1F7BFF"/><rect x="57.60" y="29.03" width="4.80" height="4.80" rx="0.58" fill="#1F7BFF"/><rect x="34.74" y="34.74" width="4.80" height="4.80" rx="0.58" fill="#1F7BFF"/><rect x="57.60" y="34.74" width="4.80" height="4.80" rx="0.58" fill="#1F7BFF"/><rect x="74.74" y="17.60" width="4.80" height="4.80" rx="0.58" fill="#CFD6E6"/><rect x="80.46" y="17.60" width="4.80" height="4.80" rx="0.58" fill="#CFD6E6"/><rect x="86.17" y="17.60" width="4.80" height="4.80" rx="0.58" fill="#CFD6E6"/><rect x="109.03" y="0.46" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="114.74" y="0.46" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="120.46" y="0.46" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="103.31" y="6.17" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="126.17" y="6.17" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="103.31" y="11.89" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="126.17" y="11.89" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="103.31" y="17.60" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="126.17" y="17.60" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="103.31" y="23.31" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="126.17" y="23.31" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="103.31" y="29.03" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="126.17" y="29.03" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="109.03" y="34.74" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="114.74" y="34.74" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="120.46" y="34.74" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="137.60" y="0.46" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="143.31" y="0.46" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="149.03" y="0.46" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="154.74" y="0.46" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="160.46" y="0.46" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="137.60" y="6.17" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="137.60" y="11.89" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="143.31" y="11.89" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="149.03" y="11.89" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="154.74" y="11.89" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="160.46" y="17.60" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="160.46" y="23.31" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="137.60" y="29.03" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="160.46" y="29.03" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="143.31" y="34.74" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="149.03" y="34.74" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/><rect x="154.74" y="34.74" width="4.80" height="4.80" rx="0.58" fill="#FFFFFF"/></svg></div>
+<div class="mor"></div>
+<div class="akis">
+  <div class="etiket qa" data-ad="etiket" data-metin="1">KEŞİF VE KURULUM</div>
+  <h1 class="qa" data-ad="baslik" data-metin="1"><span>Yer seçimi</span><span class="v">tasarımdır.</span></h1>
+  <p class="govde qa" data-ad="govde" data-metin="1">Kayseri merkezliyiz; satış ve kiralamada 81 ilde randevuyla çalışıyoruz.</p>
+  <div class="surec qa" data-ad="surec" data-metin="1"><div class="adim"><b>1</b><span>Ücretsiz keşif</span></div><span class="ok">→</span><div class="adim"><b>2</b><span>Kurulum</span></div><span class="ok">→</span><div class="adim"><b>3</b><span>Teknik destek</span></div></div>
+  <div class="cta qa" data-ad="cta" data-metin="1">Keşif randevusu alın<span>→</span></div>
+  <div class="kodsatir qa" data-ad="kodsatir" data-metin="1">WhatsApp referans kodu: <b>PX-05</b></div>
+  <div class="ayrac"></div>
+  <div class="iletisim qa" data-ad="iletisim" data-metin="1"><span class="g"><svg class="gl" viewBox="0 0 24 24" aria-label="WhatsApp"><path fill="#CFD6E6" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>0532 696 72 99</span></span>
+    <span>info@pixelxnetwork.com</span><span class="g"><svg class="gl" viewBox="0 0 24 24" aria-label="Instagram"><path fill="#CFD6E6" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg><span>@pixelxnetwork</span></span></div>
+  <div class="beyan qa" data-ad="beyan" data-metin="1">Ekran içerikleri temsilîdir.</div>
+</div>
+<div class="serit"></div>
+<div id="qa"></div>
+
+<script>
+Promise.all([400,500,700].map(function(w){return document.fonts.load(w+' 40px Poppins','AağşİıçöüĞŞâ');})).then(function(){return document.fonts.ready;}).then(function(){
+ return Promise.all([].slice.call(document.images).map(function(i){return i.complete?1:new Promise(function(r){i.onload=i.onerror=r;});}));
+}).then(function(){
+  var h=[];
+  var qa=[].slice.call(document.querySelectorAll('.qa'));
+  qa.forEach(function(e){
+    var n=e.dataset.ad;
+    var fs=parseFloat(getComputedStyle(e).fontSize)||0;
+    if(e.scrollHeight>e.clientHeight+0.2*fs+1||e.scrollWidth>e.clientWidth+1) h.push('TASMA '+n+' '+[e.scrollWidth,e.clientWidth,e.scrollHeight,e.clientHeight]);
+    var r=e.getBoundingClientRect();
+    if(e.dataset.metin){ if(r.left<71.5||r.right>1008.5) h.push('YAN KENAR '+n+' '+Math.round(r.left)+'-'+Math.round(r.right));
+      if(r.bottom>1290.5) h.push('ALT SINIR '+n+' '+Math.round(r.bottom)); }
+    /* metin içeriği kutunun içinde mi (gerçek mürekkep genişliği) */
+    if(e.dataset.metin){ var rg=document.createRange(); rg.selectNodeContents(e); var rr=rg.getBoundingClientRect();
+      if(rr.right>r.right+1||rr.left<r.left-1) h.push('METIN KUTU DISI '+n+' '+Math.round(rr.right)+'>'+Math.round(r.right)); }
+  });
+  var m=qa.filter(function(e){return e.dataset.metin;});
+  for(var i=0;i<m.length;i++)for(var j=i+1;j<m.length;j++){
+    if(m[i].contains(m[j])||m[j].contains(m[i])) continue;
+    var a=m[i].getBoundingClientRect(),b=m[j].getBoundingClientRect();
+    if(a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom) h.push('CAKISMA '+m[i].dataset.ad+' x '+m[j].dataset.ad);
+  }
+  var t=document.querySelector('h1'), cs=getComputedStyle(t);
+  if(cs.fontSize!='92px') h.push('BASLIK PUNTO '+cs.fontSize);
+  var sp=t.querySelectorAll('span'); if(sp.length!=2) h.push('BASLIK SATIR '+sp.length);
+  [].forEach.call(sp,function(s){var rg=document.createRange();rg.selectNodeContents(s); if(rg.getClientRects().length!=1) h.push('BASLIK SATIR KIRILDI');});
+  if(getComputedStyle(sp[1]).color!='rgb(61, 142, 255)') h.push('2. SATIR RENGI '+getComputedStyle(sp[1]).color);
+  if(getComputedStyle(sp[0]).color!='rgb(255, 255, 255)') h.push('1. SATIR RENGI');
+  var rg0=document.createRange(); rg0.selectNodeContents(sp[0]); var r0=rg0.getClientRects()[0];
+  var im=document.querySelector('.foto img'), ir=im.getBoundingClientRect();
+  if(im.naturalWidth!=1080||im.naturalHeight!=710||ir.left!=0||ir.top!=132||ir.width!=1080||ir.height!=710) h.push('FOTO 1080x710 DEGIL');
+  var pl=document.querySelector('.plaka').getBoundingClientRect();
+  if(Math.abs(pl.right-1008)>0.5||Math.abs(pl.top-164)>0.5) h.push('PLAKA KONUM '+pl.right+','+pl.top);
+  if(!document.fonts.check('700 40px Poppins','ğşİıçöüâ')) h.push('FONT YUKLENMEDI');
+  var son=0; m.forEach(function(e){ if(getComputedStyle(e).visibility!='hidden') son=Math.max(son,e.getBoundingClientRect().bottom);});
+  document.getElementById('qa').textContent=h.join('\n');
+  var B=document.body;
+  B.setAttribute('data-qa', h.length?'HATA':'TEMIZ');
+  B.setAttribute('data-qa-detay', h.join(' | '));
+  B.setAttribute('data-h1-ust', Math.round(t.getBoundingClientRect().top));
+  B.setAttribute('data-h1-satir1-kutu', Math.round(r0.top)+'-'+Math.round(r0.bottom));
+  B.setAttribute('data-govde-satir', Math.round(document.querySelector('.govde').scrollHeight/40.5));
+  B.setAttribute('data-son-alt', Math.round(son));
+  B.setAttribute('data-cta', Math.round(document.querySelector('.cta').getBoundingClientRect().top)+'-'+Math.round(document.querySelector('.cta').getBoundingClientRect().bottom));
+  B.setAttribute('data-plaka', Math.round(pl.width)+'x'+Math.round(pl.height));
+});
+</script>
+
+</body></html>

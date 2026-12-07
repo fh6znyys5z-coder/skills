@@ -110,7 +110,7 @@ def totem():
     return foto
 
 
-def kirp(ad, kaynak, x0, y0, w, cikti):
+def kirp(ad, kaynak, x0, y0, w, cikti, dikis=()):
     """Kaynak penceresini (x0,y0,w,w*710/1080) 1080×710'a ölçekler; ölçek = 1080/w."""
     im = Image.open(kaynak).convert("RGB") if not isinstance(kaynak, Image.Image) else kaynak
     h = w * H / W
@@ -122,6 +122,13 @@ def kirp(ad, kaynak, x0, y0, w, cikti):
         out = out.filter(ImageFilter.UnsharpMask(radius=1, percent=60, threshold=2))
         g = RNG.normal(0, 2.2, (H, W))[..., None]
         out = Image.fromarray(np.clip(np.asarray(out, float) + g, 0, 255).astype("uint8"))
+    if dikis:   # 01: müşteri slaytındaki net görüntü / bulanık yan dolgu dikişi (çıktı x) yerel yumuşatılır
+        bl = out.filter(ImageFilter.GaussianBlur(16))
+        x = np.arange(W)[None, :]
+        mk = np.zeros((H, W))
+        for dx in dikis:
+            mk = np.maximum(mk, np.clip(1 - np.abs(x - dx) / 46, 0, 1) ** 0.7 * np.ones((H, 1)))
+        out = Image.composite(bl, out, Image.fromarray((mk * 255).astype("uint8")))
     out.save(FOTO / cikti, quality=95)
     OLCUM.setdefault("kirpim", {})[ad] = dict(kaynak=Path(kaynak).name if not isinstance(kaynak, Image.Image) else "bellek",
                                                pencere=[round(v, 1) for v in kutu], olcek=round(s, 3))
@@ -136,7 +143,7 @@ if __name__ == "__main__":
     if "totem" in yap:
         totem()
     if "kirp" in yap:
-        kirp("01", FOTO / "tanitim-kare-25.0s.png", 0, 400, 720, "v4-01.jpg")              # 1,5×
+        kirp("01", FOTO / "tanitim-kare-25.0s.png", 0, 360, 720, "v4-01.jpg", dikis=(150,))              # 1,5×
         kirp("02", FOTO / "sahne-islenmis-tam.jpg", 390, 100, 1600, "v4-02.jpg")           # 0,675×
         kirp("03", FOTO / "kafe-islenmis-tam.jpg", 0, 740, 1080, "v4-03.jpg")              # 1,0×
         kirp("04", FOTO / "totem-hosgeldiniz-logosuz.jpg", 0, 380, 964, "v4-04.jpg")       # 1,12×
