@@ -16,10 +16,13 @@
 - Yazım/dil hatası ya da bozuk Türkçe karakter
 - Yanıltıcı veya kanıtsız reklam iddiası
 - Telif/marka ihlali, gerçek kişi taklidi
-- Yanlış ölçü/format, kesilen yazı, güvenli alan ihlali
+- Yanlış ölçü/format, kesilen yazı, güvenli alan ihlali (güvenli alan değerleri: `ajan-talimatlari/video-editoru.md` ve `grafik-tasarimci.md`, 2026-12-07)
+- Filigranlı çıktı (CapCut/TikTok/ücretsiz AI katmanı) veya lisansı belgesiz müzik
+- Gerçekçi yapay zeka insan/sahnesi içeren videoda teslim notunda yapay zeka beyanı uyarısının olmaması
 
 ## Puan anlamları
 95+ istisnai · 85–94 yayına hazır · 70–84 iyi ama revizyon gerek · <70 yeniden düşün
 
 ## Değişiklik günlüğü
 - (kuruluş) İlk sürüm.
+- [2026-12-07] Kesin ret listesine filigranlı çıktı, lisanssız müzik ve eksik yapay zeka beyanı uyarısı eklendi; güvenli alan değerleri ajan talimatlarına bağlandı. Gerekçe: araştırma döngüsü #1 platform kuralları (trendler.md). Eşik (85) ve ağırlıklar değişmedi — tek projelik veriyle rubrik değiştirilmez; müşteri puanı gelince 89 puanlı işin müşteri karşılığı kontrol edilecek.
