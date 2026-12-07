@@ -9,12 +9,20 @@
 - **Tam ad:** PiXeL Digital Display Network (yazımı her zaman `PiXeL`: P büyük, i küçük, X büyük, e küçük, L büyük)
 - **Slogan:** Görünürlük Gelecektir.
 - **Konumlandırma cümlesi (belgeden):** "Markanızı ekrandan sahneye taşıyoruz." · "Markanız hem ekranlarda hem sosyal medyada aynı dili konuşsun."
-- **Faaliyet (belgeden):** sosyal medya yönetimi, video/drone/fotoğraf prodüksiyonu, grafik tasarım, dijital reklam yönetimi, logo ve kurumsal kimlik, web/e-ticaret. *LED ekran kiralama/satış hizmetinin kapsamı belgede yok — müşteriden alınacak.*
+- **Faaliyet (belgeden):** sosyal medya yönetimi, video/drone/fotoğraf prodüksiyonu, grafik tasarım, dijital reklam yönetimi, logo ve kurumsal kimlik, web/e-ticaret.
+- **LED ekran hizmeti (müşteri yanıtı, 2026-12-07 — teyitli):**
+  - PiXeL markasıyla verilir; PiXeL geniş bir ekran ağıdır (network). Ajans bu ekranlara içerik desteği için kuruldu.
+  - Kiralama **ve** satış; ayrıca ekranlarda **reklam verme** (müşterinin kendi ekran içeriği: "Bu Ekranı Kiralayabilir veya Reklam Verebilirsiniz!").
+  - Kullanım: tüm organizasyon ve etkinlikler (geniş kullanım alanı). Örnek referans: lansman/zirve fuayesinde portatif tekerlekli LED poster totemler + sahne LED duvarı; kafe/salonda büyük ekranla maç yayını; showroom/ofiste tanıtım videosu.
+  - **İç mekân ve dış mekân (indoor + outdoor)**; tüm işletmelere satış/kiralama.
+  - **Keşif ücretsiz.** Kayseri firmasıdır; satış ve kiralama **81 ilde randevulu** hizmet.
+  - **Kurulum ve teknik destek dahil.**
+  - Bilinmeyenler (uydurulmaz): ekran ölçüleri, piksel aralığı, parlaklık, fiyatlar, teslim süresi.
 
 ## İletişim
 | Kanal | Değer | Kaynak |
 |---|---|---|
-| Telefon / WhatsApp | 0532 696 72 99 | müşteri mesajı, 2026-12-07 |
+| Telefon / WhatsApp | 0532 696 72 99 | müşteri mesajı; WhatsApp ikonu müşterinin kendi ekran içeriğinde (`medya/kareler/pixel-tanitim/`) |
 | Genel e-posta | info@pixelxnetwork.com | müşteri mesajı + PDF |
 | Satış e-postası | sales@pixelxnetwork.com | PDF |
 | Web | www.pixelxnetwork.com | PDF |
@@ -61,6 +69,13 @@
 - Sayfa düzeni: sol hizalı, geniş kenar boşluğu; üstte logo + DDN yazısı + ince ayraç; altta iletişim satırı ve gradyan şerit.
 - Ton: kendinden emin, kısa, teknolojik; abartısız. Fiyatlar "KDV hariç" ibaresiyle.
 
+## Gerçek medya (müşteriden, 2026-12-07)
+`markalar/pixel/medya/`:
+- `foto/` (2016×1512): `totem-hosgeldiniz`, `totem-kapi-kamera`, `totem-kirmizi-fuaye`, `totem-yesil-stant` (portatif LED poster totemler), `sahne-led-duvar` (balo salonu sahne LED duvarı). Etkinlik: başka markaların lansmanı — ekranlarda üçüncü taraf logoları ve fotoğraflarda kişiler var; reklamda kullanmadan önce müşteriden izin teyidi alınır, yüzler odak yapılmaz.
+- `video/`: `pixel-tanitim.mov` (müşterinin kendi 9:16 tanıtımı, 30 sn), `video-1.mp4` (showroom LED duvar, 9:16), `img-1435.mov` (kafe, maç yayını, 16:9). Kareler: `kareler/`.
+- Müşterinin mevcut içerik dili (tanıtım videosundan): "Görünürlük Gelecektir. / LED EKRAN ÇÖZÜMLERİ", "İçerikleriniz ön planda. / TANITIM • DUYURU", "Birlikte izleme deneyimi. / BÜYÜK EKRAN", "Markanız görünür olsun." — kısa cümle + üst harfli küçük etiket.
+- Not: ekran içeriğinde logonun sağ üstüne doğru uzanan piksel izli bir varyantı görülüyor; resmî dosyası verilmedikçe PDF'teki logo kullanılır.
+
 ## Yapılmayacaklar
 - Kimlik dışı renk (ör. 2026-12-07 ilk serideki magenta/amber ağırlıklı neon palet) — **müşteri reddetti (1/5)**.
 - Logo yerine font ile "PiXeL" yazmak.
@@ -69,4 +84,6 @@
 ## Öğrenilen tercihler
 - [2026-12-07] Müşteri, kurumsal kimliği ve detayları sorulmadan, varsayımla yapılan tasarımları kabul etmiyor;
   ilk görsel serisine 1/5 verdi. Her işten önce kimlik ve içerik detayları sorulur. — kaynak: müşteri yorumu
-- [2026-12-07] Müşteri belgesinde LED ekran kiralama/satış hizmeti geçmiyor; bu hizmetin kapsamı (etkinlik türleri, iç/dış mekân, keşif ücreti, kurulum/destek, şehir) teyit edilene kadar ilgili vaatler yayınlanmaz. — kaynak: müdür incelemesi 3
+- [2026-12-07] LED hizmet kapsamı müşteri tarafından teyit edildi (yukarıda). Teyitsiz teknik özellik/fiyat yine yayınlanmaz. — kaynak: müşteri yanıtı
+- [2026-12-07] Müşteri LED kalp ve "7/24" grafiklerini beğenmedi; "PX-01 gibi yaratıcı ve özgün bir kod" sistemi istiyor. Klişe ikon/sembol yerine özgün kodlama dili tercih eder. — kaynak: müşteri yorumu
+- [2026-12-07] Gerçek fotoğraf/video varken illüstrasyonla ekran temsili yapılmaz; gerçek işler kanıt olarak öne çıkarılır. — kaynak: müşteri gerçek medya gönderdi
