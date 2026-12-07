@@ -1,0 +1,11 @@
+{
+  "name": "PiXeL FIELD",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "containerEnv": { "PIXEL_TRUST_PROXY": "1" },
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "PiXeL FIELD", "onAutoForward": "openBrowser" }
+  },
+  "postCreateCommand": "cd apps/pixel-field && npm install",
+  "postAttachCommand": "cd apps/pixel-field && npm start"
+}

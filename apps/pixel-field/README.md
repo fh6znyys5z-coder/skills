@@ -55,6 +55,14 @@ Demo entegrasyon anahtarları (donanım cihazı ve PiXeL FINANCE) `data/demo-ana
 | `PIXEL_TRUST_PROXY` | — | Ters vekil arkasında vekil sayısı (Render için `1`); HTTPS çerezleri için gerekir |
 | `PIXEL_SIMULATION` | açık | `off` verilirse simülatör hiç çalışmaz ve simülasyon konumu reddedilir |
 
+### Bilgisayarsız deneme (GitHub Codespaces, yalnızca tarayıcıdan)
+
+1. GitHub'a giriş yapmış tarayıcıda açın: `https://codespaces.new/fh6znyys5z-coder/skills/tree/claude/gifted-fermat-4khgrq`
+2. **Create codespace** → birkaç dakika içinde kurulum (`.devcontainer/devcontainer.json`) biter ve sunucu kendiliğinden başlar.
+3. **Ports** sekmesinde 3000 portunun adresini (`…app.github.dev`) açın, sonuna `/yonetim` veya `/personel` ekleyin.
+
+Codespace 30 dakika boş kalınca durur; ücretsiz kotası aylıktır. Port adresi varsayılan olarak yalnızca sizin GitHub oturumunuzla açılır.
+
 ### Bilgisayarsız yayın (Render, yalnızca tarayıcıdan)
 
 1. render.com'da ücretsiz hesap açın → **New → Web Service → Public Git Repository**.
