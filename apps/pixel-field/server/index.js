@@ -13,7 +13,9 @@ const { HttpError } = require('./util');
 function createApp() {
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 'loopback');
+  // Barındırma servisinin (Render vb.) ters vekili arkasında: PIXEL_TRUST_PROXY=1 (vekil sayısı)
+  const tp = process.env.PIXEL_TRUST_PROXY;
+  app.set('trust proxy', tp ? (/^\d+$/.test(tp) ? Number(tp) : tp) : 'loopback');
 
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');

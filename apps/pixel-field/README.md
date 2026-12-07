@@ -52,7 +52,17 @@ Demo entegrasyon anahtarları (donanım cihazı ve PiXeL FINANCE) `data/demo-ana
 | `PORT` | `3000` | HTTP portu |
 | `PIXEL_DATA_DIR` | `./data` | Veritabanı, yedek ve fotoğraf klasörü |
 | `PIXEL_DB` | `data/pixel-field.db` | Veritabanı dosyası |
+| `PIXEL_TRUST_PROXY` | — | Ters vekil arkasında vekil sayısı (Render için `1`); HTTPS çerezleri için gerekir |
 | `PIXEL_SIMULATION` | açık | `off` verilirse simülatör hiç çalışmaz ve simülasyon konumu reddedilir |
+
+### Bilgisayarsız yayın (Render, yalnızca tarayıcıdan)
+
+1. render.com'da ücretsiz hesap açın → **New → Web Service → Public Git Repository**.
+2. Depo adresi: `https://github.com/fh6znyys5z-coder/skills`, dal: `claude/gifted-fermat-4khgrq`.
+3. Root Directory `apps/pixel-field`, Build `npm install`, Start `npm start`, plan **Free**.
+4. Ortam değişkenleri: `NODE_VERSION=22`, `PIXEL_TRUST_PROXY=1`.
+
+Ücretsiz planda disk geçicidir: sunucu her yeniden başladığında örnek veriler sıfırdan yüklenir. Sunucu 15 dakika boş kalırsa uyur, ilk açılış yaklaşık 1 dakika sürer. Adres herkese açıktır ve demo parolaları bilinir; yalnızca deneme için kullanın.
 
 ### Telefona kurulum (PWA)
 
