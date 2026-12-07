@@ -11,7 +11,11 @@ yatırım, fiyatlandırma, personel, nakit akışı ve kârlılık yönetimini t
 > ℹ️ Uygulama, mevcut **PiXeL İş Yönetimi** uygulamasına dokunmaz: ayrı klasörde (`apps/pixel-finance`),
 > ayrı veritabanıyla çalışır. PiXeL FIELD ile yalnızca tanımlı API üzerinden konuşur.
 
+![Giriş](docs/ekranlar/giris.png)
+
 ![Finans kontrol merkezi](docs/ekranlar/panel.png)
+
+![PDF teklif](docs/ekranlar/teklif-pdf.png)
 
 ---
 
@@ -312,11 +316,29 @@ apps/pixel-finance/
 * **Veritabanı:** SQLite (WAL modu), tek dosya, kalıcı. Şehir/şube/bayilik tablosu ve kayıtlardaki `branch_id`
   ile çok şubeli yapıya hazırdır. Daha büyük ölçekte aynı şema PostgreSQL'e taşınabilir.
 * **Arayüz:** derleme gerektirmeyen tek sayfa uygulama; masaüstü, iPad ve iPhone için duyarlı tasarım.
-  Grafikler SVG, harici CDN yok. Kurumsal renkler `static/styles.css` başındaki `--accent` değişkeninde.
+  Grafikler SVG, harici CDN yok.
+
+### Kurumsal kimlik
+
+Kaynak: **“PiXeL X Ajans Hizmetleri 2026”** PDF'i. Değerler bu belgeden ölçülmüştür; tahmin edilmemiştir.
+
+| Öğe | Değer | Nerede |
+|---|---|---|
+| Logo | PDF'teki vektör yolları birebir çıkarıldı (yeniden çizilmedi) | `static/brand/pixel-logo.svg`, `pixel-logo-dark.svg` |
+| Zemin / yüzey / çizgi | `#06070C` / `#0F121B`, `#131A2B` / `#232A3B` | `static/styles.css` `:root` |
+| Elektrik mavisi | `#1F7BFF` (açık ton `#3D8EFF`) | butonlar, vurgular, logo noktaları |
+| Vurgu renkleri | camgöbeği `#22D3EE`, mor `#8B5CF6`, pembe `#EC4899` | başlık etiketleri, kart üst çizgileri, geçişli şerit |
+| Metin | `#F4F6FB`, ikincil `#CFD6E6`, soluk `#9AA4BD` | |
+| Yazı tipi | Poppins 400–700 (SIL OFL 1.1) | `static/fonts/` (web), `app/fonts/` (PDF) |
+| Slogan / iletişim | “Görünürlük Gelecektir.”, sales@pixelxnetwork.com, www.pixelxnetwork.com, @pixelxnetwork | Ayarlar → Teklif belgesi |
+| Teklif geçerliliği | 3 iş günü | Ayarlar → Teklif belgesi |
+
+Grafiklerde gelir `#1F7BFF`, gider `#EC4899`'dur. Bu çift renk körlüğü simülasyonunda ayırt edilebilirlik testinden geçti.
+Mavi–mor ve mavi–camgöbeği çiftleri bu testten geçemediği için veri serilerinde kullanılmaz.
 
 ## 9. Test sonuçları
 
-`python3 -m pytest` → **30 passed** (Python 3.13.18, FastAPI 0.165, 2026-12-08).
+`python3 -m pytest` → **31 passed** (Python 3.13.18, FastAPI 0.165, 2026-12-08).
 
 | Dosya | Test | Doğrulanan |
 |---|---|---|
@@ -347,6 +369,7 @@ apps/pixel-finance/
 | | test_field_api | API anahtarı, doğrulanmamış/bilinmeyen kayıt reddi, idempotent güncelleme |
 | | test_simulation_endpoints | Simülasyon ve karşılaştırma uçları |
 | | test_exports | Excel (.xlsx) ve PDF teklif |
+| | test_quote_pdf_brand_and_editable_contact | PDF teklifte kurumsal Poppins yazı tipi gömülü; geçerlilik ve iletişim Ayarlar'dan değişir |
 | | test_sample_toggle_and_delete_and_backup_restore | Örnek veri filtresi, yedek, geri yükleme, yol geçişi engeli |
 | | test_settings_validation | Ayar doğrulaması |
 
@@ -356,8 +379,6 @@ olmadığı; kampanya canlı fiyat önizlemesi, çifte rezervasyon engeli, tahsi
 ## 10. Bilinen sınırlar ve sonraki adımlar
 
 * Resmi muhasebe, e-fatura/e-arşiv, e-defter, bordro (gelir/damga vergisi, net maaş) ve beyanname üretmez.
-* Logo kullanılmadı; marka metin olarak yazıldı. Kurumsal logo dosyası ve elektrik mavisinin kesin HEX kodu
-  verildiğinde `static/styles.css` (`--accent`) ve PDF teklif başlığı (`app/exports.py → BLUE`) güncellenmelidir.
-* PDF teklifte Türkçe karakter için sistemdeki DejaVu Sans / Arial kullanılır; bulunamazsa Helvetica'ya düşer.
+* PDF teklif, gömülü Poppins yazı tipiyle üretilir. Dosya bulunamazsa sırasıyla DejaVu Sans, Arial ve Helvetica kullanılır.
 * Tek sunuculu SQLite; çok yüksek eşzamanlı yazma için PostgreSQL'e geçiş önerilir.
 * Döviz kuru elle güncellenir (otomatik TCMB kuru entegrasyonu eklenmedi).

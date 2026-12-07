@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -21,18 +22,26 @@ from . import crud, db, services
 from .money import D, to_str
 from .schema import ENTITIES, PERIOD_LABELS, UNIT_TYPES
 
-BLUE = colors.HexColor("#1F6BFF")
+# Kurumsal kimlik: "PiXeL X Ajans Hizmetleri 2026" PDF'inden ölçülen renkler.
+INK = colors.HexColor("#06070C")
+BLUE = colors.HexColor("#1F7BFF")
+CYAN = colors.HexColor("#22D3EE")
+PURPLE = colors.HexColor("#8B5CF6")
+GREY = colors.HexColor("#5A6378")
+RULE = colors.HexColor("#E3E7F0")
+APP_DIR = Path(__file__).resolve().parent
+LOGO_SVG = APP_DIR.parent / "static" / "brand" / "pixel-logo.svg"
 FONT_CANDIDATES = [
+    (str(APP_DIR / "fonts" / "Poppins-400.ttf"), str(APP_DIR / "fonts" / "Poppins-700.ttf")),  # kurumsal yazı tipi
     ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
-    ("/Library/Fonts/Arial Unicode.ttf", "/Library/Fonts/Arial Unicode.ttf"),
-    ("/System/Library/Fonts/Supplemental/Arial.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"),
     ("C:/Windows/Fonts/arial.ttf", "C:/Windows/Fonts/arialbd.ttf"),
 ]
 _font = None
+_logo = None
 
 
 def _fonts():
-    """Türkçe karakter destekli bir TTF yazı tipi kaydeder; bulunamazsa Helvetica'ya düşer."""
+    """Kurumsal Poppins yazı tipini kaydeder; yoksa Türkçe destekli bir sistem yazı tipine, en son Helvetica'ya düşer."""
     global _font
     if _font:
         return _font
@@ -44,6 +53,59 @@ def _fonts():
             return _font
     _font = ("Helvetica", "Helvetica-Bold")
     return _font
+
+
+def _logo_paths():
+    """Logo SVG'sindeki vektör yolları (M/L/C/Z) – logo yeniden çizilmez, kurumsal dosyadan okunur."""
+    global _logo
+    if _logo is None:
+        txt = LOGO_SVG.read_text(encoding="utf-8")
+        vb = [float(x) for x in re.search(r'viewBox="([^"]+)"', txt).group(1).split()]
+        paths = []
+        for fill, d in re.findall(r'<path fill="([^"]+)" d="([^"]+)"', txt):
+            toks = re.findall(r"[MLCZ]|-?\d*\.?\d+(?:e-?\d+)?", d)
+            paths.append((fill, toks))
+        _logo = (vb[2], vb[3], paths)
+    return _logo
+
+
+def draw_logo(pdf, x: float, y: float, width: float) -> float:
+    """Logoyu sol alt köşesi (x, y) olacak şekilde çizer; çizilen yüksekliği döndürür."""
+    vw, vh, paths = _logo_paths()
+    k = width / vw
+    for fill, toks in paths:
+        p = pdf.beginPath()
+        i, cmd = 0, None
+        pt = lambda j: (x + float(toks[j]) * k, y + (vh - float(toks[j + 1])) * k)  # noqa: E731
+        while i < len(toks):
+            if toks[i] in "MLCZ":
+                cmd = toks[i]
+                i += 1
+                if cmd == "Z":
+                    p.close()
+                    continue
+            if cmd == "M":
+                p.moveTo(*pt(i)); i += 2; cmd = "L"  # noqa: E702
+            elif cmd == "L":
+                p.lineTo(*pt(i)); i += 2  # noqa: E702
+            elif cmd == "C":
+                (x1, y1), (x2, y2), (x3, y3) = pt(i), pt(i + 2), pt(i + 4)
+                p.curveTo(x1, y1, x2, y2, x3, y3); i += 6  # noqa: E702
+            else:
+                i += 1
+        pdf.setFillColor(colors.HexColor(fill))
+        pdf.drawPath(p, fill=1, stroke=0)
+    return vh * k
+
+
+def gradient_bar(pdf, x: float, y: float, width: float, height: float):
+    """Kurumsal mavi → camgöbeği → mor geçişli şerit."""
+    pdf.saveState()
+    p = pdf.beginPath()
+    p.rect(x, y, width, height)
+    pdf.clipPath(p, stroke=0, fill=0)
+    pdf.linearGradient(x, y, x + width, y, (BLUE, CYAN, PURPLE), (0, 0.5, 1), extend=False)
+    pdf.restoreState()
 
 
 def tl(v, cur="TRY") -> str:
@@ -62,31 +124,43 @@ def quote_pdf(conn, campaign_id: int) -> bytes:
     pdf = canvas.Canvas(buf, pagesize=A4)
     w, h = A4
     pdf.setTitle(f"Teklif - {c['name']}")
-    pdf.setFillColor(colors.black)
-    pdf.rect(0, h - 38 * mm, w, 38 * mm, fill=1, stroke=0)
+    setting = lambda k, d="": db.get_setting(conn, k, d) or d  # noqa: E731
+    pdf.setFillColor(INK)
+    pdf.rect(0, h - 42 * mm, w, 42 * mm, fill=1, stroke=0)
+    draw_logo(pdf, 18 * mm, h - 21 * mm, 42 * mm)
+    pdf.setFillColor(colors.HexColor("#9AA4BD"))
+    pdf.setFont(reg, 6.5)
+    pdf.drawString(18 * mm, h - 26 * mm, "D I G I T A L   D I S P L A Y   N E T W O R K")
+    pdf.setFillColor(CYAN)
+    pdf.setFont(bold, 8)
+    pdf.drawString(18 * mm, h - 34 * mm, "REKLAM TEKLİFİ")
     pdf.setFillColor(colors.white)
-    pdf.setFont(bold, 22)
-    pdf.drawString(18 * mm, h - 20 * mm, "PiXeL")
-    pdf.setFillColor(BLUE)
-    pdf.drawString(18 * mm + pdfmetrics.stringWidth("PiXeL ", bold, 22), h - 20 * mm, "REKLAM TEKLİFİ")
-    pdf.setFillColor(colors.white)
-    pdf.setFont(reg, 9)
-    pdf.drawString(18 * mm, h - 28 * mm, company)
-    pdf.drawRightString(w - 18 * mm, h - 20 * mm, f"Teklif No: TKL-{c['id']:05d}")
-    pdf.drawRightString(w - 18 * mm, h - 26 * mm, f"Tarih: {db.today().strftime('%d.%m.%Y')}")
-    pdf.drawRightString(w - 18 * mm, h - 32 * mm, "Geçerlilik: 15 gün")
+    pdf.setFont(reg, 8.5)
+    pdf.drawString(18 * mm + pdfmetrics.stringWidth("REKLAM TEKLİFİ  ", bold, 8), h - 34 * mm, f"·  {company}")
+    pdf.setFont(bold, 10)
+    pdf.drawRightString(w - 18 * mm, h - 15 * mm, f"TKL-{c['id']:05d}")
+    pdf.setFont(reg, 8.5)
+    pdf.setFillColor(colors.HexColor("#CFD6E6"))
+    pdf.drawRightString(w - 18 * mm, h - 21 * mm, f"Tarih: {db.today().strftime('%d.%m.%Y')}")
+    pdf.drawRightString(w - 18 * mm, h - 26 * mm, f"Geçerlilik: {setting('quote_validity', '3 iş günü')}")
+    gradient_bar(pdf, 0, h - 43.2 * mm, w, 1.2 * mm)
 
-    y = h - 50 * mm
-    pdf.setFillColor(colors.black)
-    pdf.setFont(bold, 11)
-    pdf.drawString(18 * mm, y, "Müşteri")
+    y = h - 54 * mm
+    pdf.setFillColor(BLUE)
+    pdf.setFont(bold, 8)
+    pdf.drawString(18 * mm, y, "MÜŞTERİ")
+    pdf.setFillColor(INK)
     pdf.setFont(reg, 10)
     for line in [cust["name"], cust.get("contact") or "", f"VD/VKN: {cust.get('tax_office') or '-'} / {cust.get('tax_no') or '-'}"]:
         y -= 5.5 * mm
         pdf.drawString(18 * mm, y, line)
     y -= 12 * mm
-    pdf.setFont(bold, 11)
-    pdf.drawString(18 * mm, y, f"Kampanya: {c['name']}")
+    pdf.setFillColor(BLUE)
+    pdf.setFont(bold, 8)
+    pdf.drawString(18 * mm, y + 6 * mm, "KAMPANYA")
+    pdf.setFillColor(INK)
+    pdf.setFont(bold, 12)
+    pdf.drawString(18 * mm, y, c["name"])
     rows = [
         ("Reklam ağı", UNIT_TYPES.get(c["unit_type"], c["unit_type"])),
         ("Spot süresi", f"{c['spot_seconds']} saniye"),
@@ -101,11 +175,11 @@ def quote_pdf(conn, campaign_id: int) -> bytes:
     pdf.setFont(reg, 10)
     for k, v in rows:
         y -= 6.5 * mm
-        pdf.setFillColor(colors.HexColor("#555555"))
+        pdf.setFillColor(GREY)
         pdf.drawString(18 * mm, y, k)
-        pdf.setFillColor(colors.black)
+        pdf.setFillColor(INK)
         pdf.drawRightString(w - 18 * mm, y, v)
-        pdf.setStrokeColor(colors.HexColor("#E5E5E5"))
+        pdf.setStrokeColor(RULE)
         pdf.line(18 * mm, y - 2 * mm, w - 18 * mm, y - 2 * mm)
     y -= 14 * mm
     money_rows = [("Liste fiyatı", tl(q["list_price"]))]
@@ -121,21 +195,37 @@ def quote_pdf(conn, campaign_id: int) -> bytes:
         pdf.drawRightString(w - 18 * mm, y, v)
         y -= 6.5 * mm
     y -= 4 * mm
+    pdf.setFillColor(INK)
+    pdf.roundRect(18 * mm, y - 4.5 * mm, w - 36 * mm, 12 * mm, 2 * mm, fill=1, stroke=0)
     pdf.setFillColor(BLUE)
-    pdf.rect(18 * mm, y - 4 * mm, w - 36 * mm, 11 * mm, fill=1, stroke=0)
+    pdf.rect(18 * mm, y - 4.5 * mm, 1.6 * mm, 12 * mm, fill=1, stroke=0)
     pdf.setFillColor(colors.white)
     pdf.setFont(bold, 12)
     pdf.drawString(22 * mm, y, "GENEL TOPLAM (KDV dahil)")
     pdf.drawRightString(w - 22 * mm, y, tl(q["kdv"]["gross"]))
     y -= 18 * mm
-    pdf.setFillColor(colors.HexColor("#555555"))
-    pdf.setFont(reg, 8)
+    pdf.setFillColor(GREY)
+    pdf.setFont(reg, 7.5)
     for line in ["Fiyatlar Türk Lirası cinsindendir. Yayın planı, kapasite durumuna göre rezervasyon onayı ile kesinleşir.",
                  "Gösterim sayıları döngü süresine göre hesaplanan tahminlerdir; saha koşulları nedeniyle farklılık gösterebilir.",
                  c.get("notes") or ""]:
         if line:
             pdf.drawString(18 * mm, y, line[:130])
             y -= 4.5 * mm
+    # Alt bilgi: iletişim (Ayarlar > Teklif belgesi)
+    pdf.setFillColor(INK)
+    pdf.rect(0, 0, w, 20 * mm, fill=1, stroke=0)
+    gradient_bar(pdf, 0, 20 * mm, w, 1 * mm)
+    pdf.setFillColor(colors.white)
+    pdf.setFont(bold, 9)
+    pdf.drawString(18 * mm, 11 * mm, setting("brand_tagline", "Görünürlük Gelecektir."))
+    pdf.setFont(reg, 7.5)
+    pdf.setFillColor(colors.HexColor("#CFD6E6"))
+    contacts = "   ·   ".join(v for v in (setting("contact_email"), setting("contact_web"), setting("contact_instagram")) if v)
+    pdf.drawRightString(w - 18 * mm, 11 * mm, contacts)
+    pdf.setFillColor(colors.HexColor("#9AA4BD"))
+    pdf.setFont(reg, 6.5)
+    pdf.drawString(18 * mm, 6 * mm, "Bu belge bilgi amaçlı bir fiyat teklifidir; fatura veya resmi muhasebe belgesi yerine geçmez.")
     pdf.showPage()
     pdf.save()
     return buf.getvalue()

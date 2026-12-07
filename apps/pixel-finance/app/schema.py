@@ -359,4 +359,10 @@ DEFAULT_SETTINGS = {
     "backup_hour": "3",
     "backup_keep": "14",
     "payroll_day": "5",
+    # Teklif PDF'i – varsayılanlar "PiXeL X Ajans Hizmetleri 2026" belgesinden alınmıştır; Ayarlar'dan değiştirilebilir.
+    "quote_validity": "3 iş günü",
+    "contact_email": "sales@pixelxnetwork.com",
+    "contact_web": "www.pixelxnetwork.com",
+    "contact_instagram": "@pixelxnetwork",
+    "brand_tagline": "Görünürlük Gelecektir.",
 }

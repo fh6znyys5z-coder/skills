@@ -206,6 +206,16 @@ def test_exports(client):
     assert pdf.status_code == 200 and pdf.content[:4] == b"%PDF"
 
 
+def test_quote_pdf_brand_and_editable_contact(client):
+    """Teklif PDF'i kurumsal yazı tipini gömer; geçerlilik ve iletişim Ayarlar'dan değişir."""
+    st = ok(client.put("/api/settings", json={"quote_validity": "5 iş günü", "contact_email": "teklif@ornek.test"}, headers=H))
+    assert st["quote_validity"] == "5 iş günü" and st["contact_web"] == "www.pixelxnetwork.com"
+    camp = ok(client.get("/api/e/campaigns"))[0]
+    raw = client.get(f"/api/campaigns/{camp['id']}/quote.pdf").content
+    assert raw[:4] == b"%PDF" and b"Poppins-Bold" in raw and b"Poppins-Regular" in raw
+    ok(client.put("/api/settings", json={"quote_validity": "3 iş günü", "contact_email": "sales@pixelxnetwork.com"}, headers=H))
+
+
 def test_sample_toggle_and_delete_and_backup_restore(client):
     before = len(ok(client.get("/api/e/customers")))
     ok(client.put("/api/settings", json={"include_sample": "0"}, headers=H))

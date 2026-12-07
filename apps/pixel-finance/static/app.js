@@ -77,7 +77,8 @@ function alerts(list) {
 function renderLogin(msg = '') {
   document.getElementById('root').innerHTML = `
   <div class="login"><form class="box" id="lf">
-    <div class="brand">PiXeL <b>FINANCE</b><small>DIGITAL DISPLAY NETWORK</small></div>
+    <div class="brand"><img src="/static/brand/pixel-logo.svg" alt="PiXeL" width="168" height="43"><span class="net">DIGITAL DISPLAY NETWORK</span><span class="prod">FINANCE</span></div>
+    <div class="tagline" style="margin:-6px 0 18px">Görünürlük Gelecektir.</div>
     <label class="f">Kullanıcı adı<input name="u" autocomplete="username" required></label>
     <label class="f mt">Şifre<input name="p" type="password" autocomplete="current-password" required></label>
     <div class="neg small mt">${esc(msg)}</div>
@@ -118,7 +119,7 @@ function shell() {
   document.getElementById('root').innerHTML = `
   <div class="app">
     <aside class="side" id="side">
-      <div class="brand">PiXeL <b>FINANCE</b><small>DIGITAL DISPLAY NETWORK</small></div>
+      <div class="brand"><img src="/static/brand/pixel-logo.svg" alt="PiXeL" width="116" height="30"><span class="net">DIGITAL DISPLAY NETWORK</span><span class="prod">FINANCE</span></div>
       <nav class="nav">${NAV.map(([sec, items]) => `<div class="sec">${sec}</div>` + items.map(([k, t]) => `<a href="#/${k}" data-k="${k}">${t}</a>`).join('')).join('')}</nav>
       <div class="disclaimer">Yönetim ve planlama aracıdır; resmi muhasebe ve vergi beyanı sisteminin yerine geçmez.<br>v${esc(S.meta.version)}</div>
     </aside>
@@ -130,7 +131,7 @@ function shell() {
           <input type="checkbox" id="smp" ${s.include_sample === '1' ? 'checked' : ''} ${canFin() ? '' : 'disabled'}> Örnek veriler</label>
         <div class="seg" id="curseg"><button data-c="TRY">₺ TL</button><button data-c="USD">$ USD</button></div>
         <span class="small muted hide-sm">1 USD = ${fmtN(s.usd_try, 4)} ₺</span>
-        <button class="btn sm" id="me">${esc(S.user.username)} · ${esc(S.meta.roles[S.user.role])}</button>
+        <button class="btn sm" id="me">${esc(S.user.username)}<span class="hide-sm"> · ${esc(S.meta.roles[S.user.role])}</span></button>
       </header>
       <main class="content" id="page"></main>
     </div>
@@ -919,6 +920,9 @@ PAGES.ayarlar = async (el) => {
     ['gen', 'Genel', (c) => settingsForm(c, [['company_name', 'Şirket adı'], ['usd_try', 'USD/TRY kuru (1 USD kaç TL)'], ['display_currency', 'Varsayılan görüntüleme para birimi (TRY/USD)'],
       ['default_kdv', 'Varsayılan KDV %'], ['corporate_tax_pct', 'Kurumlar vergisi % (tahmini vergi)'], ['monthly_hours_divisor', 'Aylık çalışma saati böleni (fazla mesai)'], ['payroll_day', 'Maaş ödeme günü']],
       'Kur değişikliği, yeni USD kayıtlarına ve raporların USD görünümüne uygulanır; mevcut kayıtlar kendi kurlarıyla saklanır.')],
+    ['quote', 'Teklif belgesi', (c) => settingsForm(c, [['quote_validity', 'Teklif geçerlilik süresi'], ['contact_email', 'İletişim e-postası'], ['contact_web', 'Web sitesi'],
+      ['contact_instagram', 'Instagram'], ['brand_tagline', 'Slogan']],
+      'Bu bilgiler PDF teklifin alt bilgisinde görünür. Varsayılanlar “PiXeL X Ajans Hizmetleri 2026” belgesinden alınmıştır.')],
     ['cats', 'Gelir / gider kategorileri', (c) => crud(c, 'categories')],
     ['audit', 'İşlem geçmişi', async (c) => { c.innerHTML = auditTable(await GET('/api/audit?limit=300')); }],
   ];

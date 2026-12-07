@@ -27,6 +27,8 @@ SETTING_RULES = {  # anahtar: (izinli roller, tip)
     "base_price_moto_10s_hour": (FIN, "dec"), "duration_multipliers": (FIN, "json"), "period_factors": (FIN, "json"),
     "target_margin_pct": (FIN, "dec"), "target_occupancy_pct": (FIN, "dec"), "sales_commission_pct": (FIN, "dec"),
     "include_sample": (FIN, "bool"), "backup_hour": (ADM, "int"), "backup_keep": (ADM, "int"), "payroll_day": (FIN, "int"),
+    "quote_validity": (FIN, "str"), "contact_email": (FIN, "str"), "contact_web": (FIN, "str"),
+    "contact_instagram": (FIN, "str"), "brand_tagline": (FIN, "str"),
 }
 
 
