@@ -56,8 +56,22 @@ Sonra şunları oku (kısa tutulmuşlardır, hepsini oku):
 Kullanıcının isteğini bir brief'e çevir: `ajans-hafiza/projeler/<YYYY-AA-GG>-<kisa-ad>/brief.md`
 (şablon: `templates/brief-sablonu.md`). Hedef, hedef kitle, platform(lar), format/ölçü,
 ton, zorunlu öğeler (logo, renk, iletişim), teslim listesi ve başarı ölçütü olmalı.
-Eksik ve sonucu gerçekten değiştirecek bilgi varsa **tek seferde, en fazla 3 soru** sor;
-gerisini makul varsayımlarla doldur ve varsayımları brief'e yaz.
+### Marka kapısı (atlanamaz — müşteri 1/5 verdikten sonra eklendi)
+Görsel/video üretimi, marka dosyası (`markalar/<marka>.md`) şu bilgilerle **müşteriden alınmış
+ya da müşterinin materyalinden ölçülmüş** olmadan başlamaz:
+logo dosyası · kurumsal renkler · yazı tipi · iletişim bilgileri (telefon, e-posta, web, sosyal) ·
+hizmet/ürün detayları (işin konusu neyse) · varsa referans/fotoğraf/video.
+- Marka dosyası yoksa ya da eksikse: **önce sor**, üretime geçme. Bu sorular soru sınırına dahil değildir;
+  tek mesajda, kontrol listesi biçiminde iste (`templates/marka-bilgi-istegi.md`).
+- Müşteri PDF, kurumsal kimlik kılavuzu, eski tasarım, web sitesi ekran görüntüsü gibi materyal
+  verirse: `scripts/marka_analiz.py` ile ölç, render'lara bak, logoyu birebir kullan (veya ölçerek
+  vektörleştir), kılavuzu yalnızca ölçülmüş değerlerle yaz. Kılavuzu müşteriye kısa özetle teyit ettir.
+- Müşteri açıkça "kimliğim yok, siz önerin" derse: önce 2–3 kimlik yönü öner, seçtirmeden seri üretme.
+- Renk, font, logo, iletişim, fiyat, şehir ve hizmet kapsamı **asla varsayılmaz.**
+
+Marka dışındaki eksikler (ör. ton, süre) için **tek seferde, en fazla 3 soru** sor; gerisini
+makul varsayımlarla doldur, varsayımları brief'e yaz ve teslimden önce değil **üretimden önce**
+kullanıcıya göster.
 
 ## 2. Plan — müdür
 
@@ -138,5 +152,6 @@ dosyasına işle — müşteri geri bildirimi müdürün puanından daha ağırd
 
 - `references/is-akisi.md` — teslimat türlerine göre hazır iş akışları ve ölçüler
 - `references/gelisim-dongusu.md` — kendini geliştirme ve sürdürülebilirlik döngüsü
+- `scripts/marka_analiz.py` — müşteri materyalinden font, renk paleti, iletişim izleri ve sayfa render'ları
 - `scripts/hafiza_baslat.py`, `scripts/metrik_kaydet.py`, `scripts/finans.py`, `scripts/html_to_png.py`,
   `scripts/video_araclari.py`

@@ -13,6 +13,7 @@
 | Teknik doğruluk | 10 | Ölçü, format, güvenli alan, okunabilirlik, yazım hatası yok |
 
 ## Kesin ret (puandan bağımsız REVİZYON)
+- Müşterinin kurumsal kimliği (logo, renk, font, iletişim) uygulanmamış ya da müşteriye sorulmadan varsayımla belirlenmiş
 - Yazım/dil hatası ya da bozuk Türkçe karakter
 - Yanıltıcı veya kanıtsız reklam iddiası
 - Telif/marka ihlali, gerçek kişi taklidi

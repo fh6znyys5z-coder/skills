@@ -15,4 +15,6 @@ En fazla 60 madde; fazlası `dersler-arsiv.md`'ye taşınır.
 ## Öğrenilen dersler
 6. [grafik] Mutlak konumlu şablonlarda başlık en fazla 2 satır olmalı; metin yazarı başlığı yerleşime göre karakter sınırıyla yazar (128 px Big Shoulders'da satır başına ~14 karakter). — kanıt: 2026-12-07-pixel-led-gorselleri
 7. [grafik] LED/nokta-matris dokulu ekran içinde yalnızca büyük (≥ 50 px) ve açık renkli yazı kullan; küçük koyu yazı okunmaz. — kanıt: 2026-12-07-pixel-led-gorselleri
+9. [süreç] Müşterinin logosu, kurumsal renkleri, fontu, iletişim bilgileri ve hizmet detayları alınmadan tasarıma başlanmaz; eksikse önce sorulur, varsayımla kimlik uydurulmaz. Müşteri materyal verirse kimlik ölçülerek çıkarılır, logo yeniden çizilmez. — kanıt: 2026-12-07-pixel-led-gorselleri (müşteri 1/5)
+10. [süreç] Müdür, kimliği varsayımla belirlenmiş işe ONAY veremez; "iyi görünüyor" müşterinin markası değilse başarı değildir. — kanıt: 2026-12-07-pixel-led-gorselleri (müdür 89 vs müşteri 1/5)
 8. [grafik] Kart içi metinlerde kart yüksekliğini en uzun metne göre ayarla ve render sonrası taşmayı kontrol et. — kanıt: 2026-12-07-pixel-led-gorselleri

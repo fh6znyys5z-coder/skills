@@ -13,6 +13,7 @@
 | Teknik doğruluk | 10 | Ölçü, format, güvenli alan, okunabilirlik, yazım hatası yok |
 
 ## Kesin ret (puandan bağımsız REVİZYON)
+- Müşterinin kurumsal kimliği (logo, renk, font, iletişim) uygulanmamış ya da müşteriye sorulmadan varsayımla belirlenmiş
 - Yazım/dil hatası ya da bozuk Türkçe karakter
 - Yanıltıcı veya kanıtsız reklam iddiası
 - Telif/marka ihlali, gerçek kişi taklidi
@@ -24,5 +25,6 @@
 95+ istisnai · 85–94 yayına hazır · 70–84 iyi ama revizyon gerek · <70 yeniden düşün
 
 ## Değişiklik günlüğü
+- [2026-12-07] Marka kimliği kesin ret maddesi eklendi. Gerekçe: müdür 89 verdiği PiXeL serisine müşteri 1/5 verdi; varsayımla seçilmiş kimlik rubrikte yalnızca 15 puanlık 'marka tutarlılığı' kaybı sayılıyordu — kalibrasyon hatası.
 - (kuruluş) İlk sürüm.
 - [2026-12-07] Kesin ret listesine filigranlı çıktı, lisanssız müzik ve eksik yapay zeka beyanı uyarısı eklendi; güvenli alan değerleri ajan talimatlarına bağlandı. Gerekçe: araştırma döngüsü #1 platform kuralları (trendler.md). Eşik (85) ve ağırlıklar değişmedi — tek projelik veriyle rubrik değiştirilmez; müşteri puanı gelince 89 puanlı işin müşteri karşılığı kontrol edilecek.

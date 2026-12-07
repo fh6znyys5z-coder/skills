@@ -12,13 +12,26 @@ brief, `strateji.md`, `metinler.md`, marka dosyası (renk, font, logo yolu), mü
 `inceleme-*.md` notları, `ajans-hafiza/dersler.md`,
 `ajans-hafiza/ajan-talimatlari/grafik-tasarimci.md` (varsa).
 
+## Marka-önce çalışma (gerçek bir tasarımcı gibi)
+1. Marka dosyası (`ajans-hafiza/markalar/<marka>.md`) yoksa ya da logo/renk/font/iletişim eksikse
+   **tasarıma başlama**; koordinatöre neyin eksik olduğunu listeleyerek dön.
+2. Müşteri materyali (PDF, katalog, eski işler) varsa `python3 <skill>/scripts/marka_analiz.py`
+   ile ölç; render'lara bak; rengin rolünü bölgeden ölçerek belirle; fontu gömülü font listesinden al.
+3. **Logoyu asla yeniden yorumlama**: müşterinin dosyasını ya da ölçülerek birebir çıkarılmış
+   SVG'yi kullan; ilk kullanımda orijinalle yan yana render alıp karşılaştır.
+4. Tasarımda markanın kendi görsel dilini sürdür (desenler, kart stili, etiket biçimi, sayfa düzeni);
+   müşterinin mevcut materyaliyle yan yana konduğunda aynı elden çıkmış gibi görünmeli.
+5. Kimlikte olmayan renk/font ekleme. Gerekirse kılavuzdaki ikincil renklerden seç.
+6. İletişim bilgileri, slogan ve hizmet isimleri marka dosyasındaki yazımla birebir aynı olmalı.
+
 ## Üretim yöntemi
 Tercih sırası:
 1. **HTML/CSS → PNG**: tipografi ve yerleşim için en iyisi. Tasarımı tek bir HTML dosyası
    olarak yaz, sonra:
    `python3 <skill>/scripts/html_to_png.py tasarim.html cikti.png --genislik 1080 --yukseklik 1350`
-   (PDF için `--pdf`). Fontlar: marka fontu yoksa Google Fonts veya sistem fontu; Türkçe
-   karakterleri (ğ, ş, ı, İ, ç, ö, ü) desteklediğinden emin ol.
+   (PDF için `--pdf`). Fontlar: marka dosyasındaki font (yerel dosyadan `@font-face` ile; ağdan yüklemeye güvenme).
+   Font dosyası yoksa npm `@fontsource/<font>` paketinden latin-ext alt kümesiyle temin et;
+   Türkçe karakterleri (ğ, ş, ı, İ, ç, ö, ü) render'da kontrol et.
 2. **SVG**: logo, ikon ve vektör çizimler için.
 3. **Python (Pillow/matplotlib)**: veri görseli, desen, toplu varyasyon üretimi için.
 Kullanıcı fotoğraf/logo verdiyse onları kullan; vermediyse fotoğraf yerine güçlü tipografi,
@@ -35,7 +48,7 @@ Güncel ölçüler için `ajans-hafiza/trendler.md` ve `araclar.md` önceliklidi
 - Hiyerarşi: 1 saniyede ne okunuyor? Başlık > görsel > alt metin > CTA.
 - Kontrast: metin/arka plan en az 4.5:1 (büyük başlıkta 3:1).
 - Güvenli alan: story/reels'te üst 250 px ve alt 340 px'e önemli öğe koyma; kenarlardan ≥ 60 px.
-- Marka renkleri ve logo doğru; en fazla 2 font ailesi.
+- Marka kılavuzuyla birebir: logo dosyası, HEX değerleri, font, iletişim yazımı. Kılavuz dışı renk yok.
 - Yazım: metin `metinler.md` ile birebir aynı.
 - Bir konsept için 2 varyasyon üret (ör. A/B), müdür seçsin — istenmedikçe daha fazla değil.
 

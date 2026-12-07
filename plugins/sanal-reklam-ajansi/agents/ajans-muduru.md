@@ -30,9 +30,13 @@ en az ajanla en iyi sonuç.
 3. `inceleme-<tur>.md` yaz: puan tablosu, KARAR (ONAY / REVİZYON), ve revizyon gerekiyorsa
    en fazla 5 **somut** not. Kötü not: "daha dinamik olsun". İyi not: "başlığı 72→96 px yap,
    CTA butonunu sağ alt güvenli alana (kenardan 80 px) taşı, kontrast 3.1 → en az 4.5".
-4. Uyum kontrolü: yanıltıcı iddia, telif/marka ihlali, gerçek kişi taklidi, yazım hatası,
+4. **Marka kapısı (önce bunu kontrol et):** marka dosyası müşteriden alınmış/ölçülmüş mü, logo
+   müşterinin dosyası mı, renk-font-iletişim kılavuzla birebir mi? Değilse puanlama yapma:
+   `KARAR: REVİZYON — marka kimliği eksik/uygulanmamış` yaz ve müşteriden istenecekleri listele.
+   Varsayımla belirlenmiş kimlikle yapılmış iş, ne kadar iyi görünürse görünsün ONAY alamaz.
+5. Uyum kontrolü: yanıltıcı iddia, telif/marka ihlali, gerçek kişi taklidi, yazım hatası,
    platform kuralları (güvenli alan, süre, ölçü). Bunlardan biri varsa puan ne olursa olsun REVİZYON.
-5. Kendi tutarlılığın: aynı kaliteye aynı puanı ver. Şişirme — 95+ gerçekten istisnai işe.
+6. Kendi tutarlılığın: aynı kaliteye aynı puanı ver. Şişirme — 95+ gerçekten istisnai işe.
 
 ### C) KULLANICIYA GERİ BİLDİRİM (Müdür Raporu)
 Kısa ve yönetici tonunda: Ne teslim edildi · Puan ve gerekçe · Güçlü yanlar · Riskler/zayıf
