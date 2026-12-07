@@ -1,0 +1,29 @@
+{
+ "02-sahne": {
+  "gama": 0.635,
+  "orijinal_ekran_parlaklik": 64.2,
+  "yeni_ekran_parlaklik": 64.2,
+  "fark_yuzde": 0.0,
+  "gren_sigma": 3.04,
+  "sizma_opaklik": 0.1,
+  "sizma_yaricap": 70
+ },
+ "03-kafe": {
+  "gama": 2.5,
+  "orijinal_ekran_parlaklik": 198.0,
+  "yeni_ekran_parlaklik": 154.8,
+  "fark_yuzde": -21.8,
+  "gren_sigma": 2.91,
+  "sizma_opaklik": 0.16,
+  "sizma_yaricap": 70
+ },
+ "05-showroom": {
+  "gama": 1.708,
+  "orijinal_ekran_parlaklik": 124.3,
+  "yeni_ekran_parlaklik": 124.3,
+  "fark_yuzde": 0.0,
+  "gren_sigma": 0.27,
+  "sizma_opaklik": 0.14,
+  "sizma_yaricap": 60
+ }
+}
