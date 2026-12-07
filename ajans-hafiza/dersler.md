@@ -1,0 +1,18 @@
+# Dersler
+
+Eyleme dönük, kanıtlı kurallar. Biçim:
+`N. [alan] Kural. — kanıt: proje-adı, proje-adı (×sayı)`
+Alanlar: [genel] [strateji] [metin] [grafik] [video] [ai-video] [müşteri] [süreç]
+En fazla 60 madde; fazlası `dersler-arsiv.md`'ye taşınır.
+
+## Başlangıç kuralları (ajans kuruluşu)
+1. [süreç] Brief'te başarı ölçütü yoksa üretime başlamadan yaz; müdür ona göre puanlar. — kanıt: kuruluş
+2. [grafik] Teslimden önce her PNG açılıp bakılır; bakılmadan teslim edilen iş yoktur. — kanıt: kuruluş
+3. [video] Kısa videolarda ekran yazısı/altyazı zorunludur; çoğu izleyici sessiz izler. — kanıt: kuruluş
+4. [ai-video] Yapay zeka videosuna yazı ürettirilmez; yazı kurguda eklenir. — kanıt: kuruluş
+5. [müşteri] Müşterinin memnuniyet puanı müdürün puanından üstündür. — kanıt: kuruluş
+
+## Öğrenilen dersler
+6. [grafik] Mutlak konumlu şablonlarda başlık en fazla 2 satır olmalı; metin yazarı başlığı yerleşime göre karakter sınırıyla yazar (128 px Big Shoulders'da satır başına ~14 karakter). — kanıt: 2026-12-07-pixel-led-gorselleri
+7. [grafik] LED/nokta-matris dokulu ekran içinde yalnızca büyük (≥ 50 px) ve açık renkli yazı kullan; küçük koyu yazı okunmaz. — kanıt: 2026-12-07-pixel-led-gorselleri
+8. [grafik] Kart içi metinlerde kart yüksekliğini en uzun metne göre ayarla ve render sonrası taşmayı kontrol et. — kanıt: 2026-12-07-pixel-led-gorselleri
