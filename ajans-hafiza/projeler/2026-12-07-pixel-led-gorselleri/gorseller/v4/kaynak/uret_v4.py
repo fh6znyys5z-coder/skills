@@ -209,7 +209,7 @@ GORSELLER = [
          chip=["İç ve dış mekân", "Ücretsiz keşif"], cta="Ücretsiz keşif isteyin", beyan=True),
     dict(no=4, etiket="LED TOTEM", b1="İlk selamı", b2="ekran verir.",
          govde="Lansman ve zirvelerde misafiri kapıda karşılayan, tekerlekli ve portatif LED totemler.",
-         chip=["Tekerlekli, portatif", "Lansman ve zirve"], cta="Totem için yazın", beyan=False),
+         chip=["Tekerlekli, portatif", "Lansman ve zirve"], cta="Totem için yazın", beyan=True),  # müdür inceleme-6: ekran içeriği dolguyla düzenlendi
     dict(no=5, etiket="KEŞİF VE KURULUM", b1="Yer seçimi", b2="tasarımdır.",
          govde="Kayseri merkezliyiz; satış ve kiralamada 81 ilde randevuyla çalışıyoruz.",
          surec=["Ücretsiz keşif", "Kurulum", "Teknik destek"], cta="Keşif randevusu alın", slogan=True, beyan=True),

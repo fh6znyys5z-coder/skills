@@ -45,9 +45,9 @@
    "kaynak": "tanitim-kare-25.0s.png",
    "pencere": [
     0,
-    360,
+    380,
     720,
-    833.3
+    853.3
    ],
    "olcek": 1.5
   },
@@ -65,9 +65,9 @@
    "kaynak": "kafe-islenmis-tam.jpg",
    "pencere": [
     0,
-    740,
+    720,
     1080,
-    1450.0
+    1430.0
    ],
    "olcek": 1.0
   },
@@ -85,9 +85,9 @@
    "kaynak": "showroom-islenmis-tam.jpg",
    "pencere": [
     0,
-    500,
+    450,
     1080,
-    1210.0
+    1160.0
    ],
    "olcek": 1.0
   }
