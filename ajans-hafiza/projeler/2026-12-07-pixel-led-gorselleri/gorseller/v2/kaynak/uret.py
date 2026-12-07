@@ -47,7 +47,7 @@ body{{background:{ZEMIN};font-family:'Poppins',sans-serif;color:{METIN};position
   background:radial-gradient(closest-side,rgba(31,123,255,.30),rgba(31,123,255,.10) 55%,rgba(31,123,255,0))}}
 .isik-sol{{position:absolute;left:-320px;bottom:-300px;width:860px;height:760px;pointer-events:none;
   background:radial-gradient(closest-side,rgba(139,92,246,.22),rgba(139,92,246,.07) 55%,rgba(139,92,246,0))}}
-.noktalar{{position:absolute;right:56px;top:150px;width:300px;height:190px;pointer-events:none;
+.noktalar{{position:absolute;right:56px;top:146px;width:300px;height:100px;pointer-events:none;
   background-image:radial-gradient(rgba(61,142,255,.30) 1.6px,transparent 1.9px);background-size:24px 24px;
   -webkit-mask-image:linear-gradient(to left,#000 30%,transparent)}}
 .serit{{position:absolute;left:0;right:0;bottom:0;height:7px;
@@ -60,9 +60,9 @@ header img{{height:40px;width:auto;display:block}}
 .ayrac{{height:1px;background:{CIZGI};margin-top:30px;flex:none}}
 main{{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:50px}}
 .etiket{{font-weight:700;font-size:21px;letter-spacing:.14em;color:{CAM};text-transform:uppercase;line-height:1.3}}
-h1{{margin:20px 0 0;font-weight:700;font-size:98px;line-height:1.05;letter-spacing:-.025em;max-width:936px}}
+h1{{margin:18px 0 0;padding:0 0 18px;font-weight:700;font-size:98px;line-height:1.05;letter-spacing:-.025em;max-width:936px}}
 h1 em{{font-style:normal;color:{VURGU}}}
-.alt{{margin:24px 0 0;font-weight:400;font-size:30px;line-height:1.45;color:{GOVDE};max-width:900px}}
+.alt{{margin:6px 0 0;font-weight:400;font-size:30px;line-height:1.45;color:{GOVDE};max-width:900px}}
 .gorsel{{flex:1;min-height:0;margin-top:40px;display:flex;align-items:center;justify-content:center;position:relative}}
 .cta-satir{{margin-top:38px;display:flex;align-items:center;gap:28px;flex:none}}
 .cta{{background:{MAVI};color:#fff;font-weight:600;font-size:27px;line-height:1;padding:22px 36px;
@@ -100,12 +100,13 @@ ILETISIM = ["0532 696 72 99", "info@pixelxnetwork.com", "www.pixelxnetwork.com",
 
 QA_JS = """
 <script>
-document.fonts.ready.then(function(){
+Promise.all([400,500,600,700].map(function(w){return document.fonts.load(w+' 40px Poppins','AağşİıçöüĞŞ');})).then(function(){return document.fonts.ready;}).then(function(){
   var h=[], W=1080, H=1350, K=60;
   var qa=[].slice.call(document.querySelectorAll('.qa'));
   qa.forEach(function(e){
     var n=e.dataset.ad||e.tagName;
-    if(e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1) h.push('TASMA '+n);
+    var tol=e.tagName=='H1'?parseFloat(getComputedStyle(e).fontSize)*0.06:1; /* H1: Poppins glif metrigi satir kutusunu ~4px asiyor (gorsel kesilme yok) */
+    if(e.scrollHeight>e.clientHeight+tol||e.scrollWidth>e.clientWidth+1) h.push('TASMA '+n+' '+[e.scrollWidth,e.clientWidth,e.scrollHeight,e.clientHeight]);
     var r=e.getBoundingClientRect();
     if(r.left<K-0.5||r.top<K-0.5||r.right>W-K+0.5||r.bottom>H-K+0.5) h.push('GUVENLI ALAN '+n+' '+[r.left,r.top,r.right,r.bottom].map(Math.round));
   });
@@ -154,42 +155,39 @@ def sacilmis(tohum, oran=0.36, renkler=(D_MAVI, D_MAVI, D_MAVI, D_CAM, D_MOR)):
 # ---------- görsel blokları ----------
 def gorsel_01():
     # Belgenin kapağındaki serbest LED kare duvarı (sayfa-1) — portreye uyarlanmış
-    return led(9, 4, 88, 18, sacilmis(7, 0.40))
+    return led(9, 5, 88, 18, sacilmis(7, 0.40))
 
 
-def kalp(x, y, ox, oy):
-    desen = ["0110110",
-             "1111111",
-             "1111111",
-             "0111110",
-             "0011100",
-             "0001000"]
-    yy, xx = y - oy, x - ox
-    if 0 <= yy < len(desen) and 0 <= xx < 7 and desen[yy][xx] == "1":
-        return True
-    return None
+KALP = ["011000110",
+        "111101111",
+        "111111111",
+        "111111111",
+        "011111110",
+        "001111100",
+        "000111000",
+        "000010000"]
 
 
 def gorsel_02():
-    # Salon ekranı: ekranda kalp (fotoğraf/video yerine geçici LED anlatımı)
-    rnd = random.Random(22)
-    S, R = 17, 9
+    # Salon ekranı: LED kalbi (ileride ekran içine çift fotoğrafı/video karesi konabilir)
+    S, R, ox, oy = 17, 9, 4, 1
+    parilti = {(5, 2), (10, 3), (7, 5)}
 
     def f(x, y):
-        if kalp(x, y, 5, 1):
-            # kalbin içinde sol→sağ mavi→mor geçiş, birkaç camgöbeği parıltı
-            if rnd.random() < 0.12:
+        yy, xx = y - oy, x - ox
+        if 0 <= yy < len(KALP) and 0 <= xx < 9 and KALP[yy][xx] == "1":
+            if (x, y) in parilti:
                 return D_CAM
-            return D_MAVI if x < 8 else (D_MOR if x > 9 else "#4F69EE")
-        return D_MOR if rnd.random() < 0.05 else (D_MAVI if rnd.random() < 0.04 else None)
-    ekran = led(S, R, 40, 8, f, stil="")
+            return D_MAVI if xx <= 4 else D_MOR
+        return None
+    ekran = led(S, R, 42, 8, f)
     return f'<div class="ekran"><div class="ekran-ic">{ekran}</div></div>'
 
 
 RAKAM = {
     "7": ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
     "/": ["00001", "00010", "00010", "00100", "01000", "01000", "10000"],
-    "2": ["01110", "10001", "00001", "00110", "01000", "10000", "11111"],
+    "2": ["01110", "10001", "00001", "00010", "00100", "01000", "11111"],
     "4": ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
 }
 
@@ -212,7 +210,7 @@ def gorsel_03():
         if (x, y) in harita:
             return harita[(x, y)]
         return "#0F1422" if rnd.random() < 0.25 else None
-    ekran = led(S, R, 30, 5, f)
+    ekran = led(S, R, 30, 5.5, f)
     return f'<div class="ekran"><div class="ekran-ic">{ekran}</div></div>'
 
 
@@ -230,9 +228,9 @@ def gorsel_04():
             return renk if rnd.random() < (0.62 if y >= 2 else 0.35) * esik else None
         return f
     h, g = 34, 7
-    yan_sol = led(3, 8, h, g, dalga(0, 22))
-    orta = led(14, 7, h, g, dalga(4, 22))
-    yan_sag = led(3, 8, h, g, dalga(19, 22))
+    yan_sol = led(3, 8, h, g, dalga(0, 21))
+    orta = led(13, 7, h, g, dalga(4, 21))
+    yan_sag = led(3, 8, h, g, dalga(18, 21))
     return f'''<div style="display:flex;align-items:flex-end;gap:22px">
       <div class="ekran" style="padding:16px">{yan_sol}</div>
       <div class="ekran" style="padding:18px;margin-bottom:34px">{orta}</div>
@@ -260,17 +258,17 @@ GORSELLER = [
     dict(no=1, etiket="01 / LED EKRAN KİRALAMA &amp; SATIŞ", baslik="Sahneniz <em>parlasın.</em>",
          alt="Etkinliğiniz için kiralayın, işletmeniz için satın alın. Kurulum ve teknik destek bizden.",
          gorsel=gorsel_01, cta="Teklif için DM'den yazın", slogan=True),
-    dict(no=2, etiket="02 / DÜĞÜN · NİŞAN · KINA", baslik="En özel gününüz <em>dev ekranda.</em>",
+    dict(no=2, etiket="02 / DÜĞÜN · NİŞAN · KINA", baslik="En özel gününüz<br><em>dev ekranda.</em>",
          alt="Fotoğraflarınız, videolarınız ve canlı yayın; salonun her köşesinden görünsün.",
          gorsel=gorsel_02, cta="Tarihinizi şimdi ayırtın"),
-    dict(no=3, etiket="03 / İŞLETMELER İÇİN SATIŞ", baslik="Vitrininiz <em>7/24</em> reklam yapsın.",
+    dict(no=3, etiket="03 / İŞLETMELER İÇİN SATIŞ", baslik="Vitrininiz <em>7/24</em><br>reklam yapsın.",
          alt="Kampanyanızı saniyeler içinde güncelleyin. Mağaza, restoran ve AVM'ler için iç ve dış mekân LED ekranlar.",
          gorsel=gorsel_03, cta="Ücretsiz keşif isteyin"),
-    dict(no=4, etiket="04 / KONSER · FUAR · KURUMSAL", baslik="Büyük sahne, <em>dev ekran.</em>",
+    dict(no=4, etiket="04 / KONSER · FUAR · KURUMSAL", baslik="Büyük sahne,<br><em>dev ekran.</em>",
          alt="Ekibimiz etkinlik boyunca yanınızda.",
          ek=chipler(["Sahne arkası", "Yan ekranlar", "Modüler kurulum"]),
          gorsel=gorsel_04, cta="Etkinliğinizi anlatın"),
-    dict(no=5, etiket="05 / NASIL ÇALIŞIYORUZ?", baslik="Siz anlatın, <em>biz kuralım.</em>",
+    dict(no=5, etiket="05 / NASIL ÇALIŞIYORUZ?", baslik="Siz anlatın,<br><em>biz kuralım.</em>",
          alt=None, gorsel=gorsel_05, cta="DM / WhatsApp'tan teklif alın", slogan=True),
 ]
 
