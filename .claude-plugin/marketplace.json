@@ -40,8 +40,7 @@
         "./skills/web-artifacts-builder",
         "./skills/webapp-testing"
       ]
-    }
-    ,
+    },
     {
       "name": "claude-api",
       "description": "Claude API and SDK documentation skill for building LLM-powered applications",
@@ -68,6 +67,11 @@
       "skills": [
         "./skills/discernment-nudge"
       ]
+    },
+    {
+      "name": "sanal-reklam-ajansi",
+      "description": "Sanal reklam ajansı: müdür, strateji araştırmacısı, metin yazarı, grafik tasarımcı, video editörü ve yapay zeka video üreticisi ajanları; kalite kontrol, geri bildirim ve kendini geliştiren bilgi bankası",
+      "source": "./plugins/sanal-reklam-ajansi"
     }
   ]
 }
