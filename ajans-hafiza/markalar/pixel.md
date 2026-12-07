@@ -69,3 +69,4 @@
 ## Öğrenilen tercihler
 - [2026-12-07] Müşteri, kurumsal kimliği ve detayları sorulmadan, varsayımla yapılan tasarımları kabul etmiyor;
   ilk görsel serisine 1/5 verdi. Her işten önce kimlik ve içerik detayları sorulur. — kaynak: müşteri yorumu
+- [2026-12-07] Müşteri belgesinde LED ekran kiralama/satış hizmeti geçmiyor; bu hizmetin kapsamı (etkinlik türleri, iç/dış mekân, keşif ücreti, kurulum/destek, şehir) teyit edilene kadar ilgili vaatler yayınlanmaz. — kaynak: müdür incelemesi 3

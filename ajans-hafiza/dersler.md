@@ -17,4 +17,5 @@ En fazla 60 madde; fazlası `dersler-arsiv.md`'ye taşınır.
 7. [grafik] LED/nokta-matris dokulu ekran içinde yalnızca büyük (≥ 50 px) ve açık renkli yazı kullan; küçük koyu yazı okunmaz. — kanıt: 2026-12-07-pixel-led-gorselleri
 9. [süreç] Müşterinin logosu, kurumsal renkleri, fontu, iletişim bilgileri ve hizmet detayları alınmadan tasarıma başlanmaz; eksikse önce sorulur, varsayımla kimlik uydurulmaz. Müşteri materyal verirse kimlik ölçülerek çıkarılır, logo yeniden çizilmez. — kanıt: 2026-12-07-pixel-led-gorselleri (müşteri 1/5)
 10. [süreç] Müdür, kimliği varsayımla belirlenmiş işe ONAY veremez; "iyi görünüyor" müşterinin markası değilse başarı değildir. — kanıt: 2026-12-07-pixel-led-gorselleri (müdür 89 vs müşteri 1/5)
+11. [süreç] Kimlik kapısı geçilse bile müşterinin teyit etmediği hizmet vaatleri (ücretsiz keşif, kurulum, kapsam, şehir) yayını durdurur; kimlik ve içerik teyidi ayrı kontrol edilir, teyitsiz iş müşteriye "önizleme" olarak sunulur. — kanıt: 2026-12-07-pixel-led-gorselleri (inceleme-3)
 8. [grafik] Kart içi metinlerde kart yüksekliğini en uzun metne göre ayarla ve render sonrası taşmayı kontrol et. — kanıt: 2026-12-07-pixel-led-gorselleri
