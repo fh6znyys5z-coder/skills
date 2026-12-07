@@ -20,13 +20,15 @@
   - Bilinmeyenler (uydurulmaz): ekran ölçüleri, piksel aralığı, parlaklık, fiyatlar, teslim süresi.
 
 ## İletişim
-| Kanal | Değer | Kaynak |
-|---|---|---|
-| Telefon / WhatsApp | 0532 696 72 99 | müşteri mesajı; WhatsApp ikonu müşterinin kendi ekran içeriğinde (`medya/kareler/pixel-tanitim/`) |
-| Genel e-posta | info@pixelxnetwork.com | müşteri mesajı + PDF |
-| Satış e-postası | sales@pixelxnetwork.com | PDF |
-| Web | www.pixelxnetwork.com | PDF |
-| Instagram | @pixelxnetwork | PDF |
+| Kanal | Değer | Kaynak | Görsellerde kullanım (müdür kararı, 2026-12-07) |
+|---|---|---|---|
+| Telefon / WhatsApp | 0532 696 72 99 | müşteri mesajı; WhatsApp ikonu müşterinin kendi ekran içeriğinde (`medya/kareler/pixel-tanitim/`) | **Kullanılır, resmî WhatsApp ikonuyla** (yeniden çizilmez; tek renk #CFD6E6 ya da resmî yeşil, seri içinde tek seçim). Satırda ayrıca "WhatsApp" kelimesi yazılmaz; CTA'da geçebilir. Birincil teklif kanalı. Hiç çıkarılmaz |
+| Genel e-posta | info@pixelxnetwork.com | müşteri mesajı + PDF | **Kullanılır, görsellerde tek e-posta budur.** Müşteri bu kanal için yalnız bunu verdi. Hiç çıkarılmaz |
+| Satış e-postası | sales@pixelxnetwork.com | PDF | **Kullanılmaz.** PDF ajans hizmetleri içindir, LED talepleri için teyit yok. Müşteri isterse info@ yerine geçer |
+| Web | www.pixelxnetwork.com | PDF | Kullanılır. Satır sığmazsa ilk çıkarılacak öğe budur |
+| Instagram | @pixelxnetwork | PDF | Kullanılır, resmî Instagram ikonuyla |
+
+Standart iletişim satırı: `[WA] 0532 696 72 99 · info@pixelxnetwork.com · www.pixelxnetwork.com · [IG] @pixelxnetwork`. Gerekçe: `projeler/2026-12-07-pixel-led-gorselleri/plan-v3.md` (KARAR 1–2).
 
 ## Logo
 - Nokta-matris yazı logosu: 7 satır × 27 sütun, 63 nokta; noktalar hafif yuvarlatılmış kare
