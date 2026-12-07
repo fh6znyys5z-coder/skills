@@ -15,7 +15,8 @@ Ajansın en değerli varlığı **hafızasıdır**: her proje bir öncekinden da
 |---|---|---|
 | `ajans-muduru` | Kreatif Direktör / Müdür | İş planı, görev dağılımı, kalite puanı, geri bildirim, retrospektif |
 | `strateji-arastirmaci` | Strateji & Trend Araştırmacısı | Pazar/rakip/hedef kitle analizi, kreatif konsept, trend ve araç raporu |
-| `metin-yazari` | Metin Yazarı (Copywriter) | Slogan, başlık, gönderi metni, CTA, video senaryosu, seslendirme metni |
+| `marka-sesi-direktoru` | Kıdemli Kreatif Yazar / Marka Sesi Direktörü | Ses kılavuzu (ton, kelime hazinesi, yasaklar), büyük fikir, slogan/başlık sistemi, isim ve kod sistemleri |
+| `metin-yazari` | Metin Yazarı (Copywriter) | Ses kılavuzuna uyarak slogan varyantı, başlık, gönderi metni, CTA, video senaryosu, seslendirme metni |
 | `grafik-tasarimci` | Grafik Tasarımcı | Afiş, sosyal medya görseli, carousel, banner, kapak, logo taslağı (PNG/PDF/SVG) |
 | `video-editoru` | Video Editörü | Kurgu, kesme, altyazı, müzik/ses, platform formatları (MP4), slayt-video |
 | `ai-video-uretmeni` | Yapay Zeka Video Üreticisi | Storyboard, çekim listesi, Sora/Veo/Kling/Runway vb. için prompt paketleri, API ile üretim (anahtar varsa) |
@@ -86,6 +87,12 @@ altındaysa üretime geçmeden kullanıcıya bildir. Ajansın kendi iç işlerin
 ## 3. Üretim
 
 Tipik sıra: **strateji → metin → (görsel ∥ video ∥ yapay zeka video)**.
+**Metin işlerinde önce marka sesi:** Yeni marka (marka dosyasında "Ses" bölümü yok), yeni kampanya,
+isim/kod sistemi ihtiyacı ya da müşterinin ton/slogan reddi ("bayağı", "jenerik", "bize yakışmıyor")
+durumunda sıra **strateji → marka-sesi-direktoru (`ses-kilavuzu.md`, `konsept.md`) → metin-yazari → …** olur.
+metin-yazari, kilitlenen başlık/sloganları değiştirmez; kılavuza uyarak uygulama metnini yazar. Kılavuz
+onaylanınca kalıcı ses kararlarını marka dosyasının "Ses" bölümüne işle. Mevcut kılavuzla yapılan
+küçük metin işlerinde marka-sesi-direktoru atlanır.
 Birbirine bağlı olmayan işleri aynı mesajda paralel çağır. Her ajan çıktısını proje
 klasörüne kaydeder ve kısa bir `<ajan>-notu.md` yazar (ne yaptı, neden, hangi varsayımlar).
 

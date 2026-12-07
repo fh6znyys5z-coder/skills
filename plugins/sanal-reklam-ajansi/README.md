@@ -10,7 +10,8 @@ geri bildirim verir ve her projeden öğrendiklerini ajansın bilgi bankasına y
 |---|---|
 | **ajans-muduru** | Plan, görev dağılımı, kalite kontrol (100 puanlık rubrik), revizyon notları, Müdür Raporu, retrospektif, bilgi bankası bakımı |
 | **strateji-arastirmaci** | Hedef kitle / rakip analizi, kreatif konseptler; web'de trend ve yapay zeka araç araştırması |
-| **metin-yazari** | Slogan, başlık, gönderi metni, CTA, hashtag, video senaryosu, seslendirme metni |
+| **marka-sesi-direktoru** | Kıdemli kreatif yazar: marka ses kılavuzu (ton, kelime hazinesi, yasak klişeler), büyük fikir, slogan sistemi, isim/kod sistemleri; "bayağılık testi" |
+| **metin-yazari** | Ses kılavuzuna uyarak slogan varyantı, başlık, gönderi metni, CTA, hashtag, video senaryosu, seslendirme metni |
 | **grafik-tasarimci** | Afiş, gönderi, carousel, story, banner, kapak, logo taslağı (HTML/SVG → PNG/PDF) |
 | **video-editoru** | ffmpeg ile kurgu, kesme, altyazı, ses normalizasyonu, platform formatları, slayt-video |
 | **ai-video-uretmeni** | Stil rehberi, storyboard, Sora/Veo/Kling/Runway vb. için prompt paketleri; API anahtarı varsa üretim, yoksa animatik |
@@ -35,7 +36,7 @@ Ya da yerel klasörden: `/plugin marketplace add ./` (bu deponun kökünde).
 proje düzeyinde de kuruludur — `.claude/skills/reklam-ajansi` ve `.claude/agents/*` eklentiye
 bağlantıdır (symlink), `.claude/commands/*` ise eklenti komutlarının proje yoluna uyarlanmış
 kopyalarıdır (komut dosyası değişirse oraya da yansıtın). Bu depoda açılan yeni bir oturumda
-`/ajans`, `/ajans-rapor`, `/ajans-finans`, `/ajans-gelistir` komutları ve 7 ajan yüklü gelir.
+`/ajans`, `/ajans-rapor`, `/ajans-finans`, `/ajans-gelistir` komutları ve 8 ajan yüklü gelir.
 
 Gereksinimler: Python 3.10+, `ffmpeg`, Chrome/Chromium (veya Python Playwright).
 
@@ -106,7 +107,7 @@ içine yazar.
 ```
 plugins/sanal-reklam-ajansi/
   .claude-plugin/plugin.json
-  agents/        7 ajan
+  agents/        8 ajan
   commands/      /ajans, /ajans-rapor, /ajans-finans, /ajans-gelistir
   skills/reklam-ajansi/
     SKILL.md     koordinatör iş akışı

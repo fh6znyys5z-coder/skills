@@ -7,9 +7,10 @@ Koordinatör, müdürün planı yoksa bu akışları başlangıç noktası olara
 | İş | Akış | Teslim |
 |---|---|---|
 | Slogan / reklam metni | metin-yazari → müdür | `metinler.md` |
+| Yeni marka/kampanya sesi, slogan sistemi, isim/kod, ton reddi sonrası | (strateji →) marka-sesi-direktoru → müdür → metin-yazari → müdür | `ses-kilavuzu.md`, `konsept.md`, `metinler.md` |
 | Tek sosyal medya görseli | metin-yazari → grafik-tasarimci (2 varyasyon) → müdür | PNG + metin |
 | Carousel (5–10 kare) | strateji → metin (kare kare akış) → grafik → müdür | PNG seti |
-| Kampanya paketi | strateji → metin → (grafik ∥ video ∥ ai-video) → müdür | Görseller + video + metinler |
+| Kampanya paketi | strateji → marka-sesi-direktoru (yeni kampanya / kılavuz yoksa) → metin → (grafik ∥ video ∥ ai-video) → müdür | Görseller + video + metinler |
 | Reels/Shorts (kullanıcı videosu ile) | metin (senaryo + altyazı) → video-editoru → müdür | MP4 9:16 |
 | Reels/Shorts (görsellerden) | metin → grafik (kareler) → video-editoru (slayt) → müdür | MP4 9:16 |
 | Yapay zeka reklam filmi | strateji → metin (senaryo) → ai-video (stil + storyboard + prompt + üretim/animatik) → video-editoru (kurgu, yazı, ses) → müdür | Prompt paketi + MP4 |
@@ -27,7 +28,7 @@ Koordinatör, müdürün planı yoksa bu akışları başlangıç noktası olara
 ## Proje klasörü düzeni
 ```
 ajans-hafiza/projeler/2026-12-07-kahve-kampanyasi/
-  brief.md  plan.md  strateji.md  metinler.md  senaryo.md
+  brief.md  plan.md  strateji.md  ses-kilavuzu.md  konsept.md  metinler.md  senaryo.md
   gorseller/  videolar/  kareler/
   inceleme-1.md  inceleme-2.md  <ajan>-notu.md
   retrospektif.md

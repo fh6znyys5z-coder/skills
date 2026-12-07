@@ -89,3 +89,4 @@ Standart iletişim satırı: `[WA] 0532 696 72 99 · info@pixelxnetwork.com · w
 - [2026-12-07] LED hizmet kapsamı müşteri tarafından teyit edildi (yukarıda). Teyitsiz teknik özellik/fiyat yine yayınlanmaz. — kaynak: müşteri yanıtı
 - [2026-12-07] Müşteri LED kalp ve "7/24" grafiklerini beğenmedi; "PX-01 gibi yaratıcı ve özgün bir kod" sistemi istiyor. Klişe ikon/sembol yerine özgün kodlama dili tercih eder. — kaynak: müşteri yorumu
 - [2026-12-07] Gerçek fotoğraf/video varken illüstrasyonla ekran temsili yapılmaz; gerçek işler kanıt olarak öne çıkarılır. — kaynak: müşteri gerçek medya gönderdi
+- [2026-12-07] "38" (Kayseri plaka) önekli kod reddedildi: dijital, yenilikçi bir firmaya yakışmıyor. Slogan dili "çok bayağı" bulundu; marka sesi daha rafine, yenilikçi, teknoloji markası düzeyinde olmalı. Kod sistemi PX tabanlı kalır (müşterinin örneği PX-01). — kaynak: müşteri yorumu

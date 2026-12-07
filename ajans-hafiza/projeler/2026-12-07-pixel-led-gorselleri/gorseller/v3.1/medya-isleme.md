@@ -53,3 +53,7 @@ Montajlı karelerde (02, 03, 05) görselin altında "Ekran içerikleri temsilîd
   Sandalyeler (995–1200, 100–345) için de lum<60.
 - Parlaklık: orijinal ekran 124,3, yeni 124,3 (gama 1,71, fark %0). Gren σ 0,27 (video sıkıştırması nedeniyle düşük). Parlama 3 px, sızma r=60 px, %14.
 - Laptop ekranı (çokgen (566,980) (640,1004) (606,1112) (530,1088)), su şişesi etiketi (643,1060,684,1106) ve karton bardak (572,1102,613,1150): 20 px Gauss.
+
+## Müdür düzeltmesi (inceleme-5, 2026-12-07)
+- `ekran_icerik.py` slayt başlığı `line-height` 1,02 → 1,16. 05'te "İçerikleriniz" içindeki Ç'nin çengeli alt satırdaki "ön"ün noktalarına değiyordu ve "ö" bozuk okunuyordu.
+  Bütün zincir yeniden çalıştırıldı (RNG tohumu 38). 01 piksel piksel aynı kaldı; 02 ve 04'te yalnız gren farkı var (en fazla 19/255). 03'ün parlaklık farkı şimdi −%21,8.
