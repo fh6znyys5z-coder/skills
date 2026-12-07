@@ -306,3 +306,6 @@ gösterilmeli. Daha temkinli sürüm: adım satırlarında yalnızca "1. Ücrets
 - 02 ve 03'te kalp ve 7/24 gibi illüstrasyonlar yok. Ekran alanına gerçek medya ya da kodun kendisi konur
   (pixel.md: gerçek medya varken illüstrasyonla ekran temsili yapılmaz). 02 ve 03 için gerçek fotoğraf yoksa
   ekran alanında büyük boy kod (`38 PX 02`) gösterilebilir: kod, ekran içeriği görevini görür.
+
+## Koordinatör düzeltmesi (v3 üretimi sonrası)
+Medya eşlemesi gereği: 04 gövde → "Lansman ve zirvelerde karşılamadan stanta: totem ekranlarımız sahada."; 04 chip'ler → Karşılama totemi · Fuaye ve stant · Tekerlekli, taşınabilir; 01 chip'ler → Sahne LED duvarı · Kurulum dahil · İç ve dış mekân (fotoğraflarla ve teyitli bilgiyle uyum).
