@@ -252,7 +252,7 @@ Görünürlük Gelecektir.
 
 #ledekran #ledekransatis #dismekanledekran #icmekanledekran #isletme #kayseri #kayseriisletmeleri #pixelxnetwork
 ```
-Not: Satış gönderisinde sales@ kullanıldı (PDF'te var). Müşteri tek adres isterse info@ ile değiştirilir.
+Not: Müdür kararı (plan-v3.md) gereği tüm görsel ve açıklamalarda yalnız info@ kullanılır.
 
 **03 — Reklam / içerik**
 ```
