@@ -1,0 +1,1 @@
+../../plugins/sanal-reklam-ajansi/agents/metin-yazari.md

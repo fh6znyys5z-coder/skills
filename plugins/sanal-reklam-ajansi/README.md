@@ -31,6 +31,12 @@ Eski Claude Code sürümlerinde iki adımda:
 
 Ya da yerel klasörden: `/plugin marketplace add ./` (bu deponun kökünde).
 
+**`/plugin` komutu olmayan ortamlarda (ör. Claude Code bulut oturumları):** ajans bu depoda
+proje düzeyinde de kuruludur — `.claude/skills/reklam-ajansi` ve `.claude/agents/*` eklentiye
+bağlantıdır (symlink), `.claude/commands/*` ise eklenti komutlarının proje yoluna uyarlanmış
+kopyalarıdır (komut dosyası değişirse oraya da yansıtın). Bu depoda açılan yeni bir oturumda
+`/ajans`, `/ajans-rapor`, `/ajans-finans`, `/ajans-gelistir` komutları ve 7 ajan yüklü gelir.
+
 Gereksinimler: Python 3.10+, `ffmpeg`, Chrome/Chromium (veya Python Playwright).
 
 ## Kullanım
