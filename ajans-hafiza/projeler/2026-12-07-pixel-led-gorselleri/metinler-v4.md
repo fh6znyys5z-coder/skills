@@ -44,7 +44,7 @@
 - Chip: `Tekerlekli, portatif` · `Lansman ve zirve`
 - CTA: `Totem için yazın`
 - Kod satırı: `WhatsApp referans kodu: PX-04`
-- Beyan: yok
+- Beyan: `Ekran içerikleri temsilîdir.` (müdür inceleme-6: totemdeki etkinlik adı/tarihi dolguyla kaldırıldı)
 
 ### PX-05
 - Üst etiket: `KEŞİF VE KURULUM`
@@ -119,6 +119,7 @@ Lansman ve zirvelerde misafirlerinizi kapıda tekerlekli, portatif LED totemlerl
 
 WhatsApp 0532 696 72 99 · info@pixelxnetwork.com
 Görünürlük Gelecektir.
+Ekran içerikleri temsilîdir.
 
 #pixelxnetwork #ledtotem #ledekran #lansman #zirve #etkinlik
 ```

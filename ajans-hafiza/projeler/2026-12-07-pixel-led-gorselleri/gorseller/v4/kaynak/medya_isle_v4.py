@@ -144,11 +144,11 @@ if __name__ == "__main__":
     if "totem" in yap:
         totem()
     if "kirp" in yap:
-        kirp("01", FOTO / "tanitim-kare-25.0s.png", 0, 380, 720, "v4-01.jpg", dikis=(150,))              # 1,5×
+        kirp("01", FOTO / "tanitim-kare-25.0s.png", 0, 380, 720, "v4-01.jpg", dikis=(150,))              # 1,5× (müdür inceleme-6: 360→380, etiket ile ekrandaki IG satırı ayrıldı)
         kirp("02", FOTO / "sahne-islenmis-tam.jpg", 390, 100, 1600, "v4-02.jpg")           # 0,675×
-        kirp("03", FOTO / "kafe-islenmis-tam.jpg", 0, 720, 1080, "v4-03.jpg")              # 1,0×
+        kirp("03", FOTO / "kafe-islenmis-tam.jpg", 0, 720, 1080, "v4-03.jpg")              # 1,0× (müdür inceleme-6: 740→720, plaka ekran köşesine değmesin)
         kirp("04", FOTO / "totem-hosgeldiniz-logosuz.jpg", 0, 380, 964, "v4-04.jpg")       # 1,12×
-        kirp("05", FOTO / "showroom-islenmis-tam.jpg", 0, 450, 1080, "v4-05.jpg")          # 1,0×
+        kirp("05", FOTO / "showroom-islenmis-tam.jpg", 0, 590, 1080, "v4-05.jpg")          # 1,0× (müdür inceleme-6: 500→590, plaka ve etiket çakışması)
     yol = FOTO / "medya_olcum.json"
     eski = json.loads((Path(str(BURADA).replace("/v4/", "/v3.1/")) / "foto/medya_olcum.json").read_text())
     eski.pop("03-kafe", None)

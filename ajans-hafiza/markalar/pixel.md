@@ -71,6 +71,12 @@ Standart iletişim satırı: `[WA] 0532 696 72 99 · info@pixelxnetwork.com · w
 - Sayfa düzeni: sol hizalı, geniş kenar boşluğu; üstte logo + DDN yazısı + ince ayraç; altta iletişim satırı ve gradyan şerit.
 - Ton: kendinden emin, kısa, teknolojik; abartısız. Fiyatlar "KDV hariç" ibaresiyle.
 
+## Ses (2026-12-07 departman kararı, karar.md)
+- Kayıtlı ses kılavuzu: `projeler/2026-12-07-pixel-led-gorselleri/ses-kilavuzu.md`.
+- Başlık sistemi: kısa, kesin tespitler; tek numaralı karelerde tanım cümlesi ("-dir"), çift numaralılarda "ekran + fiil". Bilgi başlıkta değil gövde/chip'te. Ekran "ben" diye konuşmaz.
+- Kod: `PX-NN` sıfırlanmayan sayaç (PX-01'den devam); fotoğraf köşesinde nokta-matris plaka; açıklamada "Teklif için WhatsApp'tan PX-NN yazmanız yeterli." — PX tek başına kullanılmaz.
+- Yazım: müşterinin kendi "dahil" yazımı korunur.
+
 ## Gerçek medya (müşteriden, 2026-12-07)
 `markalar/pixel/medya/`:
 - `foto/` (2016×1512): `totem-hosgeldiniz`, `totem-kapi-kamera`, `totem-kirmizi-fuaye`, `totem-yesil-stant` (portatif LED poster totemler), `sahne-led-duvar` (balo salonu sahne LED duvarı). Etkinlik: başka markaların lansmanı — ekranlarda üçüncü taraf logoları ve fotoğraflarda kişiler var; reklamda kullanmadan önce müşteriden izin teyidi alınır, yüzler odak yapılmaz.

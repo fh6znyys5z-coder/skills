@@ -148,7 +148,7 @@ Sol altta mor radyal parıltı (düşük opaklık) kalır. **LED nokta deseni bu
 | K6 | Kart sayısı: 01–04'te 0, 05'te 1. Chip ≤ 2. Nokta deseni yok. Pembe yok |
 | K7 | Kafe: §6'daki ölçüt (≤ ±%15, hedef −%10) ya da yedek plan uygulanmış; ölçüm json'da |
 | K8 | Renkler yalnız `pixel.md`'deki HEX'ler. Font yalnız Poppins. Logo yalnız SVG. İletişim satırı v3.1 ile aynı |
-| K9 | Beyan 02, 03 ve 05'te var. 01 ve 04'te ekran içeriği değiştirilmemiş (04'teki dolgu yalnız logo temizliği) |
+| K9 | Beyan 02, 03 ve 05'te var. 01 ve 04'te ekran içeriği değiştirilmemiş (04'teki dolgu yalnız logo temizliği) <br>**Güncelleme (inceleme-6, müdür):** 04'te üçüncü taraf etkinlik adı ve tarih/yer satırları da dolguyla kaldırıldı (müşterinin müşterisine ait bilgi + tarih gönderiyi eskitir). Ekran içeriği düzenlendiği için beyan 04'te de var. Ekleme/uydurma içerik yok |
 | K10 | Metin yazarı beş başlığın web tam metin aramasını yapmış, sonucu `metinler-v4.md`'ye yazmış. Eşleşme çıkarsa müdüre döner, kendisi başlık değiştirmez |
 | K11 | Her PNG ve `karsilastirma.png` Read ile açılıp bakılmış (ders 2) |
 
