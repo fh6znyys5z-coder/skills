@@ -20,7 +20,9 @@ Ortam notları (2026-12 ölçümü): bpy 5.3, Cycles CPU (4 çekirdek, GPU yok).
 |---|---|
 | `scripts/pxlib.py` | Kütüphane: sahne sıfırlama, Cycles/AgX ayarı, malzemeler, geometri, LED ekran, totem, modül, duvar, ışık, sis, kamera, render (bölge/kırpım dahil) |
 | `scripts/post.py` | Sistem python3 ile fotoğrafik bitiş: lens bloom, vinyet, siyahı kaldırmayan gren |
-| `scripts/malzeme_test.py` | Malzeme kartelası: shader değişikliğinden sonra hepsini aynı ışıkta gör |
+| `scripts/malzeme_test.py` | Malzeme kartelası (v1 malzemeleri) |
+| `scripts/malzeme_test_v2.py` | v2 kartelası: traverten, meşe, mermer, bazalt, sıva, ceviz + SMD modül (`icerik=` ile) |
+| `assets/` | Taranmış CC0 PBR setleri için yer + lisans tablosu (`mat_pbr_doku`). Şu an boş: indirme ağ politikasıyla engellendi |
 | `scripts/kurulum.sh` | venv + bpy kurulumu ve doğrulama |
 | `references/isik-tarifleri.md` | Işık ve kamera tarifleri (ürün portresi, karanlık salon, mavi saat fuaye, malzeme panosu, kontur) + plastik görünüm kontrol listesi |
 
@@ -50,6 +52,28 @@ px.render(A["cikti"], blend="/yol/sahne.blend")
 6. `post.py` → 8 bit son plaka. Ham 16 bit PNG'yi sakla.
 7. Rezerv bölgelerde beyaz metin kontrastını ölç (p99 parlaklığa karşı ≥ 4.5:1).
 
+## v2 API (2026-12-08, geriye uyumlu ekler; eski imzalar değişmedi)
+| Fonksiyon | Ne verir |
+|---|---|
+| `mat_traverten(yon, gozenek, uzama, bant, dolgulu, rastgele)` | Honlu, damar kesim traverten: bantlar, `yon` boyunca uzamış yırtık kenarlı derin gözenekler (iki ölçek), kalsit lekesi. `dolgulu=True` zemin karosu |
+| `mat_mese(yon, ceyrek, halka_sik, fleck)` | Çeyrek biçilmiş meşe: düz halka çizgileri, ışın lekeleri (parlak), gözenek tümseği; kesitte halka yayları. Camgöbeği ışıkta zeytine kaymasın diye albedoyu kırmızıya ısıt |
+| `mat_mermer(olcek, yogun, sss, kaplama)` | Calacatta: Wave+bozulma ana damar (kalınlık değişken) + gri hale + altın iz, ikincil damar ailesi, kıl damar, bulut, cila, SSS |
+| `mat_bazalt(parilti)` | Alevli/fırçalı bazalt: iki ölçekli benek, kristal pırıltısı, mikro çukur; `parilti=0` koyu honlu plinth |
+| `mat_siva`, `mat_ceviz` | Koyu perdah sıva duvar; ceviz panel (nesne başına desen kayması) |
+| `mat_pbr_doku(renk, puruz, normal, yukseklik, olcek)` | assets/ altındaki taranmış set, kutu izdüşüm |
+| `mat_led_smd(px_x, px_y, nokta, paket)` | Yakın çekim SMD: her LED'de R/G/B üçlüsü, koyu paket, kadife maske (pürüz 0.72). LED başına ≥ 8 render pikseli gerekir |
+| `led_modul_pro(gen, yuk, govde, cerceve, px, takviye, takviye_renk)` | 25×25 cm modül: 3,5 mm alüminyum çerçeve, 18 mm gövde, köşe vidaları |
+| `led_totem_pro(ek, modul_sapma, ek_gen, takviye_*)` | Totem: 9 mm alüminyum çerçeve, 50 mm kasa, modül ekleri, modül başına kalibrasyon farkı, pahlı ayak, vidalar, teker frenleri |
+| `mat_led(..., ek, modul_sapma, ek_gen)` | Var olan LED shader'a modül eki/sapma (varsayılan kapalı) |
+| `panel_duvar`, `karo_zemin` | Gerçek gölge derzli dikey paneller; her karosu ayrı nesne olan büyük format zemin |
+| `isik_haric(isik, nesneler)` | Işık bağlama (kaşe/cutter): ör. LED maskesi set ışığını almasın, sıyırma ışığı plinthe düşmesin |
+| `ekran_takviye(..., hacim)` | `hacim=False`: takviye pusu aydınlatmaz (ekran önünde sis perdesi olmaz) |
+| `post.py --siyah "#06070C"` | En koyu noktayı seri siyahına kaldırır (siyah ezilmez) |
+
+Ölçek notu: 1080 plakada 20 cm numune ≈ 200 px (≈ 1 px/mm). Desen frekanslarını buna göre seç:
+2× kırpımda 1–4 mm gözenek 2–8 px olur. Malzemeyi önce `malzeme_test_v2.py` ile tepeden, sonra
+sahnede `bolge` kırpımıyla değerlendir.
+
 ## LED ekranı gerçek gösteren ayarlar
 - `mat_led(maske=...)`: 1.0 yakın çekim (SMD noktaları görünür), 0.2–0.3 orta mesafe, 0 uzak.
   Piksel/render pikseli < 2 ise maskeyi düşür (moiré).
@@ -62,5 +86,7 @@ px.render(A["cikti"], blend="/yol/sahne.blend")
 ## Dürüstlük
 - Görsel 3D görselleştirmedir; teslim notunda yazılır. Referanstan tahmin edilen ölçü/piksel aralığı
   yalnız modelleme içindir, hiçbir metne "ürün özelliği" olarak girmez.
-- İnternetten doku indirilmez (lisans): tüm malzemeler prosedüreldir.
+- Doku yalnız CC0 kaynaktan (Poly Haven / ambientCG) ve `assets/README.md` lisans tablosuna yazılarak
+  kullanılır; rastgele internet dokusu yok. Ağ politikası engellerse (proxy 403) aşmaya çalışma,
+  v2 prosedürel malzemeleri kullan ve nedenini teslim notuna yaz.
 - Üçüncü taraf logosu, gerçek kişi, telifli doku sahneye girmez.

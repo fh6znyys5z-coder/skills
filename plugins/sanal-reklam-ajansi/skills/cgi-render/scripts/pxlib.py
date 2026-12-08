@@ -1680,3 +1680,42 @@ def led_totem_pro(ad="totem", konum=(0, 0, 0), don_z=0.0, icerik=None, px=(256, 
                           renk(takviye_renk)[:3] if takviye_renk else ortalama_renk(icerik)[0],
                           takviye, yayilma=takviye_yayilma, hacim=takviye_hacim)
     return kok
+
+
+def mat_pbr_doku(ad, renk_yol, puruz_yol=None, normal_yol=None, yukseklik_yol=None, olcek=1.0,
+                 normal_guc=1.0, yukseklik_guc=0.5, yukseklik_mesafe=0.002, kutu_karisim=0.2,
+                 albedo_carp=None):
+    """Taranmış PBR doku seti (ör. assets/ altındaki CC0 Poly Haven / ambientCG setleri).
+    Nesne koordinatında kutu (triplanar) izdüşüm: UV gerekmez, numune/karo kenarlarında doku
+    kesintisiz döner. olcek: dokunun 1 m'deki tekrar sayısı (setin gerçek ölçüsüne göre ayarla).
+    albedo_carp: '#RRGGBB' ile renk düzeltme (ör. zeytin kaymasını kırmızıya ısıtmak)."""
+    m, nt = _yeni_malzeme(ad)
+    v = _vk(nt, (olcek,) * 3, 0, -1400, 0)
+
+    def _img(yol, renkli, y):
+        n = D(nt, "ShaderNodeTexImage", -900, y)
+        n.image = bpy.data.images.load(yol, check_existing=True)
+        n.image.colorspace_settings.name = "sRGB" if renkli else "Non-Color"
+        n.projection = "BOX"
+        n.projection_blend = kutu_karisim
+        nt.links.new(v, n.inputs["Vector"])
+        return n
+
+    c = _img(renk_yol, True, 300).outputs["Color"]
+    if albedo_carp:
+        c = _karis(nt, 1.0, c, albedo_carp, -600, 300, tur="MULTIPLY")
+    pr = _img(puruz_yol, False, 0).outputs["Color"] if puruz_yol else 0.5
+    n = None
+    if normal_yol:
+        nm = D(nt, "ShaderNodeNormalMap", -600, -300, Strength=normal_guc)
+        B(nt, (_img(normal_yol, False, -300), "Color"), (nm, "Color"))
+        n = nm.outputs["Normal"]
+    if yukseklik_yol:
+        n = _tumsek(nt, _img(yukseklik_yol, False, -600).outputs["Color"], yukseklik_guc,
+                    yukseklik_mesafe, n, -400, -600)
+    if isinstance(pr, float):
+        _bsdf(nt, c, pr, n, x=0)
+    else:
+        p = _bsdf(nt, c, 0.5, n, x=0)
+        nt.links.new(pr, p.inputs["Roughness"])
+    return m

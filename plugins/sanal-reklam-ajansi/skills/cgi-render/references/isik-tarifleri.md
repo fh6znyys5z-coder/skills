@@ -50,3 +50,19 @@ Değerler Cycles + AgX "Medium High Contrast", pozlama 0 için ölçülmüştür
 5. Siyah kadife mi, gri mi? Ekran maskesi #040406, pürüz 0.38; AgX'te gri görünüyorsa dolguyu kıs.
 6. Doku ölçeği doğru mu? Kartelada (`malzeme_test.py`) ve 2× kırpımda bak.
 7. Fotoğrafik bitiş: `post.py` (bloom 0.3, vinyet 0.18–0.26, gren 0.012) — gren siyahı kaldırmaz.
+
+## Malzeme sırası + ışık numunesi (03 revizyon 2, 2026-12-08)
+- 100 mm, ~21° yukarıdan, f/5.6, odak modülün ön kenarında; numuneler tek sıra, hafif kademeli.
+- Işık oranı (camgöbeği/sıcak ≈ 60/40) **mesafeyle** kurulur: modül sıranın sağ arkasında, 45° geriye
+  yaslı; görünmez takviye (`takviye_renk` marka camgöbeği, `hacim=False`) yakın numuneleri boyar,
+  1/r² düşüşü sola doğru sıcak sıyırma ışığına (3100 K, plinth seviyesinin 11 cm üstü) devreder.
+- Sıcak sıyırma ışığına `isik_haric(..., [plinth])`: plinth üstünü yalnız modül aydınlatır (düşüş
+  gradyanı okunur). Modül yüzünü bütün set ışıklarından çıkar: kadife siyah kahverengiye dönmez.
+- Plinth ön yüzü: üst düzlemin ALTINA konan alçak şerit ışık (üst yüzü göremez) + `post --siyah`.
+
+## Fuaye ekran havuzu (04 revizyon 2)
+- Ekran boyunda takviye uzak zemini de boyar. Havuz için ayrı, kameraya ve yansımaya görünmez alan
+  ışığı: ekranın alt yarısından öne-aşağı (60×50 cm, 25 W, içerik ortalaması mavi-mor, yayılma 130°).
+  Totem önünde ~1–1,5 m'de söner, güneş lekesine karışır.
+- Panelli duvar: kapı kasasının iç yüzünden duvarı yalayan ince, soğuk şerit (5 W, 7500 K); rezervde
+  p99 ≤ %15 ve mavi satır ≥ 4.5:1'i ölç (03/04 ölçüm betiği notlar.md'de).

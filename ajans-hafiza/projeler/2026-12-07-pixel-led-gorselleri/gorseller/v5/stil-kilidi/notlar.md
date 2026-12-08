@@ -1,3 +1,88 @@
+# v5 stil kilidi — 03 ve 04 · revizyon 2 (inceleme-7) · 3d-hareket-tasarimcisi · 2026-12-08
+
+**Fark testi: GEÇTİ (koşullu: müdür kapısı 1 yeniden).** 1) Hazır araç + müşteri fotoğrafı bunları
+vermez: 03'te ölçekli malzeme sırası, R/G/B üçlüsü seçilen SMD modül ve mesafeyle kurulan camgöbeği→sıcak
+düşüşü; 04'te mavi saat + ilk güneş, zemine düşen ekran havuzu tasarlanmış ışıktır. 2) Yazısız fikir:
+03'te modülün ışığı sıradaki dört malzemenin beşincisi gibi taşları boyar; 04'te boş fuayede yanık tek
+nesne totem, misafirden önce selam veriyor. 3) Portföy: ışık ve set seviyesi geçer. **Zayıf nokta
+(dürüst):** taranmış doku kullanılamadı (aşağıda), prosedürel traverten ve meşe 2× kırpımda "iyi CG"
+seviyesinde, "tarama" seviyesinde değil. Ceviz damarı rezerv sınırı (≤ %15) yüzünden çok zor seçiliyor.
+
+## Teslim (revizyon 2)
+| Dosya | İçerik |
+|---|---|
+| `pixel-v5-03-plaka.png` · `pixel-v5-04-plaka.png` | 1080×1350 son plakalar (yazısız). Post: bloom 0.3, vinyet 0.20 / 0.22, gren 0.012, siyah tabanı #06070C |
+| `ham/pixel-v5-0N-ham16.png` | Post öncesi 16 bit |
+| `kirpim/kirpim-03-{numune,modul,kenar}.png` · `kirpim/kirpim-04-{panel,ekran,taban}.png` | 2× kırpımlar (son plakadan) |
+| `maket/maket-03-A.png` · `maket/maket-04-A.png` | Tipografi maketi A. `uret.py` geçici bir kopyada çalıştırıldı, proje `tipografi/` klasörüne dokunulmadı. Öz-denetim: ikisi de TEMİZ |
+| `sahne/sahne_03_isik_malzeme.py` · `sahne/sahne_04_ilk_selam.py` (+ `.blend`) | Betik kanoniktir, baştan çalışınca aynı kare çıkar (.blend son ayarla kaydedildi, kenarlık bölgesi açık kalmış olabilir) |
+| `icerik/modul-smd-24.png` (+ `.txt`) · `icerik/totem-hosgeldiniz.html/.png` | Modül piksel haritası; totem içeriği (DIGITAL DISPLAY NETWORK satırı çıkarıldı, logo + HOŞ GELDİNİZ kaldı) |
+
+Yeniden üretim (her çağrı ayrı süreç, <10 dk):
+```
+cd sahne; PY=/home/user/skills/.venv-blender/bin/python
+for b in 0.62,1 0.46,0.62 0.3,0.46 0,0.3; do $PY sahne_03_isik_malzeme.py -- x=1080 y=1350 ornek=160 bolge=0,1,$b cikti=/tmp/03_$b.png; done
+convert /tmp/03_0.62,1.png /tmp/03_0.46,0.62.png /tmp/03_0.3,0.46.png /tmp/03_0,0.3.png -append ../ham/pixel-v5-03-ham16.png
+python3 <cgi-render>/scripts/post.py ../ham/pixel-v5-03-ham16.png ../pixel-v5-03-plaka.png --bloom 0.3 --vinyet 0.2 --gren 0.012 --siyah "#06070C"
+# 04: bantlar 0.8,1 · 0.6,0.8 · 0.4,0.6 · 0.2,0.4 · 0,0.2; ornek=128; post --vinyet 0.22
+```
+
+## Ölçümler (son plakalar; sRGB → doğrusal parlaklık, rezervde p99)
+| | Başlık rezervi | Beyaz | Mavi #1F7BFF | Rezerv p99 | Alt ray |
+|---|---|---|---|---|---|
+| 03 | x48–719 y196–496 | 17.4:1 | **4.41:1** (hedef ≥4) | %12 (ort. %0.8) | beyaz 17.9:1 |
+| 04 | x48–656 y395–695 | 18.0:1 | **4.58:1** (hedef ≥4.5) | %12 (ort. %6) | beyaz 10.1:1 (zemin, sakin) |
+`uret.py` kendi ölçümü (gerçek yazı pikselleri): 03 baslik2 5.6:1, 04 baslik2 5.68:1. En koyu nokta (p1) #06070C.
+
+## Render süreleri (ölçüldü; CPU başka tasarımcıyla paylaşıldı, yük ortalaması 6–10)
+| İş | Süre |
+|---|---|
+| 03 son 1080×1350 / 160 örnek, 4 bant | 162 + 70 + 136 + 240 sn = **10,1 dk** |
+| 04 son 1080×1350 / 128 örnek, 5 bant | 73 + 141 + 89 + 114 + 244 sn = **11,0 dk** |
+| Kaba deneme 540×675 / 32–48 örnek | 03 ≈ 45–70 sn · 04 ≈ 80–110 sn |
+| Bölge kırpımı (numune şeridi) 1080 / 48 örnek | 13–90 sn |
+
+## Kararlar ve sapmalar
+**03**
+- Set: koyu honlu taş plinth (3 mm pah), dört numune 20×20×2 cm, traverten · meşe · mermer · bazalt,
+  tek sıra, 2,5 cm kademeli, her biri yüzeyinin tamamını gösteriyor. Alüminyum çubuk kalktı. Pah 1 mm,
+  temas gölgesi gerçek geometriden.
+- **Sapma:** modül sıranın içinde değil, sıranın sağ ucunun 25 cm arkasında (bazaltın arkası). Tek
+  çizgide beşinci eleman olunca kadraj 1,3 m'ye açılıyor, numuneler ~170 px'e iniyordu. Arkada durunca
+  numuneler ~200 px kalıyor ve modül ışığı numunelere önden-yukarıdan iniyor (fizik aynı: 45° yaslı).
+- Kamera 100 mm, 21°, f/5.6, odak modülün ön-alt kenarında (betikte modülün dünya koordinatından).
+- SMD modül: 24×24 LED, kesintisiz eşit adımlı ızgara; marka deseni içerikte (4×4 hücre, köşeleri sönük
+  5×5 LED + 1 LED sönük aralık). LED başına R/G/B üçlüsü 2× kırpımda seçiliyor; kapalı alan kadife maske
+  (pürüz 0.72), 3,5 mm alüminyum çerçeve, 18 mm gövde, köşe vidaları. LED sayısı yalnız modelleme
+  kararıdır (üçlünün 1080'de çözülebilmesi için), ürün özelliği olarak hiçbir metne yazılmaz.
+- Işık: modül takviyesi marka camgöbeği #22C6E6, pusu aydınlatmaz (ekran önünde sis perdesi yok);
+  sıcak 3100 K sıyırma ışığı soldan, plinthe kaşeli; ince kontur; duvarda sönük camgöbeği sekme; pus 0.0025.
+  Sonuç: bazalt ve mermer camgöbeği, meşe ve traverten sıcak, plinth üstünde sağdan sola düşüş.
+- Duvar: koyu perdah sıva (mala izi + kum gren), rezervde p99 %12.
+
+**04**
+- Sol duvar ceviz dikey paneller (60 cm, 25 mm gerçek gölge derzi, panel başına desen kayması); kapı
+  kasasından paneli yalayan sönük soğuk sızma (5 W). Zemin 60×120 bej honlu taş karo, 3 mm derz, karo
+  başına ton farkı, pürüz 0.55. Kapı: 80×100 mm kasa profili, kanat çıtaları, ince cam (yansıma açık).
+  Dışarıda odak dışı ağaç siluetleri ve alçak bina (sıcak pencereler) + korkuluk.
+- Totem `led_totem_pro`: 9 mm alüminyum çerçeve, 50 mm kasa (yan profil), modül ekleri 4×12 (çok hafif),
+  modül başına ±%4 kalibrasyon farkı, pahlı ayak + vidalar, teker frenleri, platform vidaları.
+- Ekran havuzu: ekranın alt yarısından öne-aşağı görünmez kaynak (25 W, mavi-mor), totem önünde ~1–1,5 m'de
+  söner ve güneş lekesine karışıyor.
+- **Sapma:** pus 0.009 → 0.0035 (seri kuralı 0.0025–0.0035). Güneş huzmesi artık daha az görünür.
+
+## Taranmış doku (not 2) — uygulanamadı
+`api.polyhaven.com` ve `ambientcg.com` bu ortamın ağ politikasıyla engelli (proxy 403). Kurallar gereği
+engel aşılmadı. Bunun yerine `cgi-render` v2 prosedürel malzemeleri yazıldı (çok ölçekli gürültü, alan
+bükme, Wave damar modeli, Voronoi gözenekler, pürüz haritaları, gerçek tümsek). `assets/README.md` lisans
+tablosu ve `mat_pbr_doku()` hazır: ağ izni olan bir ortamda CC0 setler konunca malzemeler tek satırla
+değiştirilebilir. Önerim: kapı 1'den önce bu ortam için polyhaven/ambientcg izni istenmesi; 03'ün
+"tarama" seviyesine çıkması için en etkili adım bu.
+
+---
+
+# Arşiv: v1 (ilk stil kilidi teslimi)
+
 # v5 stil kilidi — 03 ve 04 · 3d-hareket-tasarimcisi · 2026-12-08
 
 **Fark testi: GEÇTİ (koşullu: müdür kapısı 1).** İki kare de sıfırdan kurulmuş, ışıklandırılmış Cycles

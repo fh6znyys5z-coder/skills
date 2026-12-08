@@ -1,0 +1,21 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1920px;height:1080px;background:#06070C;overflow:hidden}
+#g{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#g i{position:absolute;width:43px;height:43px;border-radius:8px}
+/* seri piksel geometrisi: hücre adımın %80i, köşe yarıçapı ~%18; mavi zemin parlaklığı %60 */
+.logo{position:absolute;left:50%;top:50%;width:820px;transform:translate(-50%,-50%)}
+.gl{position:absolute;left:50%;top:50%;width:1500px;height:900px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(31,123,255,.13),rgba(31,123,255,0))}
+</style></head><body><div id="g"></div>
+
+<!-- reels: bekleme izgarasi (tum hucreler #131A2B) -->
+<script>
+// nokta-matris dalga: 36x20 hücre, dalga bandının içinde yanık (mavi->camgöbeği->mor), dışı sönük
+const C=['#1D75F2','#20C8E2','#8457EA'];let h='';
+for(let r=0;r<20;r++)for(let c=0;c<36;c++){
+ const x=c/35, y=r/19; const w=0.5+0.28*Math.sin(x*Math.PI*2.2+0.6)+0.06*Math.sin(x*Math.PI*7);
+ const d=Math.abs(y-w); const logo=(x>0.24&&x<0.76&&y>0.36&&y<0.64);
+ let col='#131A2B', op=1.0;
+ if(false){col=x<0.4?C[0]:(x<0.72?C[1]:C[2]); op=1-d/0.13;}
+ 
+ h+='<i style="left:'+(c*53.3+5.15)+'px;top:'+(r*54+5.5)+'px;background:'+col+';opacity:'+op.toFixed(2)+'"></i>';}
+document.getElementById('g').innerHTML=h;</script></body></html>
