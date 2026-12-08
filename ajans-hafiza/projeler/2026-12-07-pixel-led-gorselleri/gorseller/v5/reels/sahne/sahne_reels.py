@@ -183,6 +183,18 @@ px.kutu("arka_duvar", (GEN, 0.2, TAVAN), (0, -25.0, 0), mat=m_ceviz, pah=0, taba
 px.kutu("sahne", (12.0, 2.6, PLATFORM), (0, Y_SAHNE - 1.3, 0), mat=m_sahne, pah=0.01, taban=True)
 
 
+
+def serit_yonu(ob, yon):
+    """Uzun alan ışığı (kove şeridi): ışık yönü `yon`, uzun kenar (size_y) dünya Y ekseninde kalsın.
+    _bak'ın track_quat'ı şeridi düşeye çevirebiliyordu."""
+    from mathutils import Matrix, Vector
+    d = Vector(yon).normalized()
+    zl = -d
+    yl = Vector((0, 1, 0))
+    yl = (yl - zl * yl.dot(zl)).normalized()
+    xl = yl.cross(zl)
+    ob.rotation_euler = Matrix((xl, yl, zl)).transposed().to_euler()
+
 def etek(ad, w, h, konum, mat, dalga=0.025, adim=0.22, don_z=0.0):
     """Dikey kıvrımlı kumaş etek/perde (ön yüz -Y): sinüs profilli şerit."""
     import bmesh
@@ -596,6 +608,7 @@ KOVE = []
 for sx in (-1, 1):
     o = px.alan_isigi(f"kove_{sx}", (sx * 4.95, -14, TAVAN - 0.45), (sx * 4.0, -14, TAVAN),
                       guc=2500.0, boyut=(0.05, 28.0), k=2700, yayilma=90)
+    serit_yonu(o, (-sx * 0.95, 0.0, 0.45))
     anahtar(o.data, "energy", [(1, 2500.0, "C"), (166, 2500.0, "SIO"), (190, 120.0, "C")])
 for mt in [m for m in bpy.data.materials if m.name.startswith("aplik_")]:
     e = mt.node_tree.nodes.get("Emission")
