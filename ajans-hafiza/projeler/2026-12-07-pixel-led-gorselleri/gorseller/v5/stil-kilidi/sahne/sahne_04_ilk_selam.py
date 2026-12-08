@@ -12,9 +12,9 @@ import pxlib as px  # noqa: E402
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = px.arg({"x": 540, "y": 675, "ornek": 64, "cikti": f"{KOK}/deneme/04_deneme.png",
-            "blend": "", "poz": 0.0, "sis": 0.03, "gunes": 5.0, "ekran": 2.5, "mm": 50.0,
+            "blend": "", "poz": 0.0, "sis": 0.012, "gunes": 7.0, "ekran": 2.5, "mm": 50.0,
             "bakis": "AgX - Medium High Contrast", "cam_x": 0.0, "cam_z": 0.85, "tilt": 3.0,
-            "totem_don": -60.0, "tx": 0.95, "ty": 4.4, "cam_y": -1.6, "kove": 120.0, "maske": 0.25})
+            "totem_don": -65.0, "tx": 0.95, "ty": 4.4, "cam_y": -1.6, "kove": 35.0, "maske": 0.25})
 
 px.sifirla()
 px.cycles(ornek=A["ornek"], x=A["x"], y=A["y"], clamp_dolayli=6.0, sekme=(10, 4, 6, 8, 2))
@@ -99,10 +99,10 @@ px.led_totem("totem", (A["tx"], A["ty"], 0), don_z=A["totem_don"], icerik=icerik
              guc=A["ekran"], maske=A["maske"])
 
 # --- Işık ---------------------------------------------------------------------------------------
-px.gunes("gunes", (0.34, -1.0, -0.33), guc=A["gunes"], aci=1.0, k=4300)
+px.gunes("gunes", (0.42, -1.0, -0.50), guc=A["gunes"], aci=1.0, k=4300)
 if A["sis"] > 0:
-    px.sis("sis", (8.0, 10.0, 3.4), (0.5, 3.0, 1.7), yogunluk=A["sis"], anizotropi=0.55,
-           gurultu=0.5, gurultu_olcek=0.6)
+    px.sis("sis", (8.0, 10.0, 3.4), (0.5, 3.0, 1.7), yogunluk=A["sis"], anizotropi=0.7,
+           gurultu=0.6, gurultu_olcek=0.6)
 
 # pratik: sol ceviz duvarı ve arka duvarı yalayan sönük sıcak tavan kovesi (2700 K)
 if A["kove"] > 0:
