@@ -276,7 +276,7 @@ def mat_firca_metal(ad="aluminyum_firca", taban="#B9BDC4", puruz=0.28, anizo=0.7
 
 def mat_tas(ad="tas", renk1="#1A1B1E", renk2="#2A2B2F", damar="#4A4B50", damar_yogun=0.35,
             olcek=3.0, puruz=0.45, cilali=False, tohum=0.0, karo=None, derz="#0E0E10",
-            derz_gen=0.002):
+            derz_gen=0.002, damar_gen=0.06):
     """Genel taş: mermer (cilali=True, belirgin damar) / bazalt-granit (honed, ince damar).
     karo=(gen, yuk) verilirse Brick Texture ile karo ve derz üretilir (her karoya ayrı ton)."""
     m, nt = _yeni_malzeme(ad)
@@ -297,7 +297,7 @@ def mat_tas(ad="tas", renk1="#1A1B1E", renk2="#2A2B2F", damar="#4A4B50", damar_y
     cr = dmr.color_ramp
     cr.elements[0].position = 0.0
     cr.elements[0].color = (1, 1, 1, 1)
-    cr.elements[1].position = 0.06
+    cr.elements[1].position = damar_gen
     cr.elements[1].color = (0, 0, 0, 1)
     B(nt, (wv, "Fac"), (dmr, "Fac"))
     # taban bulut tonu
@@ -370,14 +370,22 @@ def mat_ahsap(ad="mese", acik="#9A7650", koyu="#5E4227", olcek=1.0, puruz=0.5, y
     vv.inputs[1].default_value = (tohum, tohum * 0.37, tohum * 2.1)
     nt.links.new(v, vv.inputs[0])
     vin = vv.outputs[0]
-    nz = D(nt, "ShaderNodeTexNoise", -800, 300, Scale=1.4, Detail=4.0, Distortion=0.0)
-    nt.links.new(vin, nz.inputs["Vector"])
-    wv = D(nt, "ShaderNodeTexWave", -600, 300, Scale=2.2, Distortion=6.5, Detail=3.0,
-           Detail_Scale=1.0)
+    # halka merkezi kütüğün dışında (düz kesim): koordinatı kaydır + düşük frekanslı bükülme
+    kay = D(nt, "ShaderNodeVectorMath", -950, 450, operation="ADD")
+    kay.inputs[1].default_value = (3.1, 7.3, 0.0) if yon == "Z" else (0.0, 3.1, 7.3)
+    nt.links.new(vin, kay.inputs[0])
+    nz = D(nt, "ShaderNodeTexNoise", -800, 300, Scale=0.25, Detail=3.0, Distortion=0.0)
+    nt.links.new(kay.outputs[0], nz.inputs["Vector"])
+    bk = D(nt, "ShaderNodeMix", -700, 450, data_type="VECTOR")
+    bk.inputs["Factor"].default_value = 0.35
+    nt.links.new(kay.outputs[0], bk.inputs[4])
+    B(nt, (nz, "Color"), (bk, 5))
+    wv = D(nt, "ShaderNodeTexWave", -600, 300, Scale=1.6, Distortion=2.5, Detail=4.0,
+           Detail_Scale=2.0, Detail_Roughness=0.6)
     wv.wave_type = "RINGS"
-    wv.rings_direction = {"Z": "Z", "X": "X", "Y": "Y"}[yon]
+    wv.rings_direction = "SPHERICAL"
     wv.wave_profile = "SAW"
-    nt.links.new(vin, wv.inputs["Vector"])
+    B(nt, (bk, 1), (wv, "Vector"))
     cr = D(nt, "ShaderNodeValToRGB", -400, 300)
     cr.color_ramp.elements[0].position = 0.25
     cr.color_ramp.elements[0].color = renk(acik)
@@ -674,9 +682,39 @@ def teker(ad, konum, ebeveyn, mat_lastik, mat_metal, r=0.035, gen=0.026, don_z=0
     return k
 
 
+def ortalama_renk(goruntu):
+    """Görüntünün ortalama doğrusal rengi (ekran takviye ışığının rengi için)."""
+    import numpy as np
+    im = bpy.data.images.load(goruntu, check_existing=True)
+    px_ = np.empty(len(im.pixels), dtype=np.float32)
+    im.pixels.foreach_get(px_)
+    rgb = px_.reshape(-1, 4)[:, :3].mean(axis=0)
+    m = float(rgb.max()) or 1.0
+    return tuple(float(c) / m for c in rgb), float(rgb.mean())
+
+
+def ekran_takviye(ad, ebeveyn, gen, yuk, merkez, renk_, guc, yayilma=150.0):
+    """Ekranın önüne, ekranla aynı boyda, KAMERAYA GÖRÜNMEYEN alan ışığı (ön yüz yerel -Y).
+    Fotoğrafçının ekran yönünde jelatinli softbox'ı gibi: ekranın çevreye düşen ışığını
+    görüntüyü patlatmadan güçlendirir. Yansımalarda da görünmez (glossy=False)."""
+    li = bpy.data.lights.new(ad, "AREA")
+    li.shape = "RECTANGLE"
+    li.size, li.size_y = gen, yuk
+    li.energy = guc
+    li.color = renk_
+    li.spread = math.radians(yayilma)
+    ob = _obj(ad, li)
+    ob.parent = ebeveyn
+    ob.location = (merkez[0], merkez[1] - 0.003, merkez[2])
+    ob.rotation_euler = (math.radians(-90), 0, 0)  # alan ışığı -Z'ye yayar; Rx(-90): -Z -> -Y
+    ob.visible_camera = False
+    ob.visible_glossy = False
+    return ob
+
+
 def led_totem(ad="totem", konum=(0, 0, 0), don_z=0.0, icerik=None, px=(256, 768),
               ekran=(0.64, 1.92), derinlik=0.045, ekran_alt=0.15, guc=4.0, maske=0.3,
-              kasa_mat=None, taban_mat=None, kaplama=0.35, arka_mat=None):
+              kasa_mat=None, taban_mat=None, kaplama=0.35, arka_mat=None, takviye=0.0):
     """Portatif LED poster totem (müşteri referans fotoğraflarından oranlı; ölçüler modelleme
     tahminidir, ürün özelliği değildir).
     - Ekran oranı ≈ 1:3, ince siyah alüminyum kasa (çerçeve ~8 mm), arka kapak.
@@ -711,12 +749,15 @@ def led_totem(ad="totem", konum=(0, 0, 0), don_z=0.0, icerik=None, px=(256, 768)
     if icerik:
         lm = mat_led(ad + "_led", icerik, px[0], px[1], guc=guc, maske=maske, kaplama=kaplama)
         duzlem(ad + "_ekran", W, H, (0, -0.0006, zc), (90, 0, 0), lm, kok)
+        if takviye > 0:
+            ekran_takviye(ad + "_takviye", kok, W, H, (0, 0, zc), ortalama_renk(icerik)[0],
+                          takviye)
     return kok
 
 
 def led_modul(ad, gen=0.32, yuk=0.16, kalinlik=0.018, icerik=None, px=(128, 64), guc=4.0,
               maske=1.0, konum=(0, 0, 0), don=(0, 0, 0), kasa_mat=None, kaplama=0.25,
-              arka_detay=True):
+              arka_detay=True, takviye=0.0):
     """Tek LED modülü (numune): siyah maske yüzü + döküm kasa + arka mıknatıs/vida izleri.
     Ön yüz yerel -Y."""
     kok = bos(ad, konum, don)
@@ -726,6 +767,9 @@ def led_modul(ad, gen=0.32, yuk=0.16, kalinlik=0.018, icerik=None, px=(128, 64),
     if icerik:
         lm = mat_led(ad + "_led", icerik, px[0], px[1], guc=guc, maske=maske, kaplama=kaplama)
         duzlem(ad + "_yuz", gen - 0.0016, yuk - 0.0016, (0, -0.0004, 0), (90, 0, 0), lm, kok)
+        if takviye > 0:
+            ekran_takviye(ad + "_takviye", kok, gen, yuk, (0, 0, 0), ortalama_renk(icerik)[0],
+                          takviye)
     return kok
 
 

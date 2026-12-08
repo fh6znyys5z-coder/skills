@@ -12,9 +12,9 @@ import pxlib as px  # noqa: E402
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = px.arg({"x": 540, "y": 675, "ornek": 64, "cikti": f"{KOK}/deneme/04_deneme.png",
-            "blend": "", "poz": 0.0, "sis": 0.012, "gunes": 7.0, "ekran": 2.5, "mm": 50.0,
-            "bakis": "AgX - Medium High Contrast", "cam_x": 0.0, "cam_z": 0.85, "tilt": 3.0,
-            "totem_don": -65.0, "tx": 0.95, "ty": 4.4, "cam_y": -1.6, "kove": 35.0, "maske": 0.25})
+            "blend": "", "poz": 0.0, "sis": 0.009, "gunes": 7.0, "ekran": 2.5, "mm": 50.0,
+            "bakis": "AgX - Medium High Contrast", "cam_x": 0.0, "cam_z": 0.85, "tilt": 0.0,
+            "totem_don": -35.0, "tx": 0.8, "ty": 3.6, "cam_y": -1.6, "kove": 0.0, "portal": 90.0, "maske": 0.25})
 
 px.sifirla()
 px.cycles(ornek=A["ornek"], x=A["x"], y=A["y"], clamp_dolayli=6.0, sekme=(10, 4, 6, 8, 2))
@@ -24,7 +24,7 @@ px.dunya("#000000", 0.0)
 # --- Malzemeler --------------------------------------------------------------------------------
 mermer = px.mat_tas("mermer_zemin", renk1="#B2A898", renk2="#C7BEAE", damar="#7E7466",
                     damar_yogun=0.45, olcek=0.9, cilali=True, karo=(1.2, 0.6), derz="#6E6253",
-                    derz_gen=0.0025, tohum=3.0, puruz=0.14)
+                    derz_gen=0.0025, tohum=3.0, puruz=0.22)
 ceviz = px.mat_ahsap("ceviz_panel", acik="#4A3322", koyu="#24170F", olcek=0.8, puruz=0.42,
                      yon="Z", kaplama=0.15, panel=(0.6, 3.0), derz="#070504", tohum=1.0)
 kirectasi = px.mat_tas("kirectasi", renk1="#9C9384", renk2="#AFA796", damar="#8A8273",
@@ -52,16 +52,16 @@ paspas = px.mat_basit("paspas", "#151515", 0.95)
 # --- Mekân ------------------------------------------------------------------------------------
 Y_ARKA = 7.6
 px.kutu("zemin", (12, 16, 0.1), (0.5, 4.0, -0.05), mat=mermer, pah=0)
-px.kutu("tavan", (12, 16, 0.1), (0.5, 4.0, 3.45), mat=tavan, pah=0)
+px.kutu("tavan", (12, 11.9, 0.1), (0.5, 1.95, 3.45), mat=tavan, pah=0)
 # arka duvar: sol ceviz (başlık zemini), kapı boşluğu x∈[0.05, 2.05], sağ kireçtaşı
-px.kutu("arka_sol", (6.0, 0.3, 3.4), (-4.2, Y_ARKA + 0.15, 0), mat=ceviz, pah=0.002, taban=True)
-px.kutu("arka_ust", (2.0, 0.3, 0.9), (-0.2, Y_ARKA + 0.15, 2.5), mat=ceviz, pah=0.002, taban=True)
-px.kutu("arka_sag", (5.2, 0.3, 3.4), (3.4, Y_ARKA + 0.15, 0), mat=kirectasi, pah=0.002,
+px.kutu("arka_sol", (5.6, 0.3, 3.4), (-2.2, Y_ARKA + 0.15, 0), mat=ceviz, pah=0.002, taban=True)
+px.kutu("arka_ust", (2.0, 0.3, 0.9), (1.6, Y_ARKA + 0.15, 2.5), mat=ceviz, pah=0.002, taban=True)
+px.kutu("arka_sag", (3.4, 0.3, 3.4), (4.3, Y_ARKA + 0.15, 0), mat=kirectasi, pah=0.002,
         taban=True)
 px.kutu("sol_duvar", (0.3, 12, 3.4), (-3.2, 1.6, 0), mat=ceviz, pah=0, taban=True)
-px.kutu("sag_duvar", (0.3, 12, 3.4), (4.2, 1.6, 0), mat=kirectasi, pah=0, taban=True)
+px.kutu("sag_duvar", (0.3, 12, 3.4), (5.6, 1.6, 0), mat=kirectasi, pah=0, taban=True)
 # kapı: iki kanat, ince alüminyum kasa, cam
-for i, x0 in enumerate((-1.2, -0.2)):
+for i, x0 in enumerate((0.6, 1.6)):
     xc = x0 + 0.5
     px.kutu(f"kanat{i}_sol", (0.05, 0.06, 2.5), (x0 + 0.025, Y_ARKA, 0), mat=cerceve, pah=0.002,
             taban=True)
@@ -76,16 +76,16 @@ for i, x0 in enumerate((-1.2, -0.2)):
     g = px.kutu(f"kanat{i}_cam", (0.9, 0.012, 2.32), (xc, Y_ARKA, 0.12), mat=cam, pah=0,
                 taban=True)
     g.visible_shadow = False
-px.kutu("paspas", (2.2, 1.2, 0.012), (-0.2, Y_ARKA - 0.75, 0), mat=paspas, pah=0.004, taban=True)
+px.kutu("paspas", (2.2, 1.2, 0.012), (1.6, Y_ARKA - 0.75, 0), mat=paspas, pah=0.004, taban=True)
 # dış mekân: aşırı pozlanmış sabah (yalnız kapıdan görünür)
 d = px.duzlem("dis", 30, 14, (1.0, Y_ARKA + 8, 4), (90, 0, 0), dis)
 d.visible_shadow = False
 # balkon korkuluğu (referans: kapının dışında metal korkuluk) — siluet
 _kor = px.mat_toz_boya("korkuluk", "#1A1A1C", 0.5)
-px.kutu("korkuluk_ust", (6.0, 0.05, 0.04), (-0.2, Y_ARKA + 1.6, 1.05), mat=_kor, pah=0.003)
-px.kutu("korkuluk_alt", (6.0, 0.04, 0.03), (-0.2, Y_ARKA + 1.6, 0.12), mat=_kor, pah=0.003)
+px.kutu("korkuluk_ust", (6.0, 0.05, 0.04), (1.6, Y_ARKA + 1.6, 1.05), mat=_kor, pah=0.003)
+px.kutu("korkuluk_alt", (6.0, 0.04, 0.03), (1.6, Y_ARKA + 1.6, 0.12), mat=_kor, pah=0.003)
 for _i in range(40):
-    px.kutu(f"korkuluk_{_i}", (0.016, 0.016, 0.95), (-3.2 + _i * 0.15, Y_ARKA + 1.6, 0.12), mat=_kor,
+    px.kutu(f"korkuluk_{_i}", (0.016, 0.016, 0.95), (-1.4 + _i * 0.15, Y_ARKA + 1.6, 0.12), mat=_kor,
             pah=0, taban=True)
 # uzak tepe silueti (bulanık, pus)
 _tepe = px.mat_emisyon("tepe", "#B8AE9E", 3.2)
@@ -99,11 +99,15 @@ px.led_totem("totem", (A["tx"], A["ty"], 0), don_z=A["totem_don"], icerik=icerik
              guc=A["ekran"], maske=A["maske"])
 
 # --- Işık ---------------------------------------------------------------------------------------
-px.gunes("gunes", (0.42, -1.0, -0.50), guc=A["gunes"], aci=1.0, k=4300)
+px.gunes("gunes", (-0.2, -1.0, -0.50), guc=A["gunes"], aci=1.0, k=4300)
 if A["sis"] > 0:
     px.sis("sis", (8.0, 10.0, 3.4), (0.5, 3.0, 1.7), yogunluk=A["sis"], anizotropi=0.7,
            gurultu=0.6, gurultu_olcek=0.6)
 
+# kapı açıklığından içeri yumuşak gökyüzü dolgusu (pencere portalı gibi): duvarlara düşük kontrastlı geçiş
+if A["portal"] > 0:
+    px.alan_isigi("kapi_dolgu", (1.6, Y_ARKA - 0.05, 1.25), (1.6, 0.0, 1.0), guc=A["portal"],
+                  boyut=(2.0, 2.5), k=5600)
 # pratik: sol ceviz duvarı ve arka duvarı yalayan sönük sıcak tavan kovesi (2700 K)
 if A["kove"] > 0:
     px.alan_isigi("kove_sol", (-2.95, 2.5, 3.35), (-3.05, 2.5, 0.0), guc=A["kove"],

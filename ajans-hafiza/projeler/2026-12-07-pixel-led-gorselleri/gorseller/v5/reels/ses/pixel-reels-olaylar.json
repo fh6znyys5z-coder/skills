@@ -1,0 +1,33 @@
+{
+  "_not": "PiXeL Reels 'Pikselden sahneye' ses olayları. t = (Blender karesi - 1) / 30. Kaynak: gorseller/v5/reels/kurgu.md §5. Tamamen sentetik (ffmpeg aevalsrc/anoisesrc), telifsiz; örnek/kütüphane sesi yok.",
+  "sure": 12.0,
+  "olaylar": [
+    {"tur": "ugultu", "bas": 0, "son": 12, "frekans": 55, "kazanc_db": -12,
+     "zarf": [[0, 0], [0.25, 0.8], [1.9, 0.8], [2.3, 1.0], [5.4, 1.0], [6.2, 0.25], [6.5, 1.15], [8.5, 1.0], [9.0, 0.8], [11.5, 0.5], [12, 0]]},
+    {"tur": "tik", "t": 0.300, "ton": 3200, "kazanc_db": 0},
+    {"tur": "tik", "t": 1.000, "ton": 4200, "kazanc_db": -13},
+    {"tur": "tik", "t": 1.267, "ton": 3900, "kazanc_db": -13},
+    {"tur": "tik", "t": 1.533, "ton": 4500, "kazanc_db": -12},
+    {"tur": "tik", "t": 1.800, "ton": 4100, "kazanc_db": -12},
+    {"tur": "whoosh", "t": 1.75, "sure": 1.2, "yon": "yukari", "kazanc_db": -6},
+    {"tur": "nabiz", "bas": 2.0, "son": 5.4, "bpm": 60, "frekans": 46, "kazanc_db": -12},
+    {"tur": "kilit", "t": 3.500, "kazanc_db": -4},
+    {"tur": "kilit", "t": 3.567, "kazanc_db": -12},
+    {"tur": "kilit", "t": 3.633, "kazanc_db": -14},
+    {"tur": "kilit", "t": 4.000, "kazanc_db": -4},
+    {"tur": "kilit", "t": 4.067, "kazanc_db": -12},
+    {"tur": "kilit", "t": 4.133, "kazanc_db": -14},
+    {"tur": "kilit", "t": 4.500, "kazanc_db": -3},
+    {"tur": "kilit", "t": 4.567, "kazanc_db": -11},
+    {"tur": "kilit", "t": 4.633, "kazanc_db": -13},
+    {"tur": "dusus", "t": 5.5, "sure": 0.7, "f1": 220, "f2": 55, "kazanc_db": -12},
+    {"tur": "whoosh", "t": 5.97, "sure": 0.6, "yon": "yukari", "f1": 200, "f2": 6500, "kazanc_db": -7},
+    {"tur": "darbe", "t": 6.5, "sure": 1.4, "kazanc_db": -3},
+    {"tur": "parlama", "t": 6.5, "sure": 2.8, "kok": 220, "kazanc_db": -9},
+    {"tur": "nabiz", "bas": 6.5, "son": 8.5, "bpm": 60, "frekans": 46, "kazanc_db": -11},
+    {"tur": "whoosh", "t": 8.4, "sure": 0.6, "yon": "asagi", "kazanc_db": -15},
+    {"tur": "serpinti", "bas": 8.5, "son": 8.95, "adet": 10, "tohum": 6, "kazanc_db": -15},
+    {"tur": "tik", "t": 9.000, "ton": 2600, "kazanc_db": -4},
+    {"tur": "darbe", "t": 9.000, "sure": 0.9, "kazanc_db": -13}
+  ]
+}
