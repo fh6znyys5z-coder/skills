@@ -261,7 +261,7 @@ px.kutu("sahne_serit", (12.0, 0.006, 0.008), (0, Y_SAHNE - 2.62, PLATFORM - 0.04
         mat=px.mat_emisyon("serit", "#3D8EFF", 3.0), pah=0, taban=True)
 if A["kontur"] > 0:
     for n_, sx in enumerate((-EW / 2 - 1.2, 0.0, EW / 2 + 1.2)):
-        o = px.spot(f"truss_kontur_{n_}", (sx, Y_SAHNE + 0.1, TZ + 1.6), (sx, Y_SAHNE - 1.6, TZ),
+        o = px.spot(f"truss_kontur_{n_}", (sx, Y_SAHNE - 0.05, TAVAN - 0.08), (sx, Y_SAHNE - 1.6, TZ - 0.4),
                     guc=A["kontur"], aci=28, yumusak=0.6, r=0.1, k=7000)
         o.visible_glossy = True
 if A["takviye"] > 0:
