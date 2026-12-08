@@ -1,0 +1,14 @@
+00:00.546  cycles           | WARNING CUEW initialization failed: Error opening the library
+[02] ekran ortalama renk (0.6858371777175054, 0.7922309637396878, 1.0)
+[02] sandalye 0
+[02-K] ön plan 2 rezervde, atlandı
+[02-K] kalabalık 958 kişi {'b': 174, 't': 108, 'k': 82, 'a': 510, 'v': 84} + ön plan
+[reels] salon: /home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/look-dev/sahne/sahne_02_salon.py  plaka_arg={}  EKRAN_ALT=1.260  nesne=1371
+[G] cycles: 48 örnek, eşik 0.019999999552965164, sekme 4/2/2/2/0, kostik False, ışık ağacı True, OIDN OPENIMAGEDENOISE
+[reels] P0 piksel (1115,652) yerel (91,12)  x=-0.1711 z=4.3186  kabin (8,5)
+[E] pus_alt: z<1.2 ×0.3, 1.2–2.0 m geçiş
+[E] kamera yolu altında 2 kalkık el/telefon kollar-aşağıya çevrildi
+06:14.477  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/lookdev/b2/R4/0205.png'
+[pxlib] /home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/lookdev/b2/R4/0205.png  1080x1920 48 örnek  368.4 sn
+11:55.115  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/lookdev/b2/R4/0250.png'
+[pxlib] /home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/lookdev/b2/R4/0250.png  1080x1920 48 örnek  340.6 sn

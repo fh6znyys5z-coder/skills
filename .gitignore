@@ -4,3 +4,10 @@ __pycache__/
 .vscode/
 
 .venv-blender/
+
+# PiXeL Reels: süren render kareleri ve bütçe ölçüm kareleri (büyük, yeniden üretilebilir; ölçümler render-plani.md §8'de)
+ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/render/ana/
+ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/render/*.log
+ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/lookdev/b2/R*/*.png
+ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/lookdev/b3/
+ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/lookdev/b4/
