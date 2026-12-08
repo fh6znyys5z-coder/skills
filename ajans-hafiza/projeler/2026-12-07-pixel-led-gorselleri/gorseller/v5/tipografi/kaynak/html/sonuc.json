@@ -1,0 +1,912 @@
+{
+ "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/bindirme/pixel-v5-01-A.png": {
+  "logo": {
+   "x": 72,
+   "y": 63,
+   "w": 133,
+   "h": 34,
+   "tasma": false,
+   "satir": null
+  },
+  "ddn": {
+   "x": 229,
+   "y": 73,
+   "w": 279,
+   "h": 14,
+   "tasma": false,
+   "satir": 1
+  },
+  "blok": {
+   "x": 72,
+   "y": 818,
+   "w": 936,
+   "h": 252,
+   "tasma": false,
+   "satir": null
+  },
+  "etiket": {
+   "x": 128,
+   "y": 818,
+   "w": 253,
+   "h": 22,
+   "tasma": false,
+   "satir": 1
+  },
+  "baslik1": {
+   "x": 72,
+   "y": 870,
+   "w": 599,
+   "h": 100,
+   "tasma": false,
+   "satir": 1
+  },
+  "baslik2": {
+   "x": 72,
+   "y": 970,
+   "w": 457,
+   "h": 100,
+   "tasma": false,
+   "satir": 1
+  },
+  "cta": {
+   "x": 72,
+   "y": 1134,
+   "w": 442,
+   "h": 39,
+   "tasma": false,
+   "satir": 1
+  },
+  "kod": {
+   "x": 687,
+   "y": 1142,
+   "w": 321,
+   "h": 24,
+   "tasma": false,
+   "satir": 1
+  },
+  "iletisim": {
+   "x": 72,
+   "y": 1226,
+   "w": 936,
+   "h": 26,
+   "tasma": false,
+   "satir": 1
+  },
+  "beyan": {
+   "x": 72,
+   "y": 1271,
+   "w": 238,
+   "h": 19,
+   "tasma": false,
+   "satir": 1
+  },
+  "_font": true,
+  "_sayfa": {
+   "w": 1080,
+   "h": 1350
+  }
+ },
+ "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/bindirme/pixel-v5-01-B.png": {
+  "logo": {
+   "x": 72,
+   "y": 63,
+   "w": 133,
+   "h": 34,
+   "tasma": false,
+   "satir": null
+  },
+  "ddn": {
+   "x": 229,
+   "y": 73,
+   "w": 279,
+   "h": 14,
+   "tasma": false,
+   "satir": 1
+  },
+  "folyo": {
+   "x": 917,
+   "y": 69,
+   "w": 91,
+   "h": 22,
+   "tasma": false,
+   "satir": null
+  },
+  "blok": {
+   "x": 72,
+   "y": 841,
+   "w": 936,
+   "h": 252,
+   "tasma": false,
+   "satir": null
+  },
+  "etiket": {
+   "x": 102,
+   "y": 841,
+   "w": 253,
+   "h": 22,
+   "tasma": false,
+   "satir": 1
+  },
+  "baslik1": {
+   "x": 72,
+   "y": 893,
+   "w": 599,
+   "h": 100,
+   "tasma": false,
+   "satir": 1
+  },
+  "baslik2": {
+   "x": 72,
+   "y": 993,
+   "w": 457,
+   "h": 100,
+   "tasma": false,
+   "satir": 1
+  },
+  "cta": {
+   "x": 72,
+   "y": 1157,
+   "w": 474,
+   "h": 39,
+   "tasma": false,
+   "satir": 1
+  },
+  "kod": {
+   "x": 687,
+   "y": 1165,
+   "w": 321,
+   "h": 24,
+   "tasma": false,
+   "satir": 1
+  },
+  "iletisim": {
+   "x": 72,
+   "y": 1226,
+   "w": 936,
+   "h": 26,
+   "tasma": false,
+   "satir": 1
+  },
+  "beyan": {
+   "x": 72,
+   "y": 1271,
+   "w": 238,
+   "h": 19,
+   "tasma": false,
+   "satir": 1
+  },
+  "_font": true,
+  "_sayfa": {
+   "w": 1080,
+   "h": 1350
+  }
+ },
+ "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/bindirme/pixel-v5-02-A.png": {
+  "logo": {
+   "x": 72,
+   "y": 63,
+   "w": 133,
+   "h": 34,
+   "tasma": false,
+   "satir": null
+  },
+  "ddn": {
+   "x": 229,
+   "y": 73,
+   "w": 279,
+   "h": 14,
+   "tasma": false,
+   "satir": 1
+  },
+  "blok": {
+   "x": 72,
+   "y": 818,
+   "w": 936,
+   "h": 252,
+   "tasma": false,
+   "satir": null
+  },
+  "etiket": {
+   "x": 128,
+   "y": 818,
+   "w": 276,
+   "h": 22,
+   "tasma": false,
+   "satir": 1
+  },
+  "baslik1": {
+   "x": 72,
+   "y": 870,
+   "w": 663,
+   "h": 100,
+   "tasma": false,
+   "satir": 1
+  },
+  "baslik2": {
+   "x": 72,
+   "y": 970,
+   "w": 650,
+   "h": 100,
+   "tasma": false,
+   "satir": 1
+  },
+  "cta": {
+   "x": 72,
+   "y": 1134,
+   "w": 372,
+   "h": 39,
+   "tasma": false,
+   "satir": 1
+  },
+  "kod": {
+   "x": 683,
+   "y": 1142,
+   "w": 325,
+   "h": 24,
+   "tasma": false,
+   "satir": 1
+  },
+  "iletisim": {
+   "x": 72,
+   "y": 1226,
+   "w": 936,
+   "h": 26,
+   "tasma": false,
+   "satir": 1
+  },
+  "beyan": {
+   "x": 72,
+   "y": 1271,
+   "w": 238,
+   "h": 19,
+   "tasma": false,
+   "satir": 1
+  },
+  "_font": true,
+  "_sayfa": {
+   "w": 1080,
+   "h": 1350
+  }
+ },
+ "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/bindirme/pixel-v5-02-B.png": {
+  "logo": {
+   "x": 72,
+   "y": 63,
+   "w": 133,
+   "h": 34,
+   "tasma": false,
+   "satir": null
+  },
+  "ddn": {
+   "x": 229,
+   "y": 73,
+   "w": 279,
+   "h": 14,
+   "tasma": false,
+   "satir": 1
+  },
+  "folyo": {
+   "x": 917,
+   "y": 69,
+   "w": 91,
+   "h": 22,
+   "tasma": false,
+   "satir": null
+  },
+  "blok": {
+   "x": 72,
+   "y": 841,
+   "w": 936,
+   "h": 252,
+   "tasma": false,
+   "satir": null
+  },
+  "etiket": {
+   "x": 102,
+   "y": 841,
+   "w": 276,
+   "h": 22,
+   "tasma": false,
+   "satir": 1
+  },
+  "baslik1": {
+   "x": 72,
+   "y": 893,
+   "w": 663,
+   "h": 100,
+   "tasma": false,
+   "satir": 1
+  },
+  "baslik2": {
+   "x": 72,
+   "y": 993,
+   "w": 650,
+   "h": 100,
+   "tasma": false,
+   "satir": 1
+  },
+  "cta": {
+   "x": 72,
+   "y": 1157,
+   "w": 404,
+   "h": 39,
+   "tasma": false,
+   "satir": 1
+  },
+  "kod": {
+   "x": 683,
+   "y": 1165,
+   "w": 325,
+   "h": 24,
+   "tasma": false,
+   "satir": 1
+  },
+  "iletisim": {
+   "x": 72,
+   "y": 1226,
+   "w": 936,
+   "h": 26,
+   "tasma": false,
+   "satir": 1
+  },
+  "beyan": {
+   "x": 72,
+   "y": 1271,
+   "w": 238,
+   "h": 19,
+   "tasma": false,
+   "satir": 1
+  },
+  "_font": true,
+  "_sayfa": {
+   "w": 1080,
+   "h": 1350
+  }
+ },
+ "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/bindirme/pixel-v5-03-A.png": {
+  "logo": {
+   "x": 72,
+   "y": 63,
+   "w": 133,
+   "h": 34,
+   "tasma": false,
+   "satir": null
+  },
+  "ddn": {
+   "x": 229,
+   "y": 73,
+   "w": 279,
+   "h": 14,
+   "tasma": false,
+   "satir": 1
+  },
+  "blok": {
+   "x": 72,
+   "y": 220,
+   "w": 936,
+   "h": 252,
+   "tasma": false,
+   "satir": null
+  },
+  "etiket": {
+   "x": 128,
+   "y": 220,
+   "w": 263,
+   "h": 22,
+   "tasma": false,
+   "satir": 1
+  },
+  "baslik1": {
+   "x": 72,
+   "y": 272,
+   "w": 470,
+   "h": 100,
+   "tasma": false,
+   "satir": 1
+  },
+  "baslik2": {
+   "x": 72,
+   "y": 372,
+   "w": 623,
+   "h": 100,
+   "tasma": false,
+   "satir": 1
+  },
+  "cta": {
+   "x": 72,
+   "y": 1134,
+   "w": 394,
+   "h": 39,
+   "tasma": false,
+   "satir": 1
+  },
+  "kod": {
+   "x": 682,
+   "y": 1142,
+   "w": 326,
+   "h": 24,
+   "tasma": false,
+   "satir": 1
+  },
+  "iletisim": {
+   "x": 72,
+   "y": 1226,
+   "w": 936,
+   "h": 26,
+   "tasma": false,
+   "satir": 1
+  },
+  "beyan": {
+   "x": 72,
+   "y": 1271,
+   "w": 238,
+   "h": 19,
+   "tasma": false,
+   "satir": 1
+  },
+  "_font": true,
+  "_sayfa": {
+   "w": 1080,
+   "h": 1350
+  }
+ },
+ "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/bindirme/pixel-v5-03-B.png": {
+  "logo": {
+   "x": 72,
+   "y": 63,
+   "w": 133,
+   "h": 34,
+   "tasma": false,
+   "satir": null
+  },
+  "ddn": {
+   "x": 229,
+   "y": 73,
+   "w": 279,
+   "h": 14,
+   "tasma": false,
+   "satir": 1
+  },
+  "folyo": {
+   "x": 917,
+   "y": 69,
+   "w": 91,
+   "h": 22,
+   "tasma": false,
+   "satir": null
+  },
+  "blok": {
+   "x": 72,
+   "y": 220,
+   "w": 936,
+   "h": 252,
+   "tasma": false,
+   "satir": null
+  },
+  "etiket": {
+   "x": 102,
+   "y": 220,
+   "w": 263,
+   "h": 22,
+   "tasma": false,
+   "satir": 1
+  },
+  "baslik1": {
+   "x": 72,
+   "y": 272,
+   "w": 470,
+   "h": 100,
+   "tasma": false,
+   "satir": 1
+  },
+  "baslik2": {
+   "x": 72,
+   "y": 372,
+   "w": 623,
+   "h": 100,
+   "tasma": false,
+   "satir": 1
+  },
+  "cta": {
+   "x": 72,
+   "y": 1157,
+   "w": 426,
+   "h": 39,
+   "tasma": false,
+   "satir": 1
+  },
+  "kod": {
+   "x": 682,
+   "y": 1165,
+   "w": 326,
+   "h": 24,
+   "tasma": false,
+   "satir": 1
+  },
+  "iletisim": {
+   "x": 72,
+   "y": 1226,
+   "w": 936,
+   "h": 26,
+   "tasma": false,
+   "satir": 1
+  },
+  "beyan": {
+   "x": 72,
+   "y": 1271,
+   "w": 238,
+   "h": 19,
+   "tasma": false,
+   "satir": 1
+  },
+  "_font": true,
+  "_sayfa": {
+   "w": 1080,
+   "h": 1350
+  }
+ },
+ "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/bindirme/pixel-v5-04-A.png": {
+  "logo": {
+   "x": 72,
+   "y": 63,
+   "w": 133,
+   "h": 34,
+   "tasma": false,
+   "satir": null
+  },
+  "ddn": {
+   "x": 229,
+   "y": 73,
+   "w": 279,
+   "h": 14,
+   "tasma": false,
+   "satir": 1
+  },
+  "blok": {
+   "x": 72,
+   "y": 419,
+   "w": 600,
+   "h": 252,
+   "tasma": false,
+   "satir": null
+  },
+  "etiket": {
+   "x": 128,
+   "y": 419,
+   "w": 150,
+   "h": 22,
+   "tasma": false,
+   "satir": 1
+  },
+  "baslik1": {
+   "x": 72,
+   "y": 471,
+   "w": 470,
+   "h": 100,
+   "tasma": false,
+   "satir": 1
+  },
+  "baslik2": {
+   "x": 72,
+   "y": 571,
+   "w": 560,
+   "h": 100,
+   "tasma": false,
+   "satir": 1
+  },
+  "cta": {
+   "x": 72,
+   "y": 1134,
+   "w": 326,
+   "h": 39,
+   "tasma": false,
+   "satir": 1
+  },
+  "kod": {
+   "x": 681,
+   "y": 1142,
+   "w": 327,
+   "h": 24,
+   "tasma": false,
+   "satir": 1
+  },
+  "iletisim": {
+   "x": 72,
+   "y": 1226,
+   "w": 936,
+   "h": 26,
+   "tasma": false,
+   "satir": 1
+  },
+  "beyan": {
+   "x": 72,
+   "y": 1271,
+   "w": 238,
+   "h": 19,
+   "tasma": false,
+   "satir": 1
+  },
+  "_font": true,
+  "_sayfa": {
+   "w": 1080,
+   "h": 1350
+  }
+ },
+ "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/bindirme/pixel-v5-04-B.png": {
+  "logo": {
+   "x": 72,
+   "y": 63,
+   "w": 133,
+   "h": 34,
+   "tasma": false,
+   "satir": null
+  },
+  "ddn": {
+   "x": 229,
+   "y": 73,
+   "w": 279,
+   "h": 14,
+   "tasma": false,
+   "satir": 1
+  },
+  "folyo": {
+   "x": 917,
+   "y": 69,
+   "w": 91,
+   "h": 22,
+   "tasma": false,
+   "satir": null
+  },
+  "blok": {
+   "x": 72,
+   "y": 429,
+   "w": 600,
+   "h": 252,
+   "tasma": false,
+   "satir": null
+  },
+  "etiket": {
+   "x": 102,
+   "y": 429,
+   "w": 150,
+   "h": 22,
+   "tasma": false,
+   "satir": 1
+  },
+  "baslik1": {
+   "x": 72,
+   "y": 481,
+   "w": 470,
+   "h": 100,
+   "tasma": false,
+   "satir": 1
+  },
+  "baslik2": {
+   "x": 72,
+   "y": 581,
+   "w": 560,
+   "h": 100,
+   "tasma": false,
+   "satir": 1
+  },
+  "cta": {
+   "x": 72,
+   "y": 1157,
+   "w": 358,
+   "h": 39,
+   "tasma": false,
+   "satir": 1
+  },
+  "kod": {
+   "x": 681,
+   "y": 1165,
+   "w": 327,
+   "h": 24,
+   "tasma": false,
+   "satir": 1
+  },
+  "iletisim": {
+   "x": 72,
+   "y": 1226,
+   "w": 936,
+   "h": 26,
+   "tasma": false,
+   "satir": 1
+  },
+  "beyan": {
+   "x": 72,
+   "y": 1271,
+   "w": 238,
+   "h": 19,
+   "tasma": false,
+   "satir": 1
+  },
+  "_font": true,
+  "_sayfa": {
+   "w": 1080,
+   "h": 1350
+  }
+ },
+ "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/bindirme/pixel-v5-05-A.png": {
+  "logo": {
+   "x": 72,
+   "y": 63,
+   "w": 133,
+   "h": 34,
+   "tasma": false,
+   "satir": null
+  },
+  "ddn": {
+   "x": 229,
+   "y": 73,
+   "w": 279,
+   "h": 14,
+   "tasma": false,
+   "satir": 1
+  },
+  "blok": {
+   "x": 72,
+   "y": 220,
+   "w": 936,
+   "h": 252,
+   "tasma": false,
+   "satir": null
+  },
+  "etiket": {
+   "x": 128,
+   "y": 220,
+   "w": 260,
+   "h": 22,
+   "tasma": false,
+   "satir": 1
+  },
+  "baslik1": {
+   "x": 72,
+   "y": 272,
+   "w": 511,
+   "h": 100,
+   "tasma": false,
+   "satir": 1
+  },
+  "baslik2": {
+   "x": 72,
+   "y": 372,
+   "w": 557,
+   "h": 100,
+   "tasma": false,
+   "satir": 1
+  },
+  "cta": {
+   "x": 72,
+   "y": 1134,
+   "w": 397,
+   "h": 39,
+   "tasma": false,
+   "satir": 1
+  },
+  "kod": {
+   "x": 681,
+   "y": 1142,
+   "w": 327,
+   "h": 24,
+   "tasma": false,
+   "satir": 1
+  },
+  "iletisim": {
+   "x": 72,
+   "y": 1226,
+   "w": 936,
+   "h": 26,
+   "tasma": false,
+   "satir": 1
+  },
+  "beyan": {
+   "x": 72,
+   "y": 1271,
+   "w": 238,
+   "h": 19,
+   "tasma": false,
+   "satir": 1
+  },
+  "_font": true,
+  "_sayfa": {
+   "w": 1080,
+   "h": 1350
+  }
+ },
+ "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/bindirme/pixel-v5-05-B.png": {
+  "logo": {
+   "x": 72,
+   "y": 63,
+   "w": 133,
+   "h": 34,
+   "tasma": false,
+   "satir": null
+  },
+  "ddn": {
+   "x": 229,
+   "y": 73,
+   "w": 279,
+   "h": 14,
+   "tasma": false,
+   "satir": 1
+  },
+  "folyo": {
+   "x": 917,
+   "y": 69,
+   "w": 91,
+   "h": 22,
+   "tasma": false,
+   "satir": null
+  },
+  "blok": {
+   "x": 72,
+   "y": 220,
+   "w": 936,
+   "h": 252,
+   "tasma": false,
+   "satir": null
+  },
+  "etiket": {
+   "x": 102,
+   "y": 220,
+   "w": 260,
+   "h": 22,
+   "tasma": false,
+   "satir": 1
+  },
+  "baslik1": {
+   "x": 72,
+   "y": 272,
+   "w": 511,
+   "h": 100,
+   "tasma": false,
+   "satir": 1
+  },
+  "baslik2": {
+   "x": 72,
+   "y": 372,
+   "w": 557,
+   "h": 100,
+   "tasma": false,
+   "satir": 1
+  },
+  "cta": {
+   "x": 72,
+   "y": 1157,
+   "w": 429,
+   "h": 39,
+   "tasma": false,
+   "satir": 1
+  },
+  "kod": {
+   "x": 681,
+   "y": 1165,
+   "w": 327,
+   "h": 24,
+   "tasma": false,
+   "satir": 1
+  },
+  "iletisim": {
+   "x": 72,
+   "y": 1226,
+   "w": 936,
+   "h": 26,
+   "tasma": false,
+   "satir": 1
+  },
+  "beyan": {
+   "x": 72,
+   "y": 1271,
+   "w": 238,
+   "h": 19,
+   "tasma": false,
+   "satir": 1
+  },
+  "_font": true,
+  "_sayfa": {
+   "w": 1080,
+   "h": 1350
+  }
+ }
+}

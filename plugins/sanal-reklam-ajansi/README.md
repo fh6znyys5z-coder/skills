@@ -116,4 +116,7 @@ plugins/sanal-reklam-ajansi/
     references/  iş akışları, gelişim döngüsü
     scripts/     hafiza_baslat.py, metrik_kaydet.py, finans.py, html_to_png.py, video_araclari.py
     templates/   brief şablonu, ajans-hafiza başlangıç dosyaları
+  skills/art-direction/
+    SKILL.md     kompozisyon, render üzerine tipografi, seri sistemi, premium/amatör denetimi
+    references/  kompozisyon, tipografi, seri, kontrol listesi, kaçınılacak şablonlar, PiXeL örneği
 ```

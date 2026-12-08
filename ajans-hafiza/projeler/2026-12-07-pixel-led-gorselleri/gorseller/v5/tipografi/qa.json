@@ -1,0 +1,355 @@
+{
+ "arka_plan": "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/yer-tutucu",
+ "kareler": {
+  "01-A": {
+   "arka_plan": "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/yer-tutucu/01.png",
+   "olcek_uyarisi": null,
+   "kontrast": {
+    "baslik1": 14.48,
+    "baslik2": 4.74,
+    "etiket": 7.76,
+    "cta": 19.16,
+    "kod": 6.42,
+    "iletisim": 12.3,
+    "beyan": 7.79
+   },
+   "rezerv": {
+    "ust_ray": [
+     48,
+     39,
+     1032,
+     121
+    ],
+    "baslik": [
+     48,
+     794,
+     695,
+     1094
+    ],
+    "alt_ray": [
+     48,
+     1110,
+     1032,
+     1314
+    ]
+   },
+   "durum": "TEMİZ",
+   "sorunlar": []
+  },
+  "01-B": {
+   "arka_plan": "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/yer-tutucu/01.png",
+   "olcek_uyarisi": null,
+   "kontrast": {
+    "baslik1": 14.63,
+    "baslik2": 4.98,
+    "etiket": 7.67,
+    "cta": 19.16,
+    "kod": 6.44,
+    "iletisim": 12.3,
+    "beyan": 7.79
+   },
+   "rezerv": {
+    "ust_ray": [
+     48,
+     39,
+     1032,
+     121
+    ],
+    "baslik": [
+     48,
+     817,
+     695,
+     1117
+    ],
+    "alt_ray": [
+     48,
+     1133,
+     1032,
+     1314
+    ]
+   },
+   "durum": "TEMİZ",
+   "sorunlar": []
+  },
+  "02-A": {
+   "arka_plan": "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/yer-tutucu/02.png",
+   "olcek_uyarisi": null,
+   "kontrast": {
+    "baslik1": 18.76,
+    "baslik2": 5.81,
+    "etiket": 10.36,
+    "cta": 19.41,
+    "kod": 7.79,
+    "iletisim": 13.41,
+    "beyan": 7.73
+   },
+   "rezerv": {
+    "ust_ray": [
+     48,
+     39,
+     1032,
+     121
+    ],
+    "baslik": [
+     48,
+     794,
+     759,
+     1094
+    ],
+    "alt_ray": [
+     48,
+     1110,
+     1032,
+     1314
+    ]
+   },
+   "durum": "TEMİZ",
+   "sorunlar": []
+  },
+  "02-B": {
+   "arka_plan": "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/yer-tutucu/02.png",
+   "olcek_uyarisi": null,
+   "kontrast": {
+    "baslik1": 18.61,
+    "baslik2": 5.86,
+    "etiket": 9.62,
+    "cta": 19.32,
+    "kod": 7.83,
+    "iletisim": 13.41,
+    "beyan": 7.73
+   },
+   "rezerv": {
+    "ust_ray": [
+     48,
+     39,
+     1032,
+     121
+    ],
+    "baslik": [
+     48,
+     817,
+     759,
+     1117
+    ],
+    "alt_ray": [
+     48,
+     1133,
+     1032,
+     1314
+    ]
+   },
+   "durum": "TEMİZ",
+   "sorunlar": []
+  },
+  "03-A": {
+   "arka_plan": "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/yer-tutucu/03.png",
+   "olcek_uyarisi": null,
+   "kontrast": {
+    "baslik1": 18.88,
+    "baslik2": 5.75,
+    "etiket": 10.59,
+    "cta": 18.41,
+    "kod": 7.38,
+    "iletisim": 12.63,
+    "beyan": 7.44
+   },
+   "rezerv": {
+    "ust_ray": [
+     48,
+     39,
+     1032,
+     121
+    ],
+    "baslik": [
+     48,
+     196,
+     719,
+     496
+    ],
+    "alt_ray": [
+     48,
+     1110,
+     1032,
+     1314
+    ]
+   },
+   "durum": "TEMİZ",
+   "sorunlar": []
+  },
+  "03-B": {
+   "arka_plan": "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/yer-tutucu/03.png",
+   "olcek_uyarisi": null,
+   "kontrast": {
+    "baslik1": 18.88,
+    "baslik2": 5.75,
+    "etiket": 10.66,
+    "cta": 18.41,
+    "kod": 7.38,
+    "iletisim": 12.63,
+    "beyan": 7.44
+   },
+   "rezerv": {
+    "ust_ray": [
+     48,
+     39,
+     1032,
+     121
+    ],
+    "baslik": [
+     48,
+     196,
+     719,
+     496
+    ],
+    "alt_ray": [
+     48,
+     1133,
+     1032,
+     1314
+    ]
+   },
+   "durum": "TEMİZ",
+   "sorunlar": []
+  },
+  "04-A": {
+   "arka_plan": "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/yer-tutucu/04.png",
+   "olcek_uyarisi": null,
+   "kontrast": {
+    "baslik1": 15.47,
+    "baslik2": 3.93,
+    "etiket": 10.28,
+    "cta": 18.56,
+    "kod": 5.32,
+    "iletisim": 10.81,
+    "beyan": 7.5
+   },
+   "rezerv": {
+    "ust_ray": [
+     48,
+     39,
+     1032,
+     121
+    ],
+    "baslik": [
+     48,
+     395,
+     656,
+     695
+    ],
+    "alt_ray": [
+     48,
+     1110,
+     1032,
+     1314
+    ]
+   },
+   "durum": "TEMİZ",
+   "sorunlar": []
+  },
+  "04-B": {
+   "arka_plan": "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/yer-tutucu/04.png",
+   "olcek_uyarisi": null,
+   "kontrast": {
+    "baslik1": 15.43,
+    "baslik2": 3.94,
+    "etiket": 10.28,
+    "cta": 18.56,
+    "kod": 5.62,
+    "iletisim": 10.81,
+    "beyan": 7.5
+   },
+   "rezerv": {
+    "ust_ray": [
+     48,
+     39,
+     1032,
+     121
+    ],
+    "baslik": [
+     48,
+     405,
+     656,
+     705
+    ],
+    "alt_ray": [
+     48,
+     1133,
+     1032,
+     1314
+    ]
+   },
+   "durum": "TEMİZ",
+   "sorunlar": []
+  },
+  "05-A": {
+   "arka_plan": "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/yer-tutucu/05.png",
+   "olcek_uyarisi": null,
+   "kontrast": {
+    "baslik1": 15.96,
+    "baslik2": 3.06,
+    "etiket": 3.18,
+    "cta": 12.12,
+    "kod": 8.63,
+    "iletisim": 9.65,
+    "beyan": 9.65
+   },
+   "rezerv": {
+    "ust_ray": [
+     48,
+     39,
+     1032,
+     121
+    ],
+    "baslik": [
+     48,
+     196,
+     653,
+     496
+    ],
+    "alt_ray": [
+     48,
+     1110,
+     1032,
+     1314
+    ]
+   },
+   "durum": "TEMİZ",
+   "sorunlar": []
+  },
+  "05-B": {
+   "arka_plan": "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/tipografi/yer-tutucu/05.png",
+   "olcek_uyarisi": null,
+   "kontrast": {
+    "baslik1": 15.96,
+    "baslik2": 3.06,
+    "etiket": 3.18,
+    "cta": 12.13,
+    "kod": 8.89,
+    "iletisim": 9.65,
+    "beyan": 9.65
+   },
+   "rezerv": {
+    "ust_ray": [
+     48,
+     39,
+     1032,
+     121
+    ],
+    "baslik": [
+     48,
+     196,
+     653,
+     496
+    ],
+    "alt_ray": [
+     48,
+     1133,
+     1032,
+     1314
+    ]
+   },
+   "durum": "TEMİZ",
+   "sorunlar": []
+  }
+ }
+}
