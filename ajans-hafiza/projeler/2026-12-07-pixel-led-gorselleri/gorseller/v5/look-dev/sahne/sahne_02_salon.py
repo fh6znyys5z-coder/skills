@@ -368,7 +368,7 @@ def ortu(ad, w, d, h, mat, dalga=0.015, adet=7):
 
 mp = [ortu("m_ortu", 1.82, 0.5, 0.75, m_ortu)]
 m_mum_cam = px.mat_cam("mum_cam", "#F4F1EA", puruz=0.15)
-m_alev = px.mat_emisyon("alev", "#FF9A3C", 14.0)   # en parlak nokta ekran kalsın
+m_alev = px.mat_emisyon("alev", "#FF9A3C", 9.0)   # en parlak nokta ekran kalsın
 for k, x in enumerate((-0.55, 0.15, 0.62)):   # tealight: masa başına 1–3 (burada 3 yuva, 2 dolu)
     if not A["mum"] or (A["mum_adet"] < 3 and k == 1):
         continue

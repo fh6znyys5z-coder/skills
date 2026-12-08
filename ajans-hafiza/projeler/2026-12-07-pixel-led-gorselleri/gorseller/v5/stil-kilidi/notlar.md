@@ -209,3 +209,8 @@ Kişiler, üçüncü taraf logoları ve etkinlik bilgisi sahneye taşınmadı.
 ## Kütüphane (yeni skill)
 `/home/user/skills/plugins/sanal-reklam-ajansi/skills/cgi-render/`: `SKILL.md`, `scripts/pxlib.py`,
 `scripts/post.py`, `scripts/malzeme_test.py`, `scripts/kurulum.sh`, `references/isik-tarifleri.md`.
+
+## Revizyon 3 (inceleme-9, 2026-12-08)
+- **04:** kapı KX=0,4 kaydırıldı (totem sol kenarı kasayla örtüşür), dış güç 3,5 (≈ −1,5 stop), ağaçlar yerine alçak bina silueti; kasa derinliği 55 mm + pah + yan yüz kontur yansıması; ekran 4×12 modül eki (sapma %2,5), piksel başı ±%8 ton, 9 mm koyu alüminyum çerçeve, alt açık mavi şerit kaldırıldı; ceviz panellere ekrandan sızan ışık (panel_sizma). 1080/128 örnek bantlı ≈ 15 dk.
+- **03:** baştan kuruldu. Modül 64×64 SMD (25 cm), 45° yaslı, kadraj genişliğinin ≈ %45'i, sağ-orta; 100 mm f/4, odak modül yüzü. Numuneler 2: cilalı mermer (4° eğik, yüzünde soluk hücre yansıması) + fırçalı bazalt (50° yaslı). Yüz: paket 0,95 / hale 0,93 → 1:1'de kesintisiz hücre, RGB üçlüsü yalnız 2× kırpımda. Camgöbeği havuz plinthte (yerel alan ışığı, mermer hariç). 1080/160 örnek, 4 bant: 133+162+322+475 sn ≈ 18 dk (CPU paylaşımlı).
+- uret.py: 01–05 hepsi TEMİZ (03 baslik2 6,05; 04 5,29). Eski plakalar: son/eski/.
