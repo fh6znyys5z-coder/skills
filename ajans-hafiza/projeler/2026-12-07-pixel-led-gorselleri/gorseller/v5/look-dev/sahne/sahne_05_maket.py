@@ -131,7 +131,8 @@ levha("b_sol", (DUV, BY, BH), (x0 + DUV / 2, Y0 + BY / 2, Z1), 0, mat=m_k)
 levha("b_arka", (BX, DUV, BH), (0, Y0 + BY - DUV / 2, Z1), 1, mat=m_k)
 px.kutu("b_doseme", (BX, BY, 0.004), (0, Y0 + BY / 2, Z1), mat=m_ic, pah=0.0004, taban=True)
 levha("b_kat", (BX - DUV, BY - DUV, 0.006), (DUV / 2, Y0 + BY / 2, Z1 + 0.15), 2, mat=m_k)
-levha("b_cati", (BX * 0.55, BY, 0.008), (x0 + BX * 0.275, Y0 + BY / 2, Z1 + BH), 2, mat=m_k)
+# inceleme-9: kesit kadraj dışına itildi; çatı tam kapalı (açıklıktaki mavi boşluk kalktı)
+levha("b_cati", (BX, BY, 0.008), (0, Y0 + BY / 2, Z1 + BH), 2, mat=m_k)
 # sağ yan: kesit — yalnız üst kat kesit kenarı ve kolon; iç mekân görünür
 levha("b_sag_kolon_on", (DUV, DUV * 2, BH), (x1 - DUV / 2, Y0 + DUV, Z1), 0, mat=m_k)
 levha("b_sag_kolon_arka", (DUV, DUV * 2, BH), (x1 - DUV / 2, Y0 + BY - DUV, Z1), 0, mat=m_k)
@@ -161,22 +162,52 @@ levha("c_ust_sol", ((BX - EW) / 2, DUV, BH - 0.15), (x0 + (BX - EW) / 4, Y0, Z1 
 levha("c_ust_sag", ((BX - EW) / 2, DUV, BH - 0.15), (x1 - (BX - EW) / 4, Y0, Z1 + 0.15), 1, mat=m_k)
 levha("c_ekran_alt", (EW, DUV, EZ0 - (Z1 + 0.15)), (0, Y0, Z1 + 0.15), 1, mat=m_k)
 levha("c_ekran_ust", (EW, DUV, Z1 + BH - (EZ0 + EH)), (0, Y0, EZ0 + EH), 1, mat=m_k)
-px.kutu("c_ekran_arka", (EW, 0.002, EH), (0, Y0 + 0.004, EZ0), mat=m_kasa, pah=0, taban=True)
+m_yuva = px.mat_basit("yuva_kadife", "#020203", 1.0)   # boş kabin yuvaları: kadife siyah
+px.kutu("c_ekran_arka", (EW, 0.002, EH), (0, Y0 + 0.004, EZ0), mat=m_yuva, pah=0, taban=True)
 # komşu bina (solda, tek katlı; başlık rezervine yükselmesin) ve köşede ağaçlar
 levha("komsu", (0.13, 0.3, 0.16), (x0 - 0.067, Y0 + 0.15, Z1), 1, mat=m_k)
 for k in range(2):
     px.kutu(f"komsu_pencere_{k}", (0.045, 0.002, 0.09),
             (x0 - 0.1 + (k % 2) * 0.065, Y0 - 0.001, Z1 + 0.03),
             mat=m_k2, pah=0, taban=True)
-for k, (tx, ty) in enumerate([(0.2, 0.0), (-0.26, 0.0), (0.24, 0.2)]):
-    px.silindir(f"agac_govde_{k}", 0.0009, 0.07, (tx, ty, Z + 0.006 + 0.035), mat=m_tel, seg=8)
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=0.032,
-                                          location=(tx, ty, Z + 0.006 + 0.09))
+# mimari maket ağacı (inceleme-9): fasetli top yerine tel gövde + 3–4 tel dal + pürüzlü sünger
+# taç (yumuşak, mat beyaz; düzensiz yüzey, kenarı ışığı yutar)
+def sunger(ad, r, konum):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=5, radius=r, location=konum)
     o = bpy.context.active_object
-    o.name = f"agac_{k}"
-    o.data.materials.append(m_k)
+    o.name = ad
+    tx_ = bpy.data.textures.new(ad + "_tx", "CLOUDS")
+    tx_.noise_scale = r * 0.35
+    tx_.noise_depth = 2
+    dm = o.modifiers.new("sunger", "DISPLACE")
+    dm.texture = tx_
+    dm.texture_coords = "GLOBAL"
+    dm.strength = r * 0.55
+    dm.mid_level = 0.5
+    o.scale = (1.0, 1.0, 0.86)
+    o.data.materials.append(m_sunger)
     for p_ in o.data.polygons:
-        p_.use_smooth = False   # maket ağacı: fasetli köpük top
+        p_.use_smooth = True
+    return o
+
+
+m_sunger = px.mat_basit("sunger", "#E2E2DE", 0.95)
+for k, (tx, ty, h) in enumerate([(-0.25, -0.01, 0.08), (-0.215, 0.07, 0.065), (0.24, 0.2, 0.075)]):
+    z0 = Z + 0.006
+    px.silindir(f"agac_govde_{k}", 0.0011, h, (tx, ty, z0 + h / 2), mat=m_tel, seg=8)
+    for d in range(4):
+        a_ = rnd.uniform(0, 2 * math.pi)
+        L = rnd.uniform(0.018, 0.028)
+        e_ = math.radians(rnd.uniform(35, 55))
+        p0 = Vector((tx, ty, z0 + h * rnd.uniform(0.55, 0.85)))
+        p1 = p0 + Vector((math.cos(a_) * math.cos(e_), math.sin(a_) * math.cos(e_), math.sin(e_))) * L
+        o = px.silindir(f"agac_dal_{k}_{d}", 0.00045, L, tuple((p0 + p1) / 2), mat=m_tel, seg=6, pah=0)
+        o.rotation_mode = "QUATERNION"
+        o.rotation_quaternion = (p1 - p0).normalized().to_track_quat("Z", "Y")
+    for t in range(3):
+        sunger(f"agac_{k}_{t}", rnd.uniform(0.016, 0.022),
+               (tx + rnd.uniform(-0.014, 0.014), ty + rnd.uniform(-0.012, 0.012),
+                z0 + h + rnd.uniform(-0.008, 0.012)))
 
 # soyut maket figürleri (yüzsüz, 1,75 m -> 7 cm)
 def figur(ad, x, y, don=0.0):
@@ -200,6 +231,10 @@ goz = [figur("figur_1", 0.08, -0.03, 10), figur("figur_2", -0.06, -0.045, -15)]
 icerik = f"{KOK}/icerik/cephe-adimlar.png"
 m_led = px.mat_led("cephe_led", icerik, SUT * 64, SAT * 64, guc=A["ekran"], maske=0.0,
                    kaplama=0.15, maske_puruz=0.7)
+# patlatılmış kabinler: yakın bakışta modül dokusu (maske açık, seri piksel geometrisi, modül eki)
+m_led_p = px.mat_led("cephe_led_patlak", icerik, SUT * 64, SAT * 64, guc=A["ekran"], maske=1.0,
+                     dolu_oran=0.8, kose=0.36, kaplama=0.15, maske_puruz=0.7, ek=(SUT * 2, SAT * 2),
+                     modul_sapma=0.03)
 PATLAK = {(11, 6): 1, (11, 5): 2, (10, 6): 3, (11, 4): 4}   # (sütun, satır alttan): sıra
 X0E = -EW / 2
 
@@ -236,7 +271,7 @@ for i in range(SUT):
         off = Vector((0.0015 * s, -(0.008 + 0.008 * s), 0.001 * s))   # 1,6–4 cm önde, kademeli
         don = (rnd.uniform(-5, 5), rnd.uniform(-4, 4), rnd.uniform(-7, 7))
         yer = Vector((cx, Y0 - 0.0035, cz))
-        ly.led_kabin(f"kabin_{i}_{j}", m_led, cx + off.x, cz + off.z, HG - 0.0002, HG - 0.0002, uv,
+        ly.led_kabin(f"kabin_{i}_{j}", m_led_p, cx + off.x, cz + off.z, HG - 0.0002, HG - 0.0002, uv,
                      kasa=m_kasa, derinlik=0.004, y=Y0 - 0.0035 + off.y, don=don,
                      kenar=0.00016, pah=0.0001)
         for kx, kz in ((-1, -1), (1, 1)):   # iki köşeden yuvaya kılavuz çizgisi

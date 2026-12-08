@@ -553,7 +553,8 @@ def mat_emisyon(ad, renk_="#FFFFFF", guc=10.0, kamera_gorur=True):
 
 def mat_led(ad, goruntu, px_x, px_y, guc=4.0, maske=1.0, dolu_oran=0.62, kose=0.25,
             siyah="#040406", maske_puruz=0.38, kaplama=0.35, kaplama_puruz=0.12,
-            sondurulmus=0.0, kirmizi_kaydir=0.0, ek=None, modul_sapma=0.0, ek_gen=0.18):
+            sondurulmus=0.0, kirmizi_kaydir=0.0, ek=None, modul_sapma=0.0, ek_gen=0.18,
+            piksel_sapma=0.0):
     """Gerçekçi LED ekran yüzeyi (UV 0–1 ekranın tamamı).
 
     - Görüntü, her LED pikselinin merkezinden örneklenir (UV kuantalama) -> piksel tek renk.
@@ -566,6 +567,8 @@ def mat_led(ad, goruntu, px_x, px_y, guc=4.0, maske=1.0, dolu_oran=0.62, kose=0.
     - ek=(nx, ny): modül birleşim çizgileri (piksel ızgarasına hizalı, ek_gen piksel genişliğinde,
       hafif koyu; moiré yapmaz). modul_sapma: modül başına ±parlaklık/ton farkı (kalibrasyon
       toleransı; ekranı "düz LCD" görünümünden çıkarır, 0.02–0.04 yeterli).
+    - piksel_sapma: LED başına ±parlaklık (bin toleransı). Izgara çözülemeyen mesafede bile yüzeye
+      düzenli olmayan mikro doku verir, moiré yapmaz (0.03–0.06).
     """
     m, nt = _yeni_malzeme(ad)
     tc = D(nt, "ShaderNodeTexCoord", -1600, 0)
@@ -613,6 +616,14 @@ def mat_led(ad, goruntu, px_x, px_y, guc=4.0, maske=1.0, dolu_oran=0.62, kose=0.
     mlod.inputs["A"].default_value = alan
     B(nt, (msk, "Result"), (mlod, "B"))
     olc = _math(nt, "MULTIPLY", mlod.outputs["Result"], 1.0 / alan, 150, 500)
+    if piksel_sapma:
+        pc = D(nt, "ShaderNodeCombineXYZ", -300, 1100)
+        nt.links.new(fx, pc.inputs[0])
+        nt.links.new(fy, pc.inputs[1])
+        pw = D(nt, "ShaderNodeTexWhiteNoise", -150, 1100, noise_dimensions="3D")
+        nt.links.new(pc.outputs[0], pw.inputs["Vector"])
+        olc = _math(nt, "MULTIPLY", olc, _math(nt, "ADD", 1.0 - piksel_sapma, _math(
+            nt, "MULTIPLY", pw.outputs["Value"], 2 * piksel_sapma)), 150, 1100)
     if ek:
         mx = _math(nt, "FLOOR", _math(nt, "MULTIPLY", sep.outputs["X"], float(ek[0])))
         my = _math(nt, "FLOOR", _math(nt, "MULTIPLY", sep.outputs["Y"], float(ek[1])))
@@ -1616,7 +1627,8 @@ def led_totem_pro(ad="totem", konum=(0, 0, 0), don_z=0.0, icerik=None, px=(256, 
                   ekran=(0.64, 1.92), derinlik=0.05, cerceve=0.009, ekran_alt=0.15, guc=2.5,
                   maske=0.25, ek=(4, 12), modul_sapma=0.03, kaplama=0.3, takviye=0.0,
                   takviye_hacim=True, takviye_renk=None, takviye_yayilma=150.0,
-                  ek_gen=0.18):
+                  ek_gen=0.18, piksel_sapma=0.0, cerceve_renk="#9DA2A9",
+                  govde_renk="#0B0C0F", govde_metal=0.0):
     """Ürün kalitesinde portatif LED poster totem (ölçüler modelleme tahminidir):
     - Ekran yüzü modül birleşim çizgili ve modül başına ±%3 kalibrasyon farkı (düz LCD değil).
     - 9 mm fırçalanmış alüminyum ön çerçeve, yan profilde görünen 50 mm kasa (siyah gövde +
@@ -1625,8 +1637,9 @@ def led_totem_pro(ad="totem", konum=(0, 0, 0), don_z=0.0, icerik=None, px=(256, 
       (her birinde fren pedalı).
     Ön yüz yerel -Y. led_totem ile aynı yerleşim (konum/don_z) mantığı."""
     kok = bos(ad, konum, (0, 0, don_z))
-    govde = mat_toz_boya(ad + "_govde", "#0B0C0F", 0.42)
-    alu = mat_firca_metal(ad + "_alu", "#9DA2A9", 0.3, 0.6, yon="Z")
+    govde = (mat_basit(ad + "_govde", govde_renk, 0.32, metal=govde_metal) if govde_metal
+             else mat_toz_boya(ad + "_govde", govde_renk, 0.42))
+    alu = mat_firca_metal(ad + "_alu", cerceve_renk, 0.3, 0.6, yon="Z")
     tab = mat_toz_boya(ad + "_taban", "#0C0C0E", 0.48)
     lastik = mat_basit(ad + "_lastik", "#0D0D0E", 0.75)
     metal = mat_firca_metal(ad + "_metal", "#8E939A", 0.32, 0.5)
@@ -1673,7 +1686,8 @@ def led_totem_pro(ad="totem", konum=(0, 0, 0), don_z=0.0, icerik=None, px=(256, 
                      (90, 0, 0), vida, 16, 0.0004, kok)
     if icerik:
         lm = mat_led(ad + "_led", icerik, px[0], px[1], guc=guc, maske=maske, kaplama=kaplama,
-                     ek=ek, modul_sapma=modul_sapma, ek_gen=ek_gen)
+                     ek=ek, modul_sapma=modul_sapma, ek_gen=ek_gen,
+                     piksel_sapma=piksel_sapma)
         duzlem(ad + "_ekran", W, H, (0, -0.0006, zc), (90, 0, 0), lm, kok)
         if takviye > 0:
             ekran_takviye(ad + "_takviye", kok, W, H, (0, 0, zc),
