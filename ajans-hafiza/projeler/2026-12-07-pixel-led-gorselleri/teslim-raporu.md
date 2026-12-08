@@ -6,7 +6,7 @@
 | Kod | Gönderi | Başlık | Dosya |
 |---|---|---|---|
 | PX-01 | Reklam ve içerik | Ekran boşsa duvardır. | `gorseller/v5/final/pixel-v5-01.png` |
-| PX-02 | Etkinlik kiralama | Salon kararır, ekran başlar. | `gorseller/v5/final/pixel-v5-02.png` |
+| PX-02 | Etkinlik kiralama | Son sırayı ekran öne alır. | `gorseller/v5/final/pixel-v5-02.png` |
 | PX-03 | LED totem | İlk selamı ekran verir. | `gorseller/v5/final/pixel-v5-04.png` |
 | PX-04 | Keşif ve kurulum | Yer seçimi tasarımdır. | `gorseller/v5/final/pixel-v5-05.png` |
 | PX-05 | Reels "Pikselden sahneye" | — | yapım aşamasında |

@@ -32,7 +32,7 @@
 | # | Başlık | Kr | Vurgu (mavi satır) | Sistem |
 |---|---|---|---|---|
 | 01 | Ekran boşsa / **duvardır.** | 11 / 9 | duvardır. | tanım (-dir) |
-| 02 | Salon kararır, / **ekran başlar.** | 14 / 13 | ekran başlar. | ekran + fiil |
+| 02 | Son sırayı / **ekran öne alır.** | 10 / 14 | ekran öne alır. | ekran + fiil — 2026-12-08 müşteri "Salon kararır"ı beğenmedi; baslik-02-k.md |
 | 03 | Işık da bir / **malzemedir.** | 11 / 11 | malzemedir. | tanım (-dir) |
 | 04 | İlk selamı / **ekran verir.** | 10 / 12 | ekran verir. | ekran + fiil |
 | 05 | Yer seçimi / **tasarımdır.** | 10 / 11 | tasarımdır. | tanım (-dir) |
