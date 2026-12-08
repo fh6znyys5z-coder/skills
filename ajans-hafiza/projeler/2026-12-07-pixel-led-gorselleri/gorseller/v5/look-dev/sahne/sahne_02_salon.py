@@ -489,7 +489,10 @@ for ad_ in [o.name for o in bpy.data.objects if o.type == "LIGHT" and o.name not
             and not o.name.startswith("m_isik")]:
     px.isik_haric(bpy.data.objects[ad_], [o_etek])
 if "ekran_takviye" in bpy.data.objects:   # takviye zaten yakın sıraları hariç tutuyor: eteği de ekle
-    bpy.data.objects["ekran_takviye"].light_linking.receiver_collection.objects.link(o_etek)
+    _col = bpy.data.objects["ekran_takviye"].light_linking.receiver_collection
+    _col.objects.link(o_etek)
+    for _co in _col.collection_objects:
+        _co.light_linking.link_state = "EXCLUDE"
 for ad_ in ["saft_0", "saft_1", "saft_2"]:
     if ad_ in bpy.data.objects:
         px.isik_haric(bpy.data.objects[ad_], hepsi + [o_etek])
