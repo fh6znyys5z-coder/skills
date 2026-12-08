@@ -54,6 +54,8 @@ def main():
     p.add_argument("--vinyet", type=float, default=0.18)
     p.add_argument("--gren", type=float, default=0.012)
     p.add_argument("--tohum", type=int, default=7)
+    p.add_argument("--siyah", default="", help="siyah tabanı (ör. #06070C): en koyu nokta buraya "
+                   "kaldırılır, siyah ezilmez; boş = kapalı")
     a = p.parse_args()
 
     img = oku(a.girdi)
@@ -75,9 +77,13 @@ def main():
         # gren orta tonlarda en güçlü, siyahta ~0 (siyahı kaldırmaz)
         agirlik = np.sqrt(np.clip(img, 0, 1)) * (1.15 - np.clip(img, 0, 1))
         img = img + g[..., None] * 1.6 * agirlik
+    if a.siyah:
+        hx = a.siyah.lstrip("#")
+        taban = np.array([int(hx[i:i + 2], 16) / 255 for i in (0, 2, 4)], dtype=np.float32)
+        img = taban + np.clip(img, 0, 1) * (1 - taban)
     out = (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)
     Image.fromarray(out, "RGB").save(a.cikti, optimize=True)
-    print(f"post: {a.cikti} ({w}x{h}) bloom={a.bloom} vinyet={a.vinyet} gren={a.gren}")
+    print(f"post: {a.cikti} ({w}x{h}) bloom={a.bloom} vinyet={a.vinyet} gren={a.gren} siyah={a.siyah or '-'}")
 
 
 if __name__ == "__main__":

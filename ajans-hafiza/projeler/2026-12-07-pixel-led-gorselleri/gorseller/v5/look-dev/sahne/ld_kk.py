@@ -4,7 +4,7 @@
 Kullanım: python3 ld_kk.py kare.png 01|02|05
 Rezervler 1080x1350 koordinatında (grafik tasarımcının negatif-alan/0N.png'si); görüntü ölçeğine
 çevrilir. Ölçüt (stil kilidi): rezervde parlaklık <= %15 (ortalama göreli parlaklık ve p99),
-beyaz metin kontrastı p99'a karşı >= 4.5:1, #3D8EFF >= 3:1 (büyük başlık). En parlak nokta rezerv dışı.
+beyaz metin kontrastı p99; siyah noktası p5 ≈ #06070C ±2'a karşı >= 4.5:1, #3D8EFF >= 3:1 (büyük başlık). En parlak nokta rezerv dışı.
 """
 import sys
 
@@ -38,7 +38,11 @@ def main():
     lum = L(im)
     mavi = L(np.array([[[0x3D, 0x8E, 0xFF]]]))[0, 0]
     bolgeler = dict(REZ, baslik=BASLIK[kare])
+    if kare == "05":   # inceleme-8: 05'te alt rayın yalnız sol 2/3'ü sakin kalmalı
+        bolgeler["alt_ray"] = (48, 1110, 700, 1314)
     tepe = np.unravel_index(np.argmax(lum), lum.shape)
+    p5 = np.percentile(im.reshape(-1, 3), 5, axis=0)
+    print(f"  siyah noktası (p5 RGB): #{int(p5[0]):02X}{int(p5[1]):02X}{int(p5[2]):02X}  (hedef #06070C ±2)")
     print(f"{yol}  {w}x{h}  en parlak nokta: x={tepe[1] / s:.0f} y={tepe[0] / s:.0f} (1080 ölçeği)")
     for ad, (x0, y0, x1, y1) in bolgeler.items():
         b = lum[int(y0 * s):int(y1 * s), int(x0 * s):int(x1 * s)]

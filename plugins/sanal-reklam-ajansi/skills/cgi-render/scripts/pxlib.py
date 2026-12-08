@@ -553,7 +553,7 @@ def mat_emisyon(ad, renk_="#FFFFFF", guc=10.0, kamera_gorur=True):
 
 def mat_led(ad, goruntu, px_x, px_y, guc=4.0, maske=1.0, dolu_oran=0.62, kose=0.25,
             siyah="#040406", maske_puruz=0.38, kaplama=0.35, kaplama_puruz=0.12,
-            sondurulmus=0.0, kirmizi_kaydir=0.0):
+            sondurulmus=0.0, kirmizi_kaydir=0.0, ek=None, modul_sapma=0.0, ek_gen=0.18):
     """Gerçekçi LED ekran yüzeyi (UV 0–1 ekranın tamamı).
 
     - Görüntü, her LED pikselinin merkezinden örneklenir (UV kuantalama) -> piksel tek renk.
@@ -563,6 +563,9 @@ def mat_led(ad, goruntu, px_x, px_y, guc=4.0, maske=1.0, dolu_oran=0.62, kose=0.
       Ara değerler ızgarayı ortalama parlaklığa doğru yumuşatır; ortalama ışık korunur.
     - kaplama: GOB/koruyucu katın ince parlak yansıması (ortam yansır, ekran 'cam' gibi değil).
     - sondurulmus: 0..1 içerik karartma (açılış anı / sönük modüller için).
+    - ek=(nx, ny): modül birleşim çizgileri (piksel ızgarasına hizalı, ek_gen piksel genişliğinde,
+      hafif koyu; moiré yapmaz). modul_sapma: modül başına ±parlaklık/ton farkı (kalibrasyon
+      toleransı; ekranı "düz LCD" görünümünden çıkarır, 0.02–0.04 yeterli).
     """
     m, nt = _yeni_malzeme(ad)
     tc = D(nt, "ShaderNodeTexCoord", -1600, 0)
@@ -610,6 +613,26 @@ def mat_led(ad, goruntu, px_x, px_y, guc=4.0, maske=1.0, dolu_oran=0.62, kose=0.
     mlod.inputs["A"].default_value = alan
     B(nt, (msk, "Result"), (mlod, "B"))
     olc = _math(nt, "MULTIPLY", mlod.outputs["Result"], 1.0 / alan, 150, 500)
+    if ek:
+        mx = _math(nt, "FLOOR", _math(nt, "MULTIPLY", sep.outputs["X"], float(ek[0])))
+        my = _math(nt, "FLOOR", _math(nt, "MULTIPLY", sep.outputs["Y"], float(ek[1])))
+        mc = D(nt, "ShaderNodeCombineXYZ", -300, 900)
+        nt.links.new(mx, mc.inputs[0])
+        nt.links.new(my, mc.inputs[1])
+        wn = D(nt, "ShaderNodeTexWhiteNoise", -150, 900, noise_dimensions="3D")
+        nt.links.new(mc.outputs[0], wn.inputs["Vector"])
+        mf = _math(nt, "ADD", 1.0 - modul_sapma, _math(nt, "MULTIPLY", wn.outputs["Value"],
+                                                      2 * modul_sapma), 0, 900)
+        # piksel cinsinden modül kenarına uzaklık
+        ppx, ppy = px_x / float(ek[0]), px_y / float(ek[1])
+        ex = _math(nt, "MULTIPLY", _math(nt, "FRACT", _math(nt, "MULTIPLY", sep.outputs["X"],
+                                                            float(ek[0]))), ppx)
+        ey = _math(nt, "MULTIPLY", _math(nt, "FRACT", _math(nt, "MULTIPLY", sep.outputs["Y"],
+                                                            float(ek[1]))), ppy)
+        kx = _math(nt, "MINIMUM", ex, _math(nt, "SUBTRACT", ppx, ex))
+        ky = _math(nt, "MINIMUM", ey, _math(nt, "SUBTRACT", ppy, ey))
+        dz = _mr(nt, _math(nt, "MINIMUM", kx, ky), 0.0, ek_gen, 0.62, 1.0, 0, 750)
+        olc = _math(nt, "MULTIPLY", _math(nt, "MULTIPLY", olc, mf), dz, 150, 750)
     emr = D(nt, "ShaderNodeMix", 300, 200, data_type="RGBA", blend_type="MULTIPLY")
     emr.inputs["Factor"].default_value = 1.0
     B(nt, (img, "Color"), (emr, "A"))
@@ -774,7 +797,8 @@ def ekran_takviye(ad, ebeveyn, gen, yuk, merkez, renk_, guc, yayilma=150.0, haci
 
 def led_totem(ad="totem", konum=(0, 0, 0), don_z=0.0, icerik=None, px=(256, 768),
               ekran=(0.64, 1.92), derinlik=0.045, ekran_alt=0.15, guc=4.0, maske=0.3,
-              kasa_mat=None, taban_mat=None, kaplama=0.35, arka_mat=None, takviye=0.0):
+              kasa_mat=None, taban_mat=None, kaplama=0.35, arka_mat=None, takviye=0.0,
+              ek=None, modul_sapma=0.0, takviye_hacim=True, takviye_yayilma=150.0):
     """Portatif LED poster totem (müşteri referans fotoğraflarından oranlı; ölçüler modelleme
     tahminidir, ürün özelliği değildir).
     - Ekran oranı ≈ 1:3, ince siyah alüminyum kasa (çerçeve ~8 mm), arka kapak.
@@ -807,11 +831,12 @@ def led_totem(ad="totem", konum=(0, 0, 0), don_z=0.0, icerik=None, px=(256, 768)
              pah=0.001, ebeveyn=kok)
     # ekran yüzeyi (kasanın ön yüzünden 0.6 mm önde)
     if icerik:
-        lm = mat_led(ad + "_led", icerik, px[0], px[1], guc=guc, maske=maske, kaplama=kaplama)
+        lm = mat_led(ad + "_led", icerik, px[0], px[1], guc=guc, maske=maske, kaplama=kaplama,
+                     ek=ek, modul_sapma=modul_sapma)
         duzlem(ad + "_ekran", W, H, (0, -0.0006, zc), (90, 0, 0), lm, kok)
         if takviye > 0:
             ekran_takviye(ad + "_takviye", kok, W, H, (0, 0, zc), ortalama_renk(icerik)[0],
-                          takviye)
+                          takviye, yayilma=takviye_yayilma, hacim=takviye_hacim)
     return kok
 
 
@@ -1499,7 +1524,8 @@ def mat_led_smd(ad, goruntu, px_x, px_y, guc=2.0, paket=0.56, nokta=0.12, hale=0
 
 def led_modul_pro(ad, gen=0.25, yuk=0.25, govde=0.018, cerceve=0.0035, icerik=None,
                   px=(32, 32), guc=2.0, konum=(0, 0, 0), don=(0, 0, 0), takviye=0.0,
-                  kasa_mat=None, vida_mat=None, takviye_hacim=False, takviye_renk=None):
+                  kasa_mat=None, vida_mat=None, takviye_hacim=False, takviye_renk=None,
+                  takviye_yayilma=150.0):
     """Ürün kalitesinde tek LED modülü: kadife maske yüzü, 3–4 mm alüminyum ön çerçeve,
     görünür 18 mm döküm gövde, köşelerde vida başları. Ön yüz yerel -Y."""
     kok = bos(ad, konum, don)
@@ -1524,7 +1550,7 @@ def led_modul_pro(ad, gen=0.25, yuk=0.25, govde=0.018, cerceve=0.0035, icerik=No
         if takviye > 0:
             ekran_takviye(ad + "_takviye", kok, gen - 2 * c, yuk - 2 * c, (0, -0.001, 0),
                           renk(takviye_renk)[:3] if takviye_renk else ortalama_renk(icerik)[0],
-                          takviye, hacim=takviye_hacim)
+                          takviye, yayilma=takviye_yayilma, hacim=takviye_hacim)
     return kok
 
 
@@ -1584,3 +1610,73 @@ def isik_haric(isik, nesneler):
         co.light_linking.link_state = "EXCLUDE"
     isik.light_linking.receiver_collection = col
     return col
+
+
+def led_totem_pro(ad="totem", konum=(0, 0, 0), don_z=0.0, icerik=None, px=(256, 768),
+                  ekran=(0.64, 1.92), derinlik=0.05, cerceve=0.009, ekran_alt=0.15, guc=2.5,
+                  maske=0.25, ek=(4, 12), modul_sapma=0.03, kaplama=0.3, takviye=0.0,
+                  takviye_hacim=True, takviye_renk=None, takviye_yayilma=150.0,
+                  ek_gen=0.18):
+    """Ürün kalitesinde portatif LED poster totem (ölçüler modelleme tahminidir):
+    - Ekran yüzü modül birleşim çizgili ve modül başına ±%3 kalibrasyon farkı (düz LCD değil).
+    - 9 mm fırçalanmış alüminyum ön çerçeve, yan profilde görünen 50 mm kasa (siyah gövde +
+      alüminyum kenar bandı), arka kapak vidaları.
+    - Taban: pahlı alçak platform, üstte gömme vida başları, pahlı orta ayak, 4 döner teker
+      (her birinde fren pedalı).
+    Ön yüz yerel -Y. led_totem ile aynı yerleşim (konum/don_z) mantığı."""
+    kok = bos(ad, konum, (0, 0, don_z))
+    govde = mat_toz_boya(ad + "_govde", "#0B0C0F", 0.42)
+    alu = mat_firca_metal(ad + "_alu", "#9DA2A9", 0.3, 0.6, yon="Z")
+    tab = mat_toz_boya(ad + "_taban", "#0C0C0E", 0.48)
+    lastik = mat_basit(ad + "_lastik", "#0D0D0E", 0.75)
+    metal = mat_firca_metal(ad + "_metal", "#8E939A", 0.32, 0.5)
+    vida = mat_firca_metal(ad + "_vida", "#5E6268", 0.3, 0.3)
+    kirmizi = mat_basit(ad + "_fren", "#7A1E1A", 0.5)
+    W, H = ekran
+    tw, td, th = 0.74, 0.46, 0.032
+    plat_z = 0.035 * 2 + 0.012 + 0.006
+    kutu(ad + "_platform", (tw, td, th), (0, 0.04, plat_z), mat=tab, pah=0.006, seg=3,
+         taban=True, ebeveyn=kok)
+    for i, (sx, sy) in enumerate([(-1, -1), (1, -1), (-1, 1), (1, 1)]):
+        tk = teker(f"{ad}_teker{i}", (sx * (tw / 2 - 0.05), 0.04 + sy * (td / 2 - 0.05), 0), kok,
+                   lastik, metal, don_z=30 * i)
+        # fren pedalı: tekerin dışına bakan küçük dil
+        kutu(f"{ad}_teker{i}_fren", (0.022, 0.03, 0.006), (-0.028, 0, 0.07), (0, -18, 0),
+             mat=kirmizi if i < 2 else metal, pah=0.0015, ebeveyn=tk)
+        # platform üstü vida başları (teker plakası bağlantısı)
+        for j, (ox, oy) in enumerate([(-0.018, -0.015), (0.018, 0.015)]):
+            silindir(f"{ad}_pvida{i}{j}", 0.005, 0.002,
+                     (sx * (tw / 2 - 0.05) + ox, 0.04 + sy * (td / 2 - 0.05) + oy,
+                      plat_z + th + 0.0008), (0, 0, 0), vida, 20, 0.0006, kok)
+    z0 = plat_z + th
+    kutu(ad + "_ayak", (0.16, 0.07, ekran_alt + 0.08 - th), (0, 0.035, z0), mat=govde,
+         pah=0.006, seg=3, taban=True, ebeveyn=kok)
+    for j, ox in enumerate((-0.05, 0.05)):
+        silindir(f"{ad}_avida{j}", 0.006, 0.002, (ox, -0.0005, z0 + 0.05), (90, 0, 0), vida, 20,
+                 0.0006, kok)
+    ez = z0 + ekran_alt - th
+    zc = ez + H / 2
+    c = cerceve
+    # gövde (siyah) + yan alüminyum bant + ön çerçeve
+    kutu(ad + "_kasa", (W + 2 * c - 0.004, derinlik - 0.006, H + 2 * c - 0.004),
+         (0, derinlik / 2 + 0.003, zc), mat=govde, pah=0.003, seg=3, ebeveyn=kok)
+    for n_, b_, k_ in (("ust", (W + 2 * c, 0.012, c), (0, 0.006, zc + H / 2 + c / 2)),
+                       ("alt", (W + 2 * c, 0.012, c), (0, 0.006, zc - H / 2 - c / 2)),
+                       ("sol", (c, 0.012, H), (-W / 2 - c / 2, 0.006, zc)),
+                       ("sag", (c, 0.012, H), (W / 2 + c / 2, 0.006, zc))):
+        kutu(f"{ad}_cerceve_{n_}", b_, k_, mat=alu, pah=0.0012, seg=2, ebeveyn=kok)
+    # arka kapak vidaları (yan/arka açıdan seçilir)
+    for j in range(6):
+        for sx in (-1, 1):
+            silindir(f"{ad}_kvida{j}{sx}", 0.0035, 0.0015,
+                     (sx * (W / 2 - 0.03), derinlik + 0.0008, zc - H / 2 + 0.12 + j * (H - 0.24) / 5),
+                     (90, 0, 0), vida, 16, 0.0004, kok)
+    if icerik:
+        lm = mat_led(ad + "_led", icerik, px[0], px[1], guc=guc, maske=maske, kaplama=kaplama,
+                     ek=ek, modul_sapma=modul_sapma, ek_gen=ek_gen)
+        duzlem(ad + "_ekran", W, H, (0, -0.0006, zc), (90, 0, 0), lm, kok)
+        if takviye > 0:
+            ekran_takviye(ad + "_takviye", kok, W, H, (0, 0, zc),
+                          renk(takviye_renk)[:3] if takviye_renk else ortalama_renk(icerik)[0],
+                          takviye, yayilma=takviye_yayilma, hacim=takviye_hacim)
+    return kok

@@ -22,8 +22,12 @@ px = ly.px
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = px.arg({"x": 540, "y": 675, "ornek": 48, "cikti": f"{KOK}/deneme/02.png", "blend": "",
-            "isik": "A", "poz": 0.0, "sis": 0.003, "ekran": 2.2, "takviye": 1800.0,
-            "kove": 1.0, "aplik": 1.0, "mm": 28.0, "cam_z": 2.2, "bolge": "", "tohum": 3})
+            "isik": "A", "poz": 0.0, "sis": 0.0035, "ekran": 2.2, "takviye": 600.0,
+            "kove": 0.0, "aplik": 0.6, "mm": 28.0, "cam_z": 2.2, "cam_y": -17.5, "fstop": 2.8,
+            "saft": 120.0, "mum": 1, "avize": 0, "bolge": "", "tohum": 3})
+# inceleme-8 revizyonu: kamera 4,5 m ileri (ön iki sıra kadraj dışı), f/2.8 odak ekranda; yere değen
+# örtü etekleri, banket sandalye silueti, masada tealight; pus 0.0035 + ekran yönünden alçak şaft
+# ışıkları; avize = 3 kısa kristal küme; ekran 70 cm'lik etekli platformda, yan perde + truss; kove 0.
 # isik: A = pus 0.003, kove/aplik %5 · B = daha yoğun pus (ışın), kove kapalı ·
 #       C = sıcak kove biraz daha açık (kontrast), pus 0.0025
 if A["isik"] == "B":
@@ -40,9 +44,10 @@ rnd = random.Random(A["tohum"])
 # --- Ölçüler ------------------------------------------------------------------------------------
 GEN, TAVAN = 26.0, 7.0          # salon genişliği, tavan yüksekliği
 Y_SAHNE = 0.0                   # sahne arka duvarı
-Y_KAM = -22.0
+Y_KAM = A["cam_y"]
 SUT, SAT, HG = 18, 10, 0.5      # LED duvar: 9 x 5 m
-EKRAN_ALT = 0.95
+PLATFORM = 0.7
+EKRAN_ALT = PLATFORM + 0.06
 
 # --- Malzemeler ---------------------------------------------------------------------------------
 def kadife(ad, renk, puruz=0.8, parlak=0.9, plise=0.0):
@@ -123,7 +128,8 @@ def hali(ad="hali"):
 
 
 m_hali = hali()
-m_ortu = kadife("masa_ortusu", "#5E6066", 0.75, 1.0, plise=0.6)
+m_ortu = kadife("masa_ortusu", "#5E6066", 0.75, 1.0)
+m_perde = kadife("siyah_kadife", "#08080A", 0.9, 0.5)
 m_dosem = kadife("doseme", "#6B6259", 0.85, 0.6)
 m_cerceve = px.mat_basit("sandalye_cerceve", "#141416", 0.35, metal=0.9)
 m_ceviz = px.mat_ahsap("ceviz", acik="#4A3322", koyu="#24170F", olcek=0.8, puruz=0.42, yon="Z",
@@ -143,9 +149,39 @@ m_led = px.mat_led("sahne_led", icerik, SUT * 48, SAT * 48, guc=A["ekran"], mask
 px.kutu("zemin", (GEN, 40, 0.1), (0, -16, -0.05), mat=m_hali, pah=0)
 px.kutu("tavan", (GEN, 40, 0.2), (0, -16, TAVAN + 0.1), mat=m_tavan, pah=0)
 px.kutu("sahne_duvar", (GEN, 0.2, TAVAN), (0, Y_SAHNE + 0.3, 0), mat=m_siyah, pah=0, taban=True)
-px.kutu("arka_duvar", (GEN, 0.2, TAVAN), (0, Y_KAM - 3.0, 0), mat=m_ceviz, pah=0, taban=True)
-# sahne platformu
-px.kutu("sahne", (14.0, 3.0, 0.6), (0, Y_SAHNE - 1.3, 0), mat=m_sahne, pah=0.01, taban=True)
+px.kutu("arka_duvar", (GEN, 0.2, TAVAN), (0, -25.0, 0), mat=m_ceviz, pah=0, taban=True)
+# sahne platformu (70 cm) + önünde yere değen siyah kumaş etek (dikey yumuşak kıvrımlar)
+px.kutu("sahne", (12.0, 2.6, PLATFORM), (0, Y_SAHNE - 1.3, 0), mat=m_sahne, pah=0.01, taban=True)
+
+
+def etek(ad, w, h, konum, mat, dalga=0.025, adim=0.22, don_z=0.0):
+    """Dikey kıvrımlı kumaş etek/perde (ön yüz -Y): sinüs profilli şerit."""
+    import bmesh
+    me = bpy.data.meshes.new(ad)
+    bm = bmesh.new()
+    n = max(8, int(w / adim * 8))
+    alt, ust = [], []
+    for k in range(n + 1):
+        x = -w / 2 + w * k / n
+        y = dalga * math.sin(2 * math.pi * x / adim)
+        alt.append(bm.verts.new((x, y + dalga * 0.6, 0.0)))   # tabanda hafif açılma
+        ust.append(bm.verts.new((x, y, h)))
+    for k in range(n):
+        bm.faces.new((alt[k], alt[k + 1], ust[k + 1], ust[k]))
+    bm.to_mesh(me)
+    bm.free()
+    for p_ in me.polygons:
+        p_.use_smooth = True
+    ob = bpy.data.objects.new(ad, me)
+    bpy.context.scene.collection.objects.link(ob)
+    me.materials.append(mat)
+    ob.location = konum
+    ob.rotation_euler = (0, 0, math.radians(don_z))
+    return ob
+
+
+import bpy  # noqa: E402
+etek("sahne_etek", 12.0, PLATFORM, (0, Y_SAHNE - 2.63, 0), m_perde, 0.02, 0.18)
 # yan duvarlar: ceviz dikey paneller + açık taş pilasterler (referans), aplikler
 for sx in (-1, 1):
     px.kutu(f"yan_{sx}", (0.2, 40, TAVAN), (sx * GEN / 2, -16, 0), mat=m_ceviz, pah=0, taban=True)
@@ -170,18 +206,20 @@ for k in range(10):
     for sx in (-1, 1):
         px.silindir(f"spot_{sx}_{k}", 0.07, 0.02, (sx * 8.5, Y_SAHNE - 3 - k * 3.0, TAVAN - 0.01),
                     mat=m_siyah, seg=20)
-# avize: oval halka üstünde kristal sarkıtlar (örnekleme ile)
-kol_av = ly.koleksiyon("sarkit")
-s0 = px.silindir("sarkit_tel", 0.006, 1.0, (0, 0, -0.5), mat=m_kristal, seg=8, pah=0)
+# avize: sarkıt halkası (yağmur çizgisi) kaldırıldı. Kısa kristal küme seçeneği avize=1 ile açılır;
+# varsayılan kapalı: küme üst raya (logo bölgesi) düşüyor ve #3D8EFF kontrastını bozuyordu
+kol_av = ly.koleksiyon("kristal")
+s0 = px.silindir("kristal_parca", 0.012, 0.16, (0, 0, -0.08), mat=m_kristal, seg=6, pah=0)
 ly.koleksiyona_tasi(s0, kol_av)
 ly.gizle_kaynak(kol_av)
-for av_y in (-9.0, -18.0):
-    for k in range(110):
-        a = 2 * math.pi * k / 110
-        for r_ in (1.0, 0.86):
-            ly.ornek(f"sk_{av_y}_{k}_{r_}", kol_av,
-                     (5.0 * r_ * math.cos(a), av_y + 2.2 * r_ * math.sin(a),
-                      TAVAN - 0.4 - rnd.random() * 0.5))
+for n_, av_y in enumerate((-5.0, -9.5, -14.0) if A["avize"] else ()):
+    for k in range(160):
+        r_ = 0.75 * math.sqrt(rnd.random())
+        a_ = rnd.random() * 2 * math.pi
+        derin = 0.25 + 0.55 * (1 - (r_ / 0.75) ** 2)       # ortası daha uzun: damla formu
+        ly.ornek(f"kr_{n_}_{k}", kol_av, (r_ * math.cos(a_), av_y + r_ * math.sin(a_),
+                                         TAVAN - 0.35 - rnd.random() * derin))
+    px.silindir(f"avize_tavan_{n_}", 0.8, 0.04, (0, av_y, TAVAN - 0.3), mat=m_kristal, seg=48)
 
 # --- LED duvar --------------------------------------------------------------------------------
 X0 = -SUT * HG / 2
@@ -190,48 +228,138 @@ for i in range(SUT):
         ly.led_kabin(f"kabin_{i}_{j}", m_led, X0 + (i + 0.5) * HG, EKRAN_ALT + (j + 0.5) * HG,
                      HG - 0.0015, HG - 0.0015, (i / SUT, (i + 1) / SUT, j / SAT, (j + 1) / SAT),
                      kasa=m_kasa, derinlik=0.1, y=Y_SAHNE - 0.2)
-# ekranı taşıyan siyah iskele + yan hoparlör kuleleri (referans)
-px.kutu("ekran_alt_etek", (SUT * HG, 0.1, EKRAN_ALT - 0.6), (0, Y_SAHNE - 0.15, 0.6), mat=m_siyah,
-        pah=0.002, taban=True)
+# ekran platformda: alt kayıt profili, iki yanda siyah kadife masking, üstte truss silueti
+px.kutu("ekran_alt_profil", (SUT * HG + 0.04, 0.16, EKRAN_ALT - PLATFORM),
+        (0, Y_SAHNE - 0.17, PLATFORM), mat=m_sahne, pah=0.003, taban=True)
+EW = SUT * HG
 for sx in (-1, 1):
-    px.kutu(f"hoparlor_{sx}", (0.6, 0.5, 1.4), (sx * 6.3, Y_SAHNE - 1.2, 2.2), mat=m_sahne,
-            pah=0.01, taban=True)
-    px.silindir(f"hoparlor_ayak_{sx}", 0.03, 1.6, (sx * 6.3, Y_SAHNE - 1.2, 1.4), mat=m_cerceve)
+    etek(f"masking_{sx}", 2.4, TAVAN - PLATFORM, (sx * (EW / 2 + 1.25), Y_SAHNE - 0.35, PLATFORM),
+         m_perde, 0.05, 0.3)
+TZ = EKRAN_ALT + SAT * HG + 0.9
+for dz in (0.0, 0.4):
+    for dy in (0.0, 0.4):
+        px.silindir(f"truss_k_{dz}_{dy}", 0.024, EW + 5.0, (0, Y_SAHNE - 0.6 - dy, TZ + dz),
+                    (0, 90, 0), mat=m_sahne, seg=12)
+for k in range(int((EW + 5.0) / 0.4)):
+    x = -(EW + 5.0) / 2 + k * 0.4
+    for dy in (0.0, 0.4):
+        o = px.silindir(f"truss_d_{k}_{dy}", 0.01, 0.57, (x + 0.2, Y_SAHNE - 0.6 - dy, TZ + 0.2),
+                        (0, 45 if k % 2 else -45, 0), mat=m_sahne, seg=8)
+for sx in (-1, 1):
+    px.silindir(f"truss_zincir_{sx}", 0.008, TAVAN - TZ, (sx * EW / 2, Y_SAHNE - 0.8,
+                (TAVAN + TZ) / 2), mat=m_sahne, seg=6)
 if A["takviye"] > 0:
     ob = px.alan_isigi("ekran_takviye", (0, Y_SAHNE - 0.25, EKRAN_ALT + SAT * HG / 2),
                        (0, -20, EKRAN_ALT + SAT * HG / 2 - 1.0), guc=A["takviye"],
                        boyut=(SUT * HG, SAT * HG), renk_="#3E7BF0", yayilma=150)
     ob.visible_glossy = False
+# açılış anı: ekran yönünden alçak, dar açılı, görünmez alan ışıkları -> sandalye sırtlarında mavi
+# kontur ve sıralar arasında pusta görünür şaftlar
+if A["saft"] > 0:
+    for n_, sx in enumerate((-3.2, 0.0, 3.2)):
+        ob = px.alan_isigi(f"saft_{n_}", (sx, Y_SAHNE - 0.4, EKRAN_ALT + 0.5),
+                           (sx * 1.6, -20.0, 0.7), guc=A["saft"], boyut=(2.4, 0.5),
+                           renk_="#3A72F0", yayilma=22)
+        ob.visible_glossy = False
 
 # --- Masa ve sandalye (örnekleme) -----------------------------------------------------------------
 kol_s = ly.koleksiyon("sandalye")
 parca = []
-# oturak döşemesi + çerçeve
-parca.append(px.kutu("s_oturak", (0.44, 0.44, 0.07), (0, 0, 0.42), mat=m_dosem, pah=0.02,
+
+
+def boru(ad, noktalar, r, mat):
+    """Nokta listesinden bükülmüş boru (eğri + bevel): banket sandalye çerçevesi."""
+    cu = bpy.data.curves.new(ad, "CURVE")
+    cu.dimensions = "3D"
+    cu.bevel_depth = r
+    cu.bevel_resolution = 3
+    cu.use_fill_caps = True
+    sp = cu.splines.new("POLY")
+    sp.points.add(len(noktalar) - 1)
+    for k, (x, y, z) in enumerate(noktalar):
+        sp.points[k].co = (x, y, z, 1)
+    ob = bpy.data.objects.new(ad, cu)
+    bpy.context.scene.collection.objects.link(ob)
+    cu.materials.append(mat)
+    return ob
+
+
+# oturak: döşemeli minder + ince çerçeve
+parca.append(px.kutu("s_oturak", (0.44, 0.43, 0.06), (0, 0.01, 0.43), mat=m_dosem, pah=0.022,
                      taban=True))
-parca.append(px.kutu("s_oturak_c", (0.45, 0.45, 0.025), (0, 0, 0.4), mat=m_cerceve, pah=0.006,
-                     taban=True))
-# sırt: çerçeve (ön yüzü sahneye, sandalye +Y'ye bakar; sırt -Y tarafında, hafif geride eğik)
-parca.append(px.kutu("s_sirt", (0.42, 0.06, 0.5), (0, -0.21, 0.5), (-8, 0, 0), mat=m_dosem,
-                     pah=0.02, taban=True))
-parca.append(px.kutu("s_sirt_c", (0.44, 0.03, 0.54), (0, -0.25, 0.49), (-8, 0, 0), mat=m_cerceve,
-                     pah=0.008, taban=True))
-parca.append(px.kutu("s_tutamak", (0.12, 0.035, 0.03), (0, -0.265, 0.96), (-8, 0, 0),
-                     mat=m_siyah, pah=0.008, taban=True))
-for lx, ly_ in ((-0.2, 0.2), (0.2, 0.2), (-0.2, -0.2), (0.2, -0.2)):
-    parca.append(px.silindir(f"s_ayak_{lx}_{ly_}", 0.011, 0.42, (lx, ly_, 0.21), mat=m_cerceve,
-                             seg=10, pah=0))
+# sırt: kemerli üst, sırt minderi ile kemer arasında tutamak boşluğu (siluet bunu okutur)
+ARK = [(-0.215 + 0.43 * k / 16, -0.235 - 0.006 * math.sin(math.pi * k / 16),
+        0.93 + 0.045 * math.sin(math.pi * k / 16)) for k in range(17)]
+cer = [(-0.215, -0.20, 0.0), (-0.215, -0.215, 0.45)] + ARK + [(0.215, -0.215, 0.45),
+                                                                (0.215, -0.20, 0.0)]
+parca.append(boru("s_cerceve_arka", cer, 0.0105, m_cerceve))
+parca.append(boru("s_ayak_on_sol", [(-0.21, 0.205, 0.0), (-0.205, 0.2, 0.44)], 0.0105, m_cerceve))
+parca.append(boru("s_ayak_on_sag", [(0.21, 0.205, 0.0), (0.205, 0.2, 0.44)], 0.0105, m_cerceve))
+parca.append(boru("s_yan_sol", [(-0.212, -0.215, 0.44), (-0.205, 0.2, 0.44)], 0.009, m_cerceve))
+parca.append(boru("s_yan_sag", [(0.212, -0.215, 0.44), (0.205, 0.2, 0.44)], 0.009, m_cerceve))
+sirt = px.kutu("s_sirt", (0.41, 0.05, 0.34), (0, -0.215, 0.5), (-6, 0, 0), mat=m_dosem, pah=0.02,
+               taban=True)
+parca.append(sirt)
 for p_ in parca:
     ly.koleksiyona_tasi(p_, kol_s)
 ly.gizle_kaynak(kol_s)
 kol_m = ly.koleksiyon("masa")
-mp = [px.kutu("m_ortu", (1.82, 0.5, 0.74), (0, 0, 0), mat=m_ortu, pah=0.03, seg=4, taban=True),
-      px.kutu("m_ust", (1.84, 0.52, 0.02), (0, 0, 0.74), mat=m_ortu, pah=0.008, taban=True)]
-for k in range(3):  # not defteri (bej kağıt) — referanstaki masa düzeni
-    mp.append(px.kutu(f"m_defter_{k}", (0.21, 0.29, 0.006), (-0.6 + k * 0.6, 0.0, 0.76),
-                      (0, 0, rnd.uniform(-4, 4)), mat=px.mat_basit(f"kagit_{k}", "#D8D2C4", 0.8),
-                      pah=0.001, taban=True))
-    mp.append(px.silindir(f"m_sise_{k}", 0.032, 0.21, (-0.45 + k * 0.6, 0.12, 0.865),
+
+
+def ortu(ad, w, d, h, mat, dalga=0.015, adet=7):
+    """Masa örtüsü: yuvarlatılmış dikdörtgen etek, yere değen hafif açılma, masa başına ~7 düşük
+    frekanslı dikey dalga (1–2 cm); üstte kapak."""
+    import bmesh
+    me = bpy.data.meshes.new(ad)
+    bm = bmesh.new()
+    cevre = []
+    n = 160
+    P = 2 * (w + d)
+    for k in range(n):
+        t = P * k / n
+        if t < w:
+            x, y, nx, ny = -w / 2 + t, -d / 2, 0, -1
+        elif t < w + d:
+            x, y, nx, ny = w / 2, -d / 2 + (t - w), 1, 0
+        elif t < 2 * w + d:
+            x, y, nx, ny = w / 2 - (t - w - d), d / 2, 0, 1
+        else:
+            x, y, nx, ny = -w / 2, d / 2 - (t - 2 * w - d), -1, 0
+        cevre.append((x, y, nx, ny, t))
+    kat = []
+    for z, acil in ((h, 0.0), (h * 0.6, 0.004), (h * 0.25, 0.012), (0.0, 0.03)):
+        hal = []
+        for x, y, nx, ny, t in cevre:
+            dd = acil + dalga * (z < h) * (1 - z / h) * 1.6 * math.sin(2 * math.pi * t / (P / (adet * 2.4)))
+            hal.append(bm.verts.new((x + nx * dd, y + ny * dd, z)))
+        kat.append(hal)
+    for a_, b_ in zip(kat[:-1], kat[1:]):
+        for k in range(n):
+            bm.faces.new((a_[k], a_[(k + 1) % n], b_[(k + 1) % n], b_[k]))
+    bm.faces.new(kat[0])
+    bm.to_mesh(me)
+    bm.free()
+    for p_ in me.polygons:
+        p_.use_smooth = True
+    ob = bpy.data.objects.new(ad, me)
+    bpy.context.scene.collection.objects.link(ob)
+    me.materials.append(mat)
+    mod = ob.modifiers.new("yumusat", "SUBSURF")
+    mod.levels = mod.render_levels = 1
+    return ob
+
+
+mp = [ortu("m_ortu", 1.82, 0.5, 0.75, m_ortu)]
+m_mum_cam = px.mat_cam("mum_cam", "#F4F1EA", puruz=0.15)
+m_alev = px.mat_emisyon("alev", "#FF9A3C", 10.0)   # en parlak nokta ekran kalsın
+for k, x in enumerate((-0.55, 0.15, 0.62)):   # tealight: masa başına 1–3 (burada 3 yuva, 2 dolu)
+    if k == 1 or not A["mum"]:
+        continue
+    mp.append(px.silindir(f"m_mum_{k}", 0.022, 0.035, (x, 0.08, 0.768), mat=m_mum_cam, seg=20,
+                          pah=0.002))
+    mp.append(px.silindir(f"m_alev_{k}", 0.0035, 0.012, (x, 0.08, 0.79), mat=m_alev, seg=8, pah=0))
+for k in range(3):
+    mp.append(px.silindir(f"m_sise_{k}", 0.032, 0.21, (-0.45 + k * 0.6, 0.15, 0.855),
                           mat=px.mat_cam(f"sise_cam_{k}", "#EEF3F6"), seg=20, pah=0.004))
 for p_ in mp:
     ly.koleksiyona_tasi(p_, kol_m)
@@ -242,6 +370,8 @@ say = 0
 xs = [-1.9, 0.0, 1.9] + [sx * (4.75 + t * 1.9) for sx in (-1, 1) for t in range(5)]
 for r_ in range(13):
     y = Y_SAHNE - 4.2 - r_ * 1.35
+    if y - 0.8 < Y_KAM:          # kameranın arkasındaki sıralar kurulmaz
+        continue
     for x in xs:
         if abs(x) + 0.95 > GEN / 2 - 0.6:
             continue
@@ -261,8 +391,8 @@ if A["sis"] > 0:
 # --- Kamera: 28 mm, salonun arka-orta noktası, 1,8 m; dikeyler düz, ekran üst üçte birde ---------
 ust_tan = 0.459
 kaydir = (ust_tan - 18 / A["mm"]) / (36 / A["mm"])
-px.kamera_duz((0.0, Y_KAM, A["cam_z"]), 0.0, 0.0, mm=A["mm"], kaydirma_y=kaydir, fstop=4.0,
-              odak=abs(Y_KAM - Y_SAHNE) * 0.55)
+px.kamera_duz((0.0, Y_KAM, A["cam_z"]), 0.0, 0.0, mm=A["mm"], kaydirma_y=kaydir,
+              fstop=A["fstop"], odak=abs(Y_KAM - (Y_SAHNE - 0.2)))   # odak ekranda
 
 BOLGE = tuple(float(v) for v in A["bolge"].split(",")) if A["bolge"] else None
 px.render(A["cikti"], blend=A["blend"] or None, bolge=BOLGE)

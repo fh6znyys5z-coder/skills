@@ -1,11 +1,12 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><style>
-/* 01 · duvar ekranı (20x14 kabin, 100 px/kabin). Marka hücresi = yarım kabin (50 px):
+/* Seri piksel geometrisi (inceleme-8): hücre = adımın %80i, köşe yarıçapı hücrenin ~%18i (7/40 px).
+   01 · duvar ekranı (20x14 kabin, 100 px/kabin). Marka hücresi = yarım kabin (50 px):
    kılavuzun "sönük kare" deseni #131A2B; sağ üstte birkaç yanık hücre (içerik bekliyor). */
 html,body{margin:0;width:2000px;height:1400px;background:#000;overflow:hidden}
 #g{position:absolute;left:0;top:0;display:grid;grid-template-columns:repeat(40,50px);grid-auto-rows:50px}
-#g i{display:block;margin:5px;border-radius:5px;background:#131A2B}
-#g i.s{opacity:.5}
+#g i{display:block;margin:5px;border-radius:7px;background:#131A2B}
+#g i.s{opacity:.3}
 </style></head><body><div id="g"></div><script>
-const yan={"6,27":"#1D75F2","6,28":"#20C8E2","7,28":"#1D75F2","7,29":"#20C8E2","8,29":"#20C8E2","9,29":"#8457EA","7,26":"#1D75F2","5,28":"#1D75F2"};
+const yan={"4,32":"#20C8E2","4,33":"#1D75F2","5,31":"#1D75F2","5,32":"#20C8E2","5,33":"#20C8E2","6,30":"#1D75F2","6,31":"#20C8E2","6,32":"#1D75F2","7,29":"#8457EA","7,30":"#1D75F2","7,31":"#20C8E2","7,33":"#1D75F2","8,29":"#1D75F2","8,30":"#8457EA","8,32":"#20C8E2","8,33":"#1D75F2"};
 let h='';for(let r=0;r<28;r++)for(let c=0;c<40;c++){const k=r+','+c;h+=yan[k]?"<i style=\"background:"+yan[k]+"\"></i>":"<i class=\"s\"></i>";}
 document.getElementById('g').innerHTML=h;</script></body></html>

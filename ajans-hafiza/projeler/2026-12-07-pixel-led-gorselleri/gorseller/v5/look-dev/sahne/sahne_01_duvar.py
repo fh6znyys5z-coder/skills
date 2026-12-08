@@ -1,4 +1,4 @@
-"""PiXeL v5 · 01 · "Ekran boşsa / duvardır." — mavi saatte anıtsal brüt beton duvar; duvarın orta
+"""PiXeL v5 · 01 · "Ekran boşsa / duvardır." (inceleme-8 revizyonu) — mavi saatte anıtsal brüt beton duvar; duvarın orta
 bölümü kalıp ızgarasını izleyerek LED kabinlerine dönüşüyor. Kabinlerin çoğu sönük, sağ üstte birkaç
 marka hücresi yanık: duvar içerik bekliyor.
 
@@ -24,10 +24,12 @@ px = ly.px
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = px.arg({"x": 540, "y": 675, "ornek": 48, "cikti": f"{KOK}/deneme/01.png", "blend": "",
-            "isik": "A", "poz": 0.0, "sis": 0.0025, "gok": 2.5, "yan": 14.0, "lamba": 900.0, "ekran": 2.2,
-            "takviye": 400.0, "yalayan": 130.0, "cam_z": 1.6, "mesafe": 16.0, "bolge": "", "tohum": 7})
-# isik: A = parapetten aşağı yalayan duvar ışığı + sağ altta sıcak sokak lambası ·
-#       B = yalnız yalayan duvar ışığı · C = yalnız sıcak lamba (mavi saat + ekran)
+            "isik": "A", "poz": 0.0, "sis": 0.0025, "gok": 1.6, "yan": 14.0, "lamba": 700.0, "ekran": 1.6,
+            "takviye": 700.0, "siyirma": 20000.0, "sx": -15.0, "sy": -2.2, "saci": 75.0, "cam_z": 1.6, "mesafe": 16.0, "bolge": "",
+            "tohum": 7, "delik": 1})
+# inceleme-8 revizyonu: aplik dizisi kalktı -> sol üstten tek sıyırma ışığı (duvara ~10°, 4300 K);
+# sağ altta sıcak sokak lambası kalır. Yanık küme 16 hücre, ışığı çıkıntılı karolara düşer.
+# Kalıp delikleri gerçek geometri (Ø29 mm, 9 mm derin), derzler ve kabin aralıkları kadife siyah.
 
 px.sifirla()
 px.cycles(ornek=A["ornek"], x=A["x"], y=A["y"], clamp_dolayli=6.0, sekme=(10, 4, 6, 4, 2))
@@ -40,14 +42,23 @@ SUT, SAT, HG = 20, 14, 0.5            # kabin ızgarası (0,5 m = kalıp deliği
 X0, Z0 = -SUT * HG / 2, 3.5           # ekran alanının sol alt köşesi (başlık rezervinin üstü)
 X1, Z1 = X0 + SUT * HG, Z0 + SAT * HG
 CX, CZ, RX, RZ = 0.0, (Z0 + Z1) / 2, 5.2, 3.6   # dönüşüm elipsi
-beton = ly.beton_kalip("beton", ton1="#6A6761", ton2="#7B776F", puruz=0.6, islak=0.25,
+# kalıp panelleri 2,0 x 1,0 m: 0,5 m delik/kabin ızgarasının katı (incelemedeki 1,8 x 0,9 m bu
+# ızgarayla kafiyelenmiyor; panel derzi delik sırasını kesmesin diye 0,5'in katı seçildi)
+beton = ly.beton_kalip("beton", ton1="#626466", ton2="#717375", puruz=0.6, islak=0.2,
+                       panel=(2.0, 1.0), panel_ton=0.08, derz_gen=0.003, leke=0.0,
+                       delik_r=0.015, delik_geo=bool(A["delik"]),
                        izgara=(CX, CZ, RX * 1.05, RZ * 1.1))
-kasa = px.mat_toz_boya("kabin_kasa", "#0E0F12", 0.5)
+kasa = px.mat_basit("kabin_kasa", "#040405", 0.8)      # kadife siyah derz (yüzeyden koyu)
+m_delik = px.mat_basit("delik_ici", "#2E2D2A", 0.92)
 ic = px.mat_basit("girinti", "#050506", 0.9)
-zemin = ly.islak_tas("zemin", ton1="#232428", ton2="#2E2F34", birikinti=0.55, puruz=0.5)
+# ıslak ama ayna değil (pürüz 0.25), birikintiler yalnız sağ altta (pürüz 0.15)
+zemin = ly.islak_tas("zemin", ton1="#1E1F22", ton2="#27282C", birikinti=0.55, puruz=0.25,
+                     bolge_x=2.0, birikinti_puruz=0.15)
 icerik = f"{KOK}/icerik/duvar-bekliyor.png"
 led = px.mat_led("duvar_led", icerik, SUT * 32, SAT * 32, guc=A["ekran"], maske=0.0,
-                 kaplama=0.0, maske_puruz=0.75)
+                 kaplama=0.0, maske_puruz=0.7, siyah="#030304")
+# yanık küme (icerik: satır 4–8, sütun 29–33) bu kabinlere düşer: daima ekran
+KUME = {(i, j) for i in range(14, 17) for j in range(9, 12)}
 
 # --- Duvar --------------------------------------------------------------------------------------
 W_TOP, DUV_H, DER = 44.0, 11.5, 0.6
@@ -72,23 +83,39 @@ px.kutu("kapi_kol", (0.02, 0.04, 0.16), (4.87, -0.16, 1.0), mat=px.mat_firca_met
 # çıkmış (yerinden sökülüyor); dışında çizik ızgara betonun içinde sönerek kaybolur (shader).
 rnd = random.Random(A["tohum"])
 kabin_say = karo_say = 0
+DELIKLER = []
 for i in range(SUT):
     for j in range(SAT):
         x = X0 + (i + 0.5) * HG
         z = Z0 + (j + 0.5) * HG
         q = math.hypot((x - CX) / RX, (z - CZ) / RZ) + (rnd.random() - 0.5) * 0.3
-        if q < 0.86:
+        if q < 0.86 or (i, j) in KUME:
             u0, u1 = i / SUT, (i + 1) / SUT
             v0, v1 = j / SAT, (j + 1) / SAT
-            ly.led_kabin(f"kabin_{i}_{j}", led, x, z, HG - 0.002, HG - 0.002, (u0, u1, v0, v1),
-                         kasa=kasa, derinlik=0.3)
+            ly.led_kabin(f"kabin_{i}_{j}", led, x, z, HG - 0.0015, HG - 0.0015, (u0, u1, v0, v1),
+                         kasa=kasa, derinlik=0.3, kenar=0.0015, pah=0.0008)
             kabin_say += 1
         else:
             cik = max(0.0, 1.12 - q) * 0.45 * (0.5 + rnd.random())   # elipse yaklaştıkça öne
-            px.kutu(f"karo_{i}_{j}", (HG - 0.005, 0.3, HG - 0.005),
-                    (x, 0.15 - cik, z - HG / 2 + 0.0025), mat=beton, pah=0.004, taban=True)
+            px.kutu(f"karo_{i}_{j}", (HG - 0.004, 0.3, HG - 0.004),
+                    (x, 0.15 - cik, z - HG / 2 + 0.002), mat=beton, pah=0.004, taban=True)
+            DELIKLER.append((x, -cik, z))
             karo_say += 1
-print(f"[01] kabin {kabin_say} · beton karo {karo_say}")
+# monolit duvardaki delikler (kadrajın görünen kısmı; ekran alanı ve kapı hariç)
+for kx in range(-18, 18):
+    for kz in range(0, 23):
+        x, z = (kx + 0.5) * HG, (kz + 0.5) * HG
+        if X0 < x < X1 and Z0 < z < Z1:
+            continue
+        if 4.6 < x < 5.9 and z < 2.3:
+            continue
+        DELIKLER.append((x, 0.0, z))
+if A["delik"]:
+    kol_d = ly.delik_geometri("delik", "delik_kaynak", r=0.015, derin=0.009, mat=m_delik)
+    ly.gizle_kaynak(kol_d)
+    for n_, (x, y, z) in enumerate(DELIKLER):
+        ly.ornek(f"d_{n_}", kol_d, (x, y, z))
+print(f"[01] kabin {kabin_say} · beton karo {karo_say} · delik {len(DELIKLER)}")
 
 # --- Zemin --------------------------------------------------------------------------------------
 px.kutu("zemin", (60, 40, 0.1), (0, -18, -0.05), mat=zemin, pah=0)
@@ -97,18 +124,18 @@ px.kutu("bordur", (W_TOP, 0.3, 0.06), (0, -0.15, 0), mat=px.mat_tas("bordur_m", 
 
 # --- Işık ---------------------------------------------------------------------------------------
 # yanık hücrelerin çevreye düşen ışığı: önlerinde görünmez alan ışığı (ekran yönünde jelatinli softbox)
-LX, LZ = X0 + 28.5 * 0.25, Z1 - 7.5 * 0.25
+LX, LZ = X0 + 31.5 * 0.25 + 0.125, Z1 - 6.5 * 0.25
 if A["takviye"] > 0:
-    ob = px.alan_isigi("ekran_takviye", (LX, -0.03, LZ), (LX, -5.0, LZ - 0.6), guc=A["takviye"],
-                       boyut=(1.0, 1.2), renk_="#2AA8F0", yayilma=170)
+    # kümenin önünde, yüzeye çok yakın, geniş açılı: komşu çıkıntılı karoların yan yüzlerine düşer
+    ob = px.alan_isigi("ekran_takviye", (LX, -0.04, LZ), (LX, -5.0, LZ - 0.4), guc=A["takviye"],
+                       boyut=(1.25, 1.25), renk_="#2A9CF0", yayilma=178)
     ob.visible_glossy = False
-# parapete gömülü aşağı yalayan duvar aydınlatması (4500 K, nötr): betonun dokusunu, kalıp
-# deliklerini ve öne çıkmış karoların aşağı düşen gölgelerini okutur; alttaki başlık bölgesi karanlık
-if A["isik"] in ("A", "B") and A["yalayan"] > 0:
-    for k in range(-8, 9):
-        px.spot(f"yalayan_{k}", (k * 2.0, -0.35, DUV_H - 0.05), (k * 2.0, -0.05, DUV_H - 6.0),
-                guc=A["yalayan"], aci=62, yumusak=0.8, r=0.05, k=4500)
-if A["isik"] in ("A", "C"):
+# tek sıyırma ışığı: sol üstte, kadraj dışında bir projektör; duvara ~10° ile yatarak soldan sağa
+# düşen bir gradyan ve öne çıkmış karoların aşağı-sağa uzun gölgelerini üretir (4300 K)
+if A["siyirma"] > 0:
+    px.spot("siyirma", (A["sx"], A["sy"], 12.5), (-1.5, 0.0, 7.5), guc=A["siyirma"], aci=A["saci"],
+            yumusak=1.0, r=0.3, k=4500)
+if A["lamba"] > 0:
     # sağdan alçak lamba: kapının önüne ve ıslak zemine sıcak havuz
     px.spot("lamba", (9.0, -6.0, 4.5), (5.2, -2.0, 0.0), guc=A["lamba"] * 1.5, aci=60,
             yumusak=1.0, r=0.4, k=2700)

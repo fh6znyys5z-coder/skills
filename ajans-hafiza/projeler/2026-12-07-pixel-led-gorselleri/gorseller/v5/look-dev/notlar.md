@@ -85,3 +85,41 @@ Süre tahmini (540'ta 64 örnek ölçümünden ×4 piksel, ×3 örnek): 01 ≈ 1
 - `ld_yardim.led_kabin(kenar=...)`: kabin başına UV alt bölgesi. `kenar` ölçeklenebilir, maket ölçeğinde zorunlu (yukarıdaki hata).
 - `ld_yardim.koleksiyon / ornek / gizle_kaynak`: koleksiyon örneklemesi (468 sandalye ve 220 kristal sarkıt hafif kaldı).
 - `ld_kk.py`: rezerv p99 parlaklığı, kontrast ve en parlak nokta konumu (tipografi hattıyla aynı koordinatlar).
+
+---
+## Revizyon (inceleme-8) ve 1080 son plakalar — 2026-12-08
+Çıktılar: `son/pixel-v5-01-plaka.png`, `son/pixel-v5-02-plaka.png`, `son/pixel-v5-05-plaka.png` (yazısız, 1080×1350). Ham 16 bit: `son/ham/`, sahneler: `son/sahne/*.blend`. Zincir: Cycles → `post.py` (bloom 0.3, vinyet 0.2, gren 0.012) → `ld_siyah.py` (en koyu %5'in ortalaması #06070C'ye eşlenir). Hepsi 3D görselleştirmedir, gerçek kurulum değil.
+
+**01 (uygulandı):**
+- Islak ama ayna olmayan zemin: pürüz 0.25, birikinti yalnız sağ altta (pürüz 0.15).
+- 7 hare yerine tek sıyırma spotu: sol üstten 4500 K, soldan sağa gradyan, çıkıntı karolardan uzun gölge.
+- Yanık küme 16 hücre ve karedeki en parlak nokta (1080'de x=828, y=375).
+- Gerçek kalıp delikleri: Ø30 mm, 9 mm derin, 0,5 m ızgara, yaklaşık 628 örnek. Dikey çizgiler kaldırıldı.
+- Kabin yüzü kadife siyah (pürüz 0.7–0.8), derz 1,5 mm.
+- **Sapma:** panel 1,8×0,9 yerine 2,0×1,0. Gerekçe: 0,5 m delik ızgarasıyla kafiyeli olsun.
+- **Halka ölçümü:** 90–120 px halkada ham mavi kanal arka planın yalnız 1,4×'i, çünkü sıyırma ışığı duvarı zaten aydınlatıyor. Mavi fazlası (B−R) ise halkada +64, arka planda −3. Işık düşüşü ölçülebilir, ama "≥2× mavi" ölçütü ham kanalda karşılanmadı.
+- Render: 413 + 487 + 371 sn (160 örnek, 3 parça).
+
+**02 (uygulandı):**
+- Kamera 28 mm, 2,2 m yükseklik, ön iki sıra kadraj dışında, f/2.8 ekrana odaklı.
+- Tabana inen dalgalı etekler (7 dalga) ve kemerli sırtlı, tutamak boşluklu banket sandalyeler.
+- Turuncu dikdörtgenler kaldırıldı, masa başına 2 tealight kondu.
+- Pus 0.0035 ve sahne yönünden 3 görünmez şaft ışığı.
+- **Avize tamamen kaldırıldı.** Kristal küme hâlinde de üst raya taşıyordu.
+- Ekran 70 cm platformda: siyah etek, yan kadife maskeleme, truss silueti. Kove 0.
+- **Grafik tasarımcıya:** 02'nin üst rayında #3D8EFF yaklaşık 3.5:1, yani mavi metin kullanılmasın; beyaz uygun. Başlık bölgesinde masa kenarı ışıkları var: beyaz 6.4:1 uygun, mavi 2.0:1 kullanılmasın.
+- Render: 4 parça × 128 örnek: 326 + 290 + 343 + 323 sn. KK: en parlak nokta ekran (487,444), siyah #06070D, üst ray #3D8EFF 3.5:1, başlık beyaz 6.2:1.
+
+**05:**
+- Maket genişliği yaklaşık %76, sağ kenarda kesit kırpılıyor. Ekran yaklaşık 390 px.
+- Patlak kabinler 1,6–4 cm önde, kılavuz çizgileri ince.
+- sis=0, masa havuzu ve #0A0B10 fon (siyah noktası #06070C'ye eşlendi).
+- Köpük levha sandviçi ve pah, kırık beyaz karton, gri figürler, tel ağaç gövdeleri.
+- Render: 155 + 300 sn.
+
+**Kütüphaneye önerilir:** `levha` (köpük sandviç), `delik_geometri` (gerçek kalıp deliği), `ld_siyah.py`, `ortu` / `boru` / `etek` (kumaş ve boru mobilya üreticileri).
+
+**Açık zayıflıklar (son plakalar):**
+- 02: platform eteği ve truss silueti 1080'de çok zayıf okunuyor; pus ekran altını yumuşatıyor. Masalar dikdörtgen sınıf düzeninde, ön masalar hâlâ blok hissi veriyor.
+- 01: 120 px halkada ham mavi kanal arka planın 1,4×'i (B−R fazlasıyla ölçülebilir, ham ölçütte 2× karşılanmadı).
+- 05: maket genişliği yaklaşık %76 (hedef ≥%78), sağ kesit kırpık.

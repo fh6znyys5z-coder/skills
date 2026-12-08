@@ -37,11 +37,13 @@ def _hucre_rastgele(nt, a, b, olc_a, olc_b, x=-900, y=0, w=0.0):
 
 def beton_kalip(ad="beton", ton1="#6B6862", ton2="#7C7870", puruz=0.62, panel=(1.5, 1.0),
                 delik_adim=0.5, delik_r=0.014, islak=0.0, leke=0.35, kova=0.08, tohum=0.0,
-                izgara=None):
+                izgara=None, panel_ton=0.08, derz_gen=0.003, delik_geo=False):
     """Ando tipi brüt (fair-faced) beton, dünya XZ koordinatıyla (bitişik parçalar arasında doku
     sürekli). Kalıp paneli derzleri (panel=(gen, yuk) m), her panelde ayrı ton, kalıp bağlantı
     delikleri (delik_adim ızgarası, tıpalı), hava kabarcığı gözenekleri, yağmur izi lekeleri.
-    islak: 0..1 yüzey nemi (koyulaşır, pürüz düşer)."""
+    islak: 0..1 yüzey nemi (koyulaşır, pürüz düşer).
+    delik_geo=True: bağlantı delikleri shader'da çizilmez; yüzey o dairede saydamlaşır ve arkadaki
+    gerçek delik geometrisi (delik_geometri()) görünür (derinlik, AO, kenar gölgesi gerçek)."""
     m, nt = px._yeni_malzeme(ad)
     X, Y, Z = _konum_xz(nt)
     # 2B vektör (x, z) + tohum
@@ -57,7 +59,7 @@ def beton_kalip(ad="beton", ton1="#6B6862", ton2="#7C7870", puruz=0.62, panel=(1
     B(nt, (n1, "Fac"), (ton, "Factor"))
     # 2) panel başına ton (kalıp her dökümde farklı emer)
     pr = _hucre_rastgele(nt, X, Z, panel[0], panel[1], -900, 250, tohum)
-    pt = D(nt, "ShaderNodeMapRange", -600, 250, To_Min=0.86, To_Max=1.08)
+    pt = D(nt, "ShaderNodeMapRange", -600, 250, To_Min=1.0 - panel_ton, To_Max=1.0 + panel_ton)
     nt.links.new(pr, pt.inputs["Value"])
     pm = D(nt, "ShaderNodeMix", -400, 450, data_type="RGBA", blend_type="MULTIPLY")
     pm.inputs["Factor"].default_value = 1.0
@@ -90,7 +92,7 @@ def beton_kalip(ad="beton", ton1="#6B6862", ton2="#7C7870", puruz=0.62, panel=(1
     dx = derz(X, panel[0], -900, -300)
     dz = derz(Z, panel[1], -900, -400)
     dmin = M(nt, "MINIMUM", dx, dz, -450, -350)
-    dz_m = D(nt, "ShaderNodeMapRange", -300, -350, From_Min=0.0, From_Max=0.0025, To_Min=1.0,
+    dz_m = D(nt, "ShaderNodeMapRange", -300, -350, From_Min=0.0, From_Max=derz_gen / 2, To_Min=1.0,
              To_Max=0.0, clamp=True)
     nt.links.new(dmin, dz_m.inputs["Value"])
     # 5) bağlantı delikleri (tıpalı): delik_adim ızgarasının hücre merkezleri
@@ -188,12 +190,51 @@ def beton_kalip(ad="beton", ton1="#6B6862", ton2="#7C7870", puruz=0.62, panel=(1
     nt.links.new(oy, b2.inputs["Height"])
     B(nt, (b1, "Normal"), (b2, "Normal"))
     B(nt, (b2, "Normal"), (p, "Normal"))
-    px._cikis(nt, p, 1050)
+    if delik_geo:
+        # delik içi siyah boyanmasın: koyu/kabartı katkısını sıfırla, yüzeyi dairede kes
+        delik.inputs["To Min"].default_value = 0.0
+        kes = D(nt, "ShaderNodeMath", 900, -300, operation="LESS_THAN")
+        nt.links.new(hr, kes.inputs[0])
+        kes.inputs[1].default_value = delik_r
+        tr = D(nt, "ShaderNodeBsdfTransparent", 900, -150)
+        mx = D(nt, "ShaderNodeMixShader", 1050, 0)
+        B(nt, (kes, 0), (mx, 0))
+        B(nt, (p, 0), (mx, 1))
+        B(nt, (tr, 0), (mx, 2))
+        px._cikis(nt, mx, 1250)
+    else:
+        px._cikis(nt, p, 1050)
     return m
 
 
+def delik_geometri(ad, kol_adi, r=0.0145, derin=0.009, mat=None):
+    """Tek kalıp bağlantı deliği (örnekleme kaynağı): açık uçlu tüp + dipte tıpa diski.
+    Ekseni +Y (duvarın içine); örnek konumu = duvar yüzündeki delik merkezi."""
+    import bmesh
+    me = bpy.data.meshes.new(ad)
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=False, segments=24, radius1=r, radius2=r, depth=derin)
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0),
+                     matrix=__import__("mathutils").Matrix.Rotation(math.radians(90), 3, "X"))
+    bmesh.ops.translate(bm, verts=bm.verts, vec=(0, derin / 2 + 0.0002, 0))
+    disk = bmesh.ops.create_circle(bm, cap_ends=True, segments=24, radius=r * 0.98)
+    bmesh.ops.rotate(bm, verts=disk["verts"], cent=(0, 0, 0),
+                     matrix=__import__("mathutils").Matrix.Rotation(math.radians(90), 3, "X"))
+    bmesh.ops.translate(bm, verts=disk["verts"], vec=(0, derin, 0))
+    bm.to_mesh(me)
+    bm.free()
+    for p_ in me.polygons:
+        p_.use_smooth = True
+    ob = bpy.data.objects.new(ad, me)
+    if mat:
+        me.materials.append(mat)
+    kol = koleksiyon(kol_adi)
+    kol.objects.link(ob)
+    return kol
+
+
 def islak_tas(ad="zemin", ton1="#26272A", ton2="#34353A", karo=(0.6, 0.6), derz="#0C0C0D",
-              birikinti=0.45, puruz=0.55, olcek=1.0):
+              birikinti=0.45, puruz=0.55, olcek=1.0, bolge_x=None, birikinti_puruz=0.03):
     """Islak granit/bazalt döşeme: karo başına ton, derz, birikintilerde ayna gibi pürüz (0.03)
     ve koyulaşma. Yatay XY düzlemi, dünya koordinatı."""
     m, nt = px._yeni_malzeme(ad)
@@ -211,6 +252,18 @@ def islak_tas(ad="zemin", ton1="#26272A", ton2="#34353A", karo=(0.6, 0.6), derz=
     bir = D(nt, "ShaderNodeMapRange", -600, 0, From_Min=0.52 - birikinti * 0.1,
             From_Max=0.56 - birikinti * 0.1, To_Min=0.0, To_Max=1.0, clamp=True)
     B(nt, (n1, "Fac"), (bir, "Value"))
+    if bolge_x is not None:
+        # birikintiler yalnız x > bolge_x tarafında (yumuşak geçiş)
+        sx = D(nt, "ShaderNodeSeparateXYZ", -1200, -150)
+        nt.links.new(V, sx.inputs["Vector"])
+        bx = D(nt, "ShaderNodeMapRange", -1000, -150, From_Min=bolge_x - 1.0, From_Max=bolge_x + 1.0,
+               clamp=True)
+        B(nt, (sx, "X"), (bx, "Value"))
+        bm_ = D(nt, "ShaderNodeMath", -450, 0, operation="MULTIPLY")
+        B(nt, (bir, "Result"), (bm_, 0))
+        B(nt, (bx, "Result"), (bm_, 1))
+        bir = bm_
+        bir.outputs[0].name  # noqa
     n3 = D(nt, "ShaderNodeTexNoise", -900, -300, Scale=180.0, Detail=3.0)
     nt.links.new(V, n3.inputs["Vector"])
     gr = D(nt, "ShaderNodeMix", -500, 300, data_type="RGBA", blend_type="OVERLAY")
@@ -219,12 +272,12 @@ def islak_tas(ad="zemin", ton1="#26272A", ton2="#34353A", karo=(0.6, 0.6), derz=
     B(nt, (n3, "Color"), (gr, "B"))
     wm = D(nt, "ShaderNodeMix", -300, 300, data_type="RGBA", blend_type="MULTIPLY",
            B=(0.45, 0.45, 0.47, 1))
-    B(nt, (bir, "Result"), (wm, "Factor"))
+    B(nt, (bir, 0), (wm, "Factor"))
     B(nt, (gr, "Result"), (wm, "A"))
     p = D(nt, "ShaderNodeBsdfPrincipled", 200, 0)
     B(nt, (wm, "Result"), (p, "Base Color"))
-    rr = D(nt, "ShaderNodeMapRange", -300, -100, To_Min=puruz, To_Max=0.03)
-    B(nt, (bir, "Result"), (rr, "Value"))
+    rr = D(nt, "ShaderNodeMapRange", -300, -100, To_Min=puruz, To_Max=birikinti_puruz)
+    B(nt, (bir, 0), (rr, "Value"))
     # derzde su: pürüz düşük
     rmin = M(nt, "MINIMUM", rr.outputs["Result"],
              M(nt, "SUBTRACT", 1.0, M(nt, "MULTIPLY", br.outputs["Fac"], 0.85, -300, -250), -200,
@@ -237,7 +290,7 @@ def islak_tas(ad="zemin", ton1="#26272A", ton2="#34353A", karo=(0.6, 0.6), derz=
     B(nt, (b0, "Normal"), (b1, "Normal"))
     # birikintide kabartı yok (su yüzeyi düz)
     nm = D(nt, "ShaderNodeMix", 100, -450, data_type="VECTOR")
-    B(nt, (bir, "Result"), (nm, "Factor"))
+    B(nt, (bir, 0), (nm, "Factor"))
     B(nt, (b1, "Normal"), (nm, 4))
     gnn = D(nt, "ShaderNodeNewGeometry", -100, -700)
     B(nt, (gnn, "Normal"), (nm, 5))
