@@ -214,3 +214,24 @@ Kişiler, üçüncü taraf logoları ve etkinlik bilgisi sahneye taşınmadı.
 - **04:** kapı KX=0,4 kaydırıldı (totem sol kenarı kasayla örtüşür), dış güç 3,5 (≈ −1,5 stop), ağaçlar yerine alçak bina silueti; kasa derinliği 55 mm + pah + yan yüz kontur yansıması; ekran 4×12 modül eki (sapma %2,5), piksel başı ±%8 ton, 9 mm koyu alüminyum çerçeve, alt açık mavi şerit kaldırıldı; ceviz panellere ekrandan sızan ışık (panel_sizma). 1080/128 örnek bantlı ≈ 15 dk.
 - **03:** baştan kuruldu. Modül 64×64 SMD (25 cm), 45° yaslı, kadraj genişliğinin ≈ %45'i, sağ-orta; 100 mm f/4, odak modül yüzü. Numuneler 2: cilalı mermer (4° eğik, yüzünde soluk hücre yansıması) + fırçalı bazalt (50° yaslı). Yüz: paket 0,95 / hale 0,93 → 1:1'de kesintisiz hücre, RGB üçlüsü yalnız 2× kırpımda. Camgöbeği havuz plinthte (yerel alan ışığı, mermer hariç). 1080/160 örnek, 4 bant: 133+162+322+475 sn ≈ 18 dk (CPU paylaşımlı).
 - uret.py: 01–05 hepsi TEMİZ (03 baslik2 6,05; 04 5,29). Eski plakalar: son/eski/.
+
+## Revizyon 4 (inceleme-11, 2026-12-08) · 3d-hareket-tasarimcisi
+**Fark testi: GEÇTİ (03 müdür kapısına bağlı).** 03'te modülün hücreleri mermer cilasında yansıyor ve ışığı bazaltı sağdan boyuyor: fikir yazısız okunuyor. 04: en parlak alan artık ekran.
+
+**03 (yeniden kurulum yok):** sıcak sıyırma kapalı (`sicak=0`). Mermer düz, plinthe oturuk (`mermer_egim=0`, z ofseti 0), 4,5 cm öne alındı (`m_y=-0.09`, ışınım ↓, yansıma ↑). Albedo #E8E4DC, damar #55534F gri, bulut #B9B5AE, `tohum=7.3` (bir ana damar + dallanma), pürüz 0,06, cila 1,0. Modül takviyesi mermer ve bazaltı aydınlatmaz (bazalttaki yuvarlak leke kalktı); mermere sönük nötr 6000 K tepe (0,3 W, yansımada görünmez). Bazalt: yeni `mat_bazalt_firca` (yüz ve kenar aynı koyu gri, yerel X'te ince fırça çizgisi, anizotropi 0,5, speküler 0,15, pürüz 0,6–0,82) + sağdan yayınık camgöbeği tarama (2 W, yalnız yayınık). Temas: iki numunede gerçek geometri temas gölgesi, ışık sızması yok (2× kırpım).
+**04 (tek tur):** `dis_guc` 3,5 → 0,45 (−3 stop; −1,5 stop önizlemede 108 luma verdi), `ekran` 2,5 → 4,0, `panel_isik` 4 → 16 W, yayılma 28° → 40°.
+
+| Ölçüm (son plaka, 0–255 luma) | Hedef | Ölçülen |
+|---|---|---|
+| 03 mermer üst yüzü (x560–950, y960–1080) | ≤ 170 | ort **149** (p95 172) |
+| 03 bazalt yüzü | — | ort 91 |
+| 03 modül (p95) | en parlak öğe | 189 |
+| 04 gökyüzü (kapı açıklığı x965–1055, y360–600) | ≤ 70 | **68** |
+| 04 ekran zemini (x740–930, y340–470) | ≥ 60 | **64** |
+| 04 panel bölgesi x560–720 (y300–900) | ≥ 40 | **44** |
+| 04 başlık rezervi x<560 | ≤ 20 | **9** |
+| 04 en parlak 1000 piksel | ekranın içinde | x750–847 y486–534 ("HOŞ") |
+uret.py (`--kare 03 04`): 03 TEMİZ (baslik2 6,05), 04 TEMİZ (baslik2 **3,75**, önceki 5,29: panel sızması başlık rezervinin sağ ucuna giriyor; eşiğin üstünde ama pay azaldı). qa.json birleştirildi (01/02/05 önceki çalıştırmadan).
+Render (CPU paylaşımlı, yük 5–10): 03 1080/160, 4 bant 261+103+121+276 sn ≈ **12,7 dk**; 04 1080/128, 5 bant 61+75+88+111+122 sn ≈ **7,6 dk**. Önizlemeler 540/32: 03 64–76 sn, 04 31–34 sn.
+Eskiler: `son/eski/*-r3-inceleme11.png`, `*-final-inceleme11.png`, `*-ham16-r3.png`. Kırpımlar: `son/kirpim/kirpim-03-{mermer,bazalt,modul}.png`, `kirpim-04-{panel,kapi,ekran,taban}.png`.
+**Dürüst zayıf nokta:** bazaltın fırçalı anizotropik parlaması 2× kırpımda taştan çok fırçalanmış metale yakın okunabilir; mermer ön yüzünde damarın ön yüze taşan koyu lekesi var (dikey ek izi değil, damar devamı).

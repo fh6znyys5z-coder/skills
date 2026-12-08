@@ -1,4 +1,4 @@
-"""PiXeL v5 · 04 · rev4 (inceleme-11): dış −1,5 stop (dis_guc 1.1), ekran 4.0, panel sızması 14 W.
+"""PiXeL v5 · 04 · rev4 (inceleme-11): dış ≈ −3 stop (dis_guc 0.45), ekran 4.0, panel sızması 16 W.
 04 · "İlk selamı / ekran verir." — boş fuaye, şafak, kapıya karşı totem.
 Revizyon 2 (inceleme-7, not 5–6): ceviz dikey paneller (gölge derzli), 60×120 bej honlanmış
 taş karolar, profilli cam kapı + hafif yansıma, odak dışı dış mekân (ağaç/bina silueti),
@@ -21,8 +21,8 @@ KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = px.arg({"x": 540, "y": 675, "ornek": 64, "cikti": f"{KOK}/deneme/04_deneme.png",
             "blend": "", "poz": 0.0, "sis": 0.0035, "gunes": 2.5, "ekran": 4.0, "mm": 50.0,
             "bakis": "AgX - Medium High Contrast", "cam_x": 0.0, "cam_z": 0.85, "tilt": 0.0,
-            "totem_don": -35.0, "tx": 0.8, "ty": 3.6, "cam_y": -1.6, "kove": 0.0, "zemin_puruz": 0.55, "dis_guc": 1.1, "safak": 2, "portal": 14.0, "maske": 0.25, "bolge": "", "kapi_dx": 0.4, "agac": 0,
-            "takviye": 0.0, "yay": 160.0, "havuz": 25.0, "panel_isik": 14.0, "panel_yay": 40.0, "kontur": 6.0})
+            "totem_don": -35.0, "tx": 0.8, "ty": 3.6, "cam_y": -1.6, "kove": 0.0, "zemin_puruz": 0.55, "dis_guc": 0.45, "safak": 2, "portal": 14.0, "maske": 0.25, "bolge": "", "kapi_dx": 0.4, "agac": 0,
+            "takviye": 0.0, "yay": 160.0, "havuz": 25.0, "panel_isik": 16.0, "panel_yay": 40.0, "kontur": 6.0})
 
 px.sifirla()
 px.cycles(ornek=A["ornek"], x=A["x"], y=A["y"], clamp_dolayli=6.0, sekme=(10, 4, 6, 8, 2))

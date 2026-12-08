@@ -1,4 +1,8 @@
-"""PiXeL v5 · 03 · "Işık da bir / malzemedir." — revizyon 3 (inceleme-9).
+"""PiXeL v5 · 03 · "Işık da bir / malzemedir." — revizyon 4 (inceleme-11): malzeme + ışık turu.
+rev4: sıcak sıyırma kapalı (sicak=0); mermer düz ve plinthe oturuk (egim 0, z ofseti 0, y -0,09),
+albedo #E8E4DC, gri damar (tohum 7.3, yogun 2.2), pürüz 0,06 + cila 1,0 -> modül hücreleri yansır;
+modül takviyesi numunelerden çıkarıldı (bazalttaki yuvarlak leke); bazalt fırçalı anizotropik
+(mat_bazalt_firca), sağdan yayınık tarama ışığı; mermere sönük nötr 6000 K tepe.
 
 Kahraman: 25×25 cm SMD LED modülü (64×64 LED), koyu taş plinth üstünde 45° geriye yaslı, kadrajın
 %45–50'si. Önünde, ışığının içinde yarım daire yelpazede iki numune: cilalı Calacatta mermer (yüzünde

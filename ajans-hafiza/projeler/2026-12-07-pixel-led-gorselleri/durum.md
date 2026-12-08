@@ -11,8 +11,8 @@ Son güncelleme: 2026-12-08. Oturum kesilirse yeni oturum buradan devam eder.
 | Kare | Durum | Sonraki adım |
 |---|---|---|
 | 01 | ONAY 86 (kilitli) | — |
-| 03 | inceleme-11: 74 REVİZYON (mermer ≤170 luma, AO, bazalt kenar/ışık) | 3D tasarımcı #1 malzeme+ışık turu; 85 altı kalırsa seriden çıkar, PX yeniden numaralanır |
-| 04 | inceleme-11: 82 REVİZYON (gökyüzü ≤70, ekran zemini ≥60, panel ≥40 luma) | 3D tasarımcı #1 tek kısa render turu |
+| 03 | rev4 teslim (mermer 149 luma, yansıma, temas, bazalt fırçalı/sağdan ışık) | müdür kapısı (inceleme-12); 85 altı kalırsa seriden çıkar |
+| 04 | rev4 teslim (gökyüzü 68, ekran zemini 64, panel 44, rezerv 9) | müdür kapısı (inceleme-12) |
 | 05 | Revize edildi (bakış 20°, maket ~%91, rezervler temiz) | Müdür tam seri incelemesi (inceleme-12) |
 | 02 | Revize edildi; açık: f/1.4 (bokeh ~15 px), truss detayı seçilmiyor, salon camgöbeğine yakın | aynı |
 
