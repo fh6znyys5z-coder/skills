@@ -1,4 +1,4 @@
-# Metinler v5 — PiXeL: 5 gönderi + Reels (PX-06) Instagram açıklamaları · 2026-12-08 · Metin Yazarı
+# Metinler v5 — PiXeL: 4 gönderi + Reels (PX-05) Instagram açıklamaları · 2026-12-08 · Metin Yazarı
 
 > Kaynak: `karar.md` (başlıklar kilitli, açıklama biçimi §3), `plan-v5.md` (gövde/chip bilgisi açıklamaya taşındı), `inceleme-7-stil-kilidi.md` (beyan kilidi: `Temsilî 3D görselleştirmedir.`, PX-06 ilk satırı), `ses-kilavuzu.md`, `markalar/pixel.md` (teyit kapısı), `gorseller/v5/reels/kurgu-v2.md`, `metinler-v4.md`.
 > v4'ten fark: görseller artık ajansın 3D görselleştirmesi. v4'teki fotoğrafa dayanan cümle ("Taş, ahşap ve ışık aynı mekânda.") 03'ün yeni sahnesine (malzeme panosu) göre yeniden yazıldı. `Ekran içerikleri temsilîdir.` satırı kaldırıldı; yerine her gönderide `Temsilî 3D görselleştirmedir.` var (görseldeki beyanla birebir aynı).
@@ -7,6 +7,8 @@
 ---
 
 ## SON HALİ (kopyala-yapıştır)
+
+**Yayın sırası:** 01 (PX-01) → 02 (PX-02) → 04 (PX-03) → 05 (PX-04) → Reels (PX-05).
 
 ### PX-01 · Reklam ve içerik
 
@@ -38,26 +40,11 @@ Temsilî 3D görselleştirmedir.
 #pixelxnetwork #ledekran #ledekrankiralama #sahneekrani #etkinlik #lansman #organizasyon
 ```
 
-### PX-03 · İşletmelere satış
+### PX-03 · LED totem
 
 ```
 Teklif için WhatsApp'tan PX-03 yazmanız yeterli.
-PX-03 · İşletmelere satış
-
-Taş, ahşap ve metalin yanında ışık da mekânın bir parçası. İç ve dış mekân için LED ekranınızı satın alabilirsiniz. Keşif ücretsiz; kurulum ve teknik destek dahil.
-
-WhatsApp 0532 696 72 99 · info@pixelxnetwork.com
-Görünürlük Gelecektir.
-Temsilî 3D görselleştirmedir.
-
-#pixelxnetwork #ledekran #ledekransatis #icmekanledekran #dismekanledekran #isletme
-```
-
-### PX-04 · LED totem
-
-```
-Teklif için WhatsApp'tan PX-04 yazmanız yeterli.
-PX-04 · LED totem
+PX-03 · LED totem
 
 Lansman ve zirvelerde misafirlerinizi kapıda tekerlekli, portatif LED totemlerle karşılayın. Kurulum ve teknik destek dahil. Satış ve kiralamada 81 ilde randevuyla çalışıyoruz.
 
@@ -68,11 +55,11 @@ Temsilî 3D görselleştirmedir.
 #pixelxnetwork #ledtotem #ledekran #lansman #zirve #etkinlik
 ```
 
-### PX-05 · Keşif ve kurulum
+### PX-04 · Keşif ve kurulum
 
 ```
-Teklif için WhatsApp'tan PX-05 yazmanız yeterli.
-PX-05 · Keşif ve kurulum
+Teklif için WhatsApp'tan PX-04 yazmanız yeterli.
+PX-04 · Keşif ve kurulum
 
 Ekranın yerini keşifte birlikte belirleyelim; keşif ücretsizdir. Ardından kurulum ve teknik destek gelir, ikisi de dahil. Kayseri merkezliyiz; satış ve kiralamada 81 ilde randevuyla çalışıyoruz.
 
@@ -83,11 +70,11 @@ Temsilî 3D görselleştirmedir.
 #pixelxnetwork #ledekran #ledekransatis #ledekrankiralama #ucretsizkesif #kayseri
 ```
 
-### PX-06 · Reels — Pikselden sahneye
+### PX-05 · Reels — Pikselden sahneye
 
 ```
-Teklif için WhatsApp'tan PX-06 yazmanız yeterli.
-PX-06 · Pikselden sahneye
+Teklif için WhatsApp'tan PX-05 yazmanız yeterli.
+PX-05 · Pikselden sahneye
 
 Bir piksel ışır, ekran kurulur, salon kararır. Markanızı ekrandan sahneye taşıyoruz. Etkinlik için kiralama ya da işletmeniz için satış; kurulum ve teknik destek dahil.
 
@@ -97,6 +84,27 @@ Temsilî 3D görselleştirmedir.
 
 #pixelxnetwork #ledekran #ledekrankiralama #ledekransatis #sahneekrani #etkinlik #3danimasyon
 ```
+
+---
+
+## Kullanılmayan
+
+### 03 · İşletmelere satış (inceleme-12: seriden çıkarıldı, arşiv; PX kodu yok)
+
+```
+Teklif için WhatsApp'tan PX-0? yazmanız yeterli.
+PX-0? · İşletmelere satış
+
+Taş, ahşap ve metalin yanında ışık da mekânın bir parçası. İç ve dış mekân için LED ekranınızı satın alabilirsiniz. Keşif ücretsiz; kurulum ve teknik destek dahil.
+
+WhatsApp 0532 696 72 99 · info@pixelxnetwork.com
+Görünürlük Gelecektir.
+Temsilî 3D görselleştirmedir.
+
+#pixelxnetwork #ledekran #ledekransatis #icmekanledekran #dismekanledekran #isletme
+```
+
+> Kod, kare yeniden seriye girerse yayın sırasına göre verilir (karar.md §5).
 
 ---
 
@@ -126,6 +134,6 @@ Hiçbir açıklamada ölçü, piksel aralığı, fiyat, süre, "7/24", "en", "ga
 | PX-05 | Reels "Pikselden sahneye" — sahne kiralama + satış (eski PX-06) | `gorseller/v5/reels/` son render (dosya adı editör teslimiyle girilir) | | |
 | — | ~~İşletmelere satış (03, malzeme panosu)~~ — inceleme-12: seriden çıkarıldı (70), arşiv | `gorseller/v5/final/pixel-v5-03.png` | | |
 
-> inceleme-12 (2026-12-08): 03 seriden çıktı, kodlar yayın sırasına göre yeniden verildi. Yukarıdaki açıklama bölümleri (### PX-04/05/06 başlıkları, "WhatsApp'tan PX-0N" satırları, Reels kartı) henüz eski kodla; metin yazarı yeni kodlarla güncellemeli.
+> inceleme-12 (2026-12-08): 03 seriden çıktı, kodlar yayın sırasına göre yeniden verildi. Yukarıdaki açıklama bölümleri (### PX-04/05/06 başlıkları, "WhatsApp'tan PX-0N" satırları, Reels kartı) yeni kodlarla güncellendi (2026-12-08).
 
-Kural (`karar.md` §4, inceleme-7): sayaç sıfırlanmaz. Reels beş gönderiden **sonra** yayımlanırsa PX-06 olur; önce çıkarsa kod yayın sırasına göre yeniden verilir ve açıklamanın ilk satırı ile kart CTA'sı birlikte güncellenir.
+Kural (`karar.md` §4, inceleme-7): sayaç sıfırlanmaz. Reels dört gönderiden **sonra** yayımlanırsa PX-05 olur; önce çıkarsa kod yayın sırasına göre yeniden verilir ve açıklamanın ilk satırı ile kart CTA'sı birlikte güncellenir.
