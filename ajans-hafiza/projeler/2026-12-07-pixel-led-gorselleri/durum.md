@@ -49,3 +49,6 @@ Hibrit onaylı: CGI yalnız f1–270 + taşmalı kare; 1080×1920 %100, 64 örne
 
 ## inceleme-13 (2026-12-08)
 Seri ONAY 86 (01 86, 02 85, 04 86, 05 86). Kullanıcı raporu: teslim-raporu.md. metrikler.csv'ye 86 işlendi, müşteri puanı bekleniyor. Sıradaki: Reels animatik V2 → V1 tur 2 → ölçüm → V2 → son render.
+
+## Müşteri geri bildirimi (2026-12-08)
+01 "çok güzel", 04 (PX-03) ve 05 (PX-04) iyi. 02 (PX-02) kötü: "konser alanı vs belli değil". → 02 konser/etkinlik alanı ilk bakışta okunacak şekilde yeniden kurulacak (revizyon 02-K). Reels salonu 02'den aldığı için Reels de bundan etkilenir.
