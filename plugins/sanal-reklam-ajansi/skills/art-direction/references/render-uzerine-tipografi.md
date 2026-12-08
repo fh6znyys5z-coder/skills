@@ -35,10 +35,18 @@ büyük yazı ≥ 3:1, küçük yazı ≥ 4.5:1. Altındaysa görüntü düzelti
 ## 5. Etiket–başlık–CTA ritmi
 - Etiket → başlık arası dar (~0.3 × başlık puntosu), başlık → CTA arası geniş (≥ 0.6 × başlık puntosu).
   Yakınlık ilişkiyi, mesafe ayrımı anlatır.
-- CTA buton değil cümle + yön işareti (ok). Referans/ölçüm kodu CTA ile aynı satırda, karşı kenarda: sol "eylem", sağ "kanıt".
+- CTA buton değil cümle + yön işareti (ok). Referans/ölçüm kodu CTA'nın hemen altında, aynı sol eksende (bkz. §7.1); karşı kenara konursa sahnedeki nesneyle çarpışır.
 - Alt ray (CTA · ayraç · iletişim · beyan) bütün seride sabit; başlık bloğu yuvalar arasında yer değiştirir.
 
 ## 6. Teknik uygulama
 - Tipografiyi **şeffaf (alfa) bindirme** olarak üret; görüntü değişince yalnız arka plan değişsin.
 - Bindirme HTML'i akış düzeniyle (flex) kurulur; yuva değişimi = boşluk oranlarının değişimi, mutlak `top` değil.
 - Öz-denetim: yatay taşma, güvenli kenar, metin kutusu çakışması, satır sayısı, font yüklendi mi, arka plana göre kontrast.
+
+## 7. Son kompozisyon dersleri (PiXeL v5, 2026-12-08)
+1. **Seri sabitlerini sol eksende topla, sağ alt köşeyi sahneye bırak.** Ürün/maket karelerinde nesne çoğu zaman sağ alttan kadraj dışına taşar (05'te maket tabanı kod satırının üstüne düştü, kontrast 1.0:1). Kod/ikincil bilgi karşı kenarda değil, CTA'nın altında durur; böylece tek bir karenin sorunu seriyi bozmadan çözülür.
+2. **Teğet kontrolü.** Kıl çizgi ya da ayraç bir nesnenin kenarına "değiyorsa" (05'te alt ayraç maket kenarına teğetti) karede hata gibi okunur. Çözüm tek karede istisna değil, seri genelinde çizgiyi kaldırıp boşlukla ayırmaktır (aynı elden çıkma kuralı).
+3. **Başlığı sahnenin yatay yapılarına oturt.** Yazı "üstüne konmuş" değil "sahnede" görünsün: 01'de başlık duvarın üstünde, zemin çizgisinin hemen üstünde, CTA zemin yansımasında; 04'te başlık satırları totem ekranındaki HOŞ / GELDİNİZ satırlarıyla aynı yükseklikte; 03/05'te ışığın geldiği taraftaki karanlık boşlukta. Etiket, sahnedeki gölge ya da nesne kenarından en az 16 px uzakta kalır (01'de karo gölgesine değiyordu, blok 16 px indirildi).
+4. **Yuvaya karar vermeden önce kontrast haritası çıkar.** Plakayı 180×75 px hücrelere böl, her hücrede p95 parlaklığa göre beyaz ve vurgu rengi oranını yaz. 02'de "başlık bölgesinde mavi 2:1" uyarısına rağmen ikinci satır, haritadaki koyu bant (y 900–1050) üstüne denk getirilerek 5.9:1 ile kilitli rengini korudu: rengi değiştirmeden önce konumu dene.
+5. **Logonun vurgu rengi sahne ışığıyla aynıysa resmî tek renk varyantı kullan.** Mavi ışıklı salonda (02) logodaki mavi X üst rayda ışıkla eriyor; logo yeniden renklendirilmez, markanın kendi tek renk beyaz SVG'si seçilir. Kontrast ölçümü logoya da uygulanır (grafik öğe ≥ 3:1).
+
