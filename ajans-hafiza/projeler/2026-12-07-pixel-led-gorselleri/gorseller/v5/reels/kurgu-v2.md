@@ -93,7 +93,7 @@ Yapı: kanca f1–60 (kanca olayı f10 = 0,30 sn ≤ 0,5 ✓) · birleşme · sa
 | Işık ölçütleri | f187–195 her kare ort. luma ≥ 8/255, p99 ≥ 60 · **f205–212 ort. luma ≥ 40, p99,5 ≥ 230** · filmin en yüksek ortalama lumalı karesi f196–215 aralığında |
 
 ### 2d. Eşleşen geçiş ve döngü (Y2, grafik-tasarımcı + editör)
-- f271: kart logosu (SVG, `logo-pixel-acik.svg`) ekrandaki logonun f270 dikdörtgenine (≈ 360/1080 px genişlik, 3D f270'te ölçüp verir) birebir oturur; arka plan aynı karede logosuz taşmalı kareye geçer → logo ekrandan "kalkar". f271–280 aynı merkez hattında 520 px'e ölçeklenir ve y 520–700'e yerleşir (ease-in-out). Kontrol: f270, f271, f275, f280 yan yana.
+- f271: kart logosu (SVG, `logo-pixel-acik.svg`) ekrandaki logonun f270 dikdörtgenine (ölçülen: w 332 · h 83,5 · merkez (540; 585,3), bkz. §8 d) birebir oturur; arka plan aynı karede logosuz taşmalı kareye geçer → logo ekrandan "kalkar". f271–280 aynı merkez hattında 520 px'e ölçeklenir ve y 520–700'e yerleşir (ease-in-out). Kontrol: f270, f271, f275, f280 yan yana.
 - f346–358: logo, X'in orta noktası (SVG x 258, y 64,5 + 9) etrafında ×16 log-ölçek (her kare eşit oran) büyür; diğer metinler f346–350 çıkar; arka plan f346–352 `#06070C`'ye iner.
 - f354–360: X orta noktası (≈ 260 px, merkez) → `animatik|render/0001.png` karesine çapraz geçiş; nokta parlaklığı %100 → %5. f360 ile f1 yan yana açıldığında fark yalnız gren.
 
@@ -160,3 +160,46 @@ Kapak: f20 9:16 ve 3:4 (y 240–1680) alanda P0 merkezde, yazısız.
 ## 7. Sürüm notları
 - v1 (`kurgu.md`, 2026-12-08, editör): animatik V1 → inceleme-10 REVİZYON 68.
 - **v2 (bu dosya)**: kamera f80–166 yeniden anahtarlandı (f106 3,75 m / f150 9 m / f166 10 m); kabin yolu görüş ışınına alındı; X 13 noktası (f31–58); içerik ızgarası f150'ye ertelendi; maske f95–136'ya çekildi; kararma f166–186, nefes f187–195; P5 tek taşmalı kare + post push-in; P6 X döngüsü (yeni); T1 f100–157; kart zamanlaması sıkılaştırıldı; ses: salon havası, döngü whoosh, uğultu dikişsiz. Kilitli ses kareleri değişmedi.
+
+## 8. v2.1 kararları (2026-12-08 · Video Yönetmeni · kaynak: `sahne/notlar-v2.md`, `sahne/kk-v2-135x240.png`)
+Bu bölüm §1–§6 ile çelişirse bu bölüm geçerlidir. Betik: `sahne/sahne_reels_v2.py`.
+
+**(a) Nefes f187–195: ölçüt kalır, ışık artar. Işığı mumlar değil ekran taşır.**
+- Ölçüt değişmez: her kare ort. luma ≥ 8, p99 ≥ 60. Gerekçe: telefonda 5,6 ortalama siyah kare gibi okunur. Nefes "tam karanlık" değil, "salon karardı, ekran bekliyor" anıdır. f196 açılışının kontrastını taşıyan şey 9 karelik karanlık değil, kararmanın kendisidir (f166–186).
+- Işık kaynağı **bekleme ızgarası**: `nefes=0.2 → 0.3`. Mum gücü 1 W'ta kalır, çünkü artarsa mum lekesi ve sıcak ton büyür ve doruktaki tek sıcak noktalar bozulur. Sahne şeridi eklenmez, yeni bir ışık kaynağı fikri bulandırır.
+- p99'a 135 px'te dokunulmaz, çünkü küçük parlak noktalar bu çözünürlükte ortalanıp kayboluyor. Karar 540×960 / 32 örnek ölçümüyle verilir (f187, f191, f195). Ortalama < 8 kalırsa `nefes=0.4` yapılır, üst sınır budur: f186'dan f187'ye ızgara sıçraması görünmemeli (f186/f187 RMSE). p99 < 60 kalırsa tek adım `mum_guc` 1 → 1,5 W yapılır, f250 leke testi zorunlu olur.
+
+**(b) Doruk f205–212: pus, T2 bandında yükseklikle kısılır.** Zamanlama ve ölçüt değişmez.
+- T2 kaydırılmaz. Satır 2 girişi f196–205 açılışla aynı vuruşta. f212'ye kayarsa tam okuma süresi f212–256 = 44 kare = 1,47 sn olur ve 1,5 sn kuralı kalır.
+- Ölçüt gevşetilmez, çünkü bant ≤ %15 kuralı beyaz yazının okunurluğu içindir.
+- Uygulama: pus yoğunluğuna **yükseklik gradyanı** verilir (3D kararı: `pus_alt` argümanı, ör. z < 1,2 m'de yoğunluk ×0,3, 1,2–2,0 m arası yumuşak geçiş). T2 bandı (y 960–1170) f205'te sıra ve masa seviyesine düşüyor. Şaftlar ekran yüksekliğinde pusu korur, doruk ortalamasının asıl kaynağı oradadır. Ekran uzayında maske ya da post'ta yerel karartma **yok**, çünkü pus fiziksel kalmalı.
+- Kabul (540×960, pus açık): f205/f208/f212 için ort. ≥ 40, T2 bandı ≤ %15, p99,5 ≥ 230. p99,5 < 230 kalırsa yalnız ekran yayımı yükselir (`doruk=2.0 → 2.3`), pus artmaz. Bant hâlâ %15 ile %20 arasında kalırsa gradyan alt sınırı 1,5 m'ye çıkar. Bu tek tur sonra da kalırsa yönetmene döner.
+
+**(c) Varış kamerası: `varis=kurgu` (17,3 m · z 2,2 · K02). Kapalı karar.**
+- 02 hâlâ revizyonda, hareketli bir hedefe bağlanılmaz. Reels 02 ile salonu (geometri, malzeme, ışık) paylaşır, kadrajı paylaşmaz. 17,3 m tüm sıraları ve mumları kadraja alır, bu da "ekran salonu yönetir" bilgisini taşır (kk f270: ekran üst üçte birde, sıralar okunuyor). Logo ölçümü (d) bu kamerayla yapıldı. `cam_y=-17.5` argümanı kalır. 02 ONAY'ı yalnız salon modülünün sürümünü kilitler, varış kamerası yeniden açılmaz.
+
+**(d) f270 logo = 332 px (ölçüldü). Video editörüne eşleşme notu:**
+- `yazi/kaynak/pixel-reels-yazi.html` ve `pixel-reels-imza-yazisiz.html`: `LOGO_BAS = {cx:540, cy:585, w:332}` olur. Genişlik zaten 332; **yalnız cy 594 → 585** (ölçülen merkez 585,3). `LOGO_SON` değişmez (520 px, cy 610).
+- Kontrol: SVG en/boy oranı ile ölçülen 331,8 × 83,5 (3,97) karşılaştırılır. Fark > %2 ise yükseklik değil genişlik eşlenir, cy merkezde kalır. Animatik V2 f270 karesi üstüne f271 kart logosu %50 bindirilir: kenar kayması ≤ 2 px (1080 ölçeği), çift logo görünmemeli. f270 / f271 / f275 / f280 yan yana bir temas baskısında.
+- Değer `varis=kurgu`'ya bağlıdır. Kamera değişirse betik `[F]` satırı yeniden okunur.
+
+**(e) −1,5 EV kararma: ONAY, post perdesinde.** Render pozlama anahtarları yalnız f196 0 → f199 −0,3 → f212 0. f271 0 → f280 −1,5 EV, taşmalı tek kare (R5) üzerinde `yazi/perde` katmanıyla yapılır. R5 tam pozlamada render edilir (push-in ve kararma post'ta, geri alınabilir).
+
+**Ek (02 tasarımcısına, koordinatör iletir):** 02 betiğindeki kove şeridi `_bak()` yönelim hatası (28 m kenar düşeye dönüyor; `notlar-v2.md` D satırı). Reels'te yalnız yönelim düzeltildi.
+
+### Animatik V2 iş listesi (sıralı; CPU: makinede aynı anda tek render, ders 17)
+CPU koşulu: ölçüm ve animatik renderları yalnız `cat /proc/loadavg` 1 dk < 3 **ve** `pgrep -f venv-blender` boşken başlar, yani 02/03/05 renderları bittikten sonra. Yük 08:xx'te 8,0 olduğu için şu an render yok. Yoklama ya da uyku yok: seri renderı biten ajan koordinatöre bildirir. Her render `nice 10` ile, arka planda, bir öncekinin bitişinden sonra başlar.
+
+| # | Kim | İş | CPU | Çıktı / kabul |
+|---|---|---|---|---|
+| 1 | 3D | Betik ayarları: `nefes=0.3` varsayılan, `pus_alt` yükseklik gradyanı, `varis=kurgu` kilit (02 seçeneği kalabilir, varsayılan değişmez) | yok | `notlar-v2.md`'ye satır |
+| 2 | Editör | `LOGO_BAS.cy 594 → 585` (iki HTML), SVG oran kontrolü | yok | not satırı |
+| 3 | 3D | **Ölçüm kareleri** 540×960 / 32 örnek: f18 (ΔE), f60, f150, f160, f186+f187 (RMSE), f187, f191, f195, f205, f208, f212. Pus açık ve kapalı. Luma, p99, p99,5, T1/T2 bant tablosu | **tek render** | `sahne/olcum-v2/` + sayısal tablo. (a)/(b) kabulü burada kapanır. Kalırsa (a)/(b)'deki tek adım uygulanır, yalnız o kareler yeniden alınır |
+| 4 | 3D | `tasma=1.15 logo=0` tek kare (540×960) + `[G]` kontrolü (merkez kırpım ile f270 farkı ≤ 1 px) | tek render, 3'ten sonra | `animatik-v2/tasma_f270.png` |
+| 5 | 3D | **Animatik V2** `mod=animatik bas=1 son=270` (270×480, 8 örnek, pus yok) | tek render, 4'ten sonra (~12 dk) | `animatik-v2/kareler/0001–0270.png`, `[A]`/`[C]` izdüşüm tablosu |
+| 6 | Editör | Y2 katmanları (`html_kareler.py --seffaf`, f100–360) | Chrome. 5 **bittikten sonra** (aynı anda render yok) | `yazi/katman`, `katman-yazisiz` |
+| 7 | Editör | Birleşim: Y1 + taşmalı kare (push-in, perde −1,5 EV) + Y2 + ses v2 → kılavuzlu (kare no) / temiz / yazısız mp4 + 390 px telefon önizlemesi. f270/271/275/280 ve f360↔f1 temas baskıları. T1/T2 bant ölçümü 270×480 üzerinde yalnız yön gösterir; kabul 3. adımın tablosundan alınır | ffmpeg, 6'dan sonra | `animatik-v2/pixel-reels-animatik-v2*.mp4` |
+| 8 | 3D | f250 / 64 örnek mum lekesi testi (540×960) | tek render. 7'den sonra ya da editör ffmpeg'i bitmişken | `sahne/olcum-v2/f250-leke.png` |
+| 9 | Yönetmen | §5 ön kontrol (7 madde, Read ile) → kalırsa geri döner; geçerse müdüre V1 tur 2 | yok | `yonetmen-notu.md` |
+
+Animatik V2 bu kararlarla alınır. Look-dev ve render-plani ölçümü (§3 orada) V1 tur 2 ONAY'ından ve 02 ONAY'ından sonra yapılır. R4 komutuna `pus_alt` ve `nefes` argümanları eklenecek.

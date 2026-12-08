@@ -22,7 +22,7 @@ A = px.arg({"x": 540, "y": 675, "ornek": 64, "cikti": f"{KOK}/deneme/03r3_deneme
             "modul": 1.6, "takviye": 22.0, "sicak": 0.0, "notr": 0.3, "m_cam": 0.0, "b_isik": 0.6, "kontur": 2.0, "fon": 0.8, "sis": 0.0025,
             "mm": 100.0, "f": 4.0, "yuks": 20.0, "az": -6.0, "mesafe": 1.8, "sx": -0.19,
             "sy": 0.13, "mod_z": -8.0, "yaslanma": 45.0, "mermer_egim": 0.0, "havuz": 2.0, "bolge": "", "cekirdek": 0,
-            "m_tohum": 7.3, "m_olcek": 1.0, "m_y": -0.09})
+            "m_tohum": 7.3, "m_olcek": 1.0, "m_y": -0.09, "b_p0": 0.6, "b_spec": 0.15})
 
 px.sifirla()
 px.cycles(ornek=A["ornek"], x=A["x"], y=A["y"], clamp_dolayli=8.0, sekme=(12, 5, 8, 8, 2),
@@ -52,12 +52,12 @@ def mat_bazalt_firca(ad):
     bk = px._gur(nt, v, 9.0, 4, 0.55, 0, -1100, 300)
     c = px._karis(nt, px._mr(nt, bk.outputs["Fac"], 0.35, 0.7, 0.0, 1.0), "#1F2124", "#292B2F", -800, 300)
     c = px._karis(nt, px._mr(nt, fc.outputs["Fac"], 0.3, 0.7, 0.0, 0.6), c, "#3A3C41", -600, 300)
-    pr = px._mr(nt, fc.outputs["Fac"], 0.2, 0.8, 0.48, 0.72, -600, -300)
+    pr = px._mr(nt, fc.outputs["Fac"], 0.2, 0.8, A["b_p0"], A["b_p0"] + 0.22, -600, -300)
     pr = px._math(nt, "ADD", pr, px._math(nt, "MULTIPLY", px._math(nt, "SUBTRACT", fc2.outputs["Fac"], 0.5), 0.12))
     h = px._math(nt, "ADD", fc.outputs["Fac"], px._math(nt, "MULTIPLY", fc2.outputs["Fac"], 0.5), -400, -600)
     n = px._tumsek(nt, h, 0.6, 0.0006, None, -200, -600)
     tg = px.D(nt, "ShaderNodeTangent", -200, -900, direction_type="RADIAL", axis="X")
-    p = px._bsdf(nt, c, pr, n, x=200, Anisotropic=0.6, Specular_IOR_Level=0.3)
+    p = px._bsdf(nt, c, pr, n, x=200, Anisotropic=0.5, Specular_IOR_Level=A["b_spec"])
     nt.links.new(tg.outputs[0], p.inputs["Tangent"])
     return m
 
