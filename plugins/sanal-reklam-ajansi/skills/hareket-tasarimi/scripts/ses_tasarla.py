@@ -827,7 +827,8 @@ def _tonal_cinlama(x, onset_sn=0.0, fmin=500.0, fmax=12000.0, esik_db=30.0):
     kesintisiz işaretli kalan en uzun dizinin süresinden pencere boyu (21,3 ms) düşülür → durağan dar bant
     bileşenin −esik_db'ye kadar süren ömrü. Gürültü tepeleri ≥ 18 ms aynı frekansta yaşamaz.
     Aday bileşen bulunursa süre, o frekansta dar bant (Q≈30) zarfın olay başlangıcından −esik_db'ye
-    düştüğü andır. Kalibrasyon (dbg): T60 50 ms mod ≈ 25 ms, v1 tık (exp(−95t) sinüs) ≈ 36 ms.
+    düştüğü andır (ihtiyatlı: kuramsal değerin ~8 ms üstünü verir). Kalibrasyon: T60 50 ms mod → 33 ms
+    (kuramsal 25), v1 tık exp(−95t) sinüsü → 45 ms (kuramsal 36), T60 15 ms mod → algılanmaz (0).
     tonal_pay: −esik_db içindeki karelerde tonal tepe enerjisinin bant enerjisine oranı (0 gürültü … 1 sinüs)."""
     np = _np()
     N, hop = 1024, 48
@@ -961,7 +962,7 @@ def _rapor_md(s):
                  f"{o['tel_rms50_db']} | {o['tel_rms400_db']} |")
     if s.get("tonal_cinlama"):
         L += ["", "## Tonal çınlama (olay tek başına, 500 Hz–12 kHz, −30 dB eşik)", "",
-              "| olay | t | çınlama ms | tonal pay |", "|---|---|---|---|"]
+              "| olay | t | çınlama ms (0 = 18 ms altı, algılanmadı) | tonal pay |", "|---|---|---|---|"]
         for c in s["tonal_cinlama"]:
             L.append(f"| {c['olay']} | {c['t']} | {c['cinlama_ms_500hz_ustu']} | {c['tonal_pay']} |")
     return "\n".join(L) + "\n"
