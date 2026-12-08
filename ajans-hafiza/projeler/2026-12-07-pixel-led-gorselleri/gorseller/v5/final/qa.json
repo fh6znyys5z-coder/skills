@@ -40,13 +40,13 @@
    "arka_plan": "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/son/pixel-v5-02-plaka.png",
    "olcek_uyarisi": null,
    "kontrast": {
-    "baslik1": 11.96,
-    "baslik2": 5.92,
-    "etiket": 8.6,
-    "cta": 6.91,
-    "kod": 7.87,
-    "iletisim": 13.66,
-    "beyan": 6.73
+    "baslik1": 9.25,
+    "baslik2": 2.13,
+    "etiket": 7.86,
+    "cta": 12.0,
+    "kod": 7.83,
+    "iletisim": 13.39,
+    "beyan": 7.95
    },
    "rezerv": {
     "ust_ray": [
@@ -68,8 +68,10 @@
      1314
     ]
    },
-   "durum": "TEMİZ",
-   "sorunlar": []
+   "durum": "SORUN",
+   "sorunlar": [
+    "kontrast düşük: baslik2 2.13:1 (eşik 3) — 3D'den bu bölgede negatif alan iste, gradyan ekleme"
+   ]
   },
   "03-A": {
    "arka_plan": "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/son/pixel-v5-03-plaka.png",
