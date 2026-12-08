@@ -1,0 +1,149 @@
+{
+ "arka_plan": "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/son",
+ "kareler": {
+  "01-A": {
+   "arka_plan": "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/son/pixel-v5-01-plaka.png",
+   "olcek_uyarisi": null,
+   "kontrast": {
+    "baslik1": 13.92,
+    "baslik2": 4.78,
+    "etiket": 6.8,
+    "cta": 18.16,
+    "kod": 7.49,
+    "iletisim": 13.15,
+    "beyan": 7.68
+   },
+   "rezerv": {
+    "ust_ray": [
+     48,
+     39,
+     1032,
+     121
+    ],
+    "baslik": [
+     48,
+     776,
+     695,
+     1076
+    ],
+    "alt_ray": [
+     48,
+     1089,
+     1032,
+     1314
+    ]
+   },
+   "durum": "TEMİZ",
+   "sorunlar": []
+  },
+  "02-A": {
+   "arka_plan": "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/son/pixel-v5-02-plaka.png",
+   "olcek_uyarisi": null,
+   "kontrast": {
+    "baslik1": 18.45,
+    "baslik2": 6.01,
+    "etiket": 10.47,
+    "cta": 18.91,
+    "kod": 7.73,
+    "iletisim": 13.8,
+    "beyan": 8.06
+   },
+   "rezerv": {
+    "ust_ray": [
+     48,
+     39,
+     1032,
+     121
+    ],
+    "baslik": [
+     48,
+     776,
+     759,
+     1076
+    ],
+    "alt_ray": [
+     48,
+     1089,
+     1032,
+     1314
+    ]
+   },
+   "durum": "TEMİZ",
+   "sorunlar": []
+  },
+  "04-A": {
+   "arka_plan": "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/son/pixel-v5-04-plaka.png",
+   "olcek_uyarisi": null,
+   "kontrast": {
+    "baslik1": 18.29,
+    "baslik2": 3.75,
+    "etiket": 11.14,
+    "cta": 15.15,
+    "kod": 7.3,
+    "iletisim": 10.29,
+    "beyan": 7.79
+   },
+   "rezerv": {
+    "ust_ray": [
+     48,
+     39,
+     1032,
+     121
+    ],
+    "baslik": [
+     48,
+     386,
+     656,
+     686
+    ],
+    "alt_ray": [
+     48,
+     1089,
+     1032,
+     1314
+    ]
+   },
+   "durum": "TEMİZ",
+   "sorunlar": []
+  },
+  "05-A": {
+   "arka_plan": "/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/son/pixel-v5-05-plaka.png",
+   "olcek_uyarisi": null,
+   "kontrast": {
+    "baslik1": 20.13,
+    "baslik2": 6.2,
+    "etiket": 11.14,
+    "cta": 18.14,
+    "kod": 7.46,
+    "iletisim": 11.85,
+    "beyan": 7.52
+   },
+   "rezerv": {
+    "ust_ray": [
+     48,
+     39,
+     1032,
+     121
+    ],
+    "baslik": [
+     48,
+     196,
+     653,
+     496
+    ],
+    "alt_ray": [
+     48,
+     1089,
+     1032,
+     1314
+    ]
+   },
+   "durum": "TEMİZ",
+   "sorunlar": []
+  }
+ },
+ "seri": {
+  "durum": "TEMİZ",
+  "sorunlar": []
+ }
+}

@@ -30,7 +30,18 @@ A = px.arg({"x": 540, "y": 675, "ornek": 48, "cikti": f"{KOK}/deneme/02.png", "b
             "dolgu": 320.0, "dolgu_k": 5000, "saft_renk": "#D6DCE4", "hali_b": "#4A4B4F",
             "plat_gen": 9.2, "plat_on": -1.5, "kenar": 8.0, "kenar_renk": "#DCE6F5",
             "truss_yan": 1, "truss_kontur": 450.0, "mum_isik": 1.2, "votive": 1, "votive_em": 0.7,
-            "on_sira": 4, "on_kaydir": -0.5, "pus_on": -5.0, "pus_aniz": 0.22})
+            "on_sira": 4, "on_kaydir": -0.5, "pus_on": -5.0, "pus_aniz": 0.22,
+            # 02-K (müşteri: "konser alanı belli değil"): konser=1 -> masa/mum yok, ayakta kalabalık,
+            # yükseltilmiş sahne, moving-head huzmeleri. konser=0 eski gala salonunu verir.
+            "konser": 1, "mh": 6, "mh_guc": 2500.0, "mh_aci": 6.0, "sanatci": 1, "telefon": 1,
+            "kisi_sheen": 1.0, "takviye_doy": 0.55, "kalabalik_on": -4.0})
+# 02-K: konser modunda değişen salon değerleri (argümanla verilenler ezilmez; notlar.md "02-K")
+KONSER = {"cam_z": 3.0, "cam_y": -14.5, "ust_tan": 0.50, "plat_gen": 13.0, "plat_on": -2.0,
+          "pus_on": -1.0, "pus_aniz": 0.35, "sis": 0.0024, "dolgu": 0.0, "aplik": 0.0, "saft_renk": "",
+          "saft": 45.0, "takviye": 500.0, "fstop": 2.0, "mh_guc": 120000.0}
+_verilen = {t.partition("=")[0] for t in sys.argv[sys.argv.index("--") + 1:]} if "--" in sys.argv else set()
+if A["konser"]:
+    A.update({k: v for k, v in KONSER.items() if k not in _verilen})
 # inceleme-8 revizyonu: kamera 4,5 m ileri (ön iki sıra kadraj dışı), f/2.8 odak ekranda; yere değen
 # örtü etekleri, banket sandalye silueti, masada tealight; pus 0.0035 + ekran yönünden alçak şaft
 # ışıkları; avize = 3 kısa kristal küme; ekran 70 cm'lik etekli platformda, yan perde + truss; kove 0.
@@ -48,11 +59,11 @@ px.dunya("#000000", 0.0)
 rnd = random.Random(A["tohum"])
 
 # --- Ölçüler ------------------------------------------------------------------------------------
-GEN, TAVAN = 26.0, 7.0          # salon genişliği, tavan yüksekliği
+GEN, TAVAN = (26.0, 9.5) if A["konser"] else (26.0, 7.0)   # 02-K: konser salonu 9,5 m
 Y_SAHNE = 0.0                   # sahne arka duvarı
 Y_KAM = A["cam_y"]
-SUT, SAT, HG = 18, 10, 0.5      # LED duvar: 9 x 5 m
-PLATFORM = 0.8                  # inceleme-9: platform okunsun (60–80 cm üst sınır)
+SUT, SAT, HG = 18, 10, (0.6 if A["konser"] else 0.5)   # LED duvar: 9 x 5 m (02-K: 10,8 x 6 m)
+PLATFORM = 1.2 if A["konser"] else 0.8   # 02-K: konser sahnesi 1,2 m
 EKRAN_ALT = PLATFORM + 0.06
 
 # --- Malzemeler ---------------------------------------------------------------------------------
@@ -144,6 +155,10 @@ m_tas = px.mat_tas("pilaster", renk1="#A8A49C", renk2="#BAB5AC", damar="#8C877E"
                    damar_yogun=0.35, olcek=1.2, cilali=True, puruz=0.3, tohum=4.0)
 m_tavan = px.mat_basit("tavan", "#8D8A86", 0.85)
 m_siyah = px.mat_basit("perde", "#050506", 0.95)
+if A["konser"]:   # 02-K: konser salonu kara kutu (siyah boyalı duvar/tavan, mat)
+    m_ceviz = m_tas = px.mat_basit("konser_duvar", "#0A0A0C", 0.9)
+    m_tavan = px.mat_basit("konser_tavan", "#060607", 0.95)
+    m_hali = px.mat_basit("konser_zemin", "#141416", 0.7)   # siyah boyalı beton/epoksi
 m_kristal = px.mat_basit("kristal", "#E8ECF2", 0.04, metal=1.0)
 m_sahne = px.mat_toz_boya("sahne", "#0B0B0D", 0.6)
 m_kasa = px.mat_toz_boya("kabin_kasa", "#0E0F12", 0.5)
@@ -153,6 +168,8 @@ m_led = px.mat_led("sahne_led", icerik, SUT * 48, SAT * 48, guc=A["ekran"], mask
 
 # --- Mekân --------------------------------------------------------------------------------------
 px.kutu("zemin", (GEN, 40, 0.1), (0, -16, -0.05), mat=m_hali, pah=0)
+if A["konser"]:
+    A["kove"] = 0.0
 px.kutu("tavan", (GEN, 40, 0.2), (0, -16, TAVAN + 0.1), mat=m_tavan, pah=0)
 px.kutu("sahne_duvar", (GEN, 0.2, TAVAN), (0, Y_SAHNE + 0.3, 0), mat=m_siyah, pah=0, taban=True)
 px.kutu("arka_duvar", (GEN, 0.2, TAVAN), (0, -25.0, 0), mat=m_ceviz, pah=0, taban=True)
@@ -296,7 +313,8 @@ for sx in (-1, 1):
     px.silindir(f"truss_zincir_{sx}", 0.008, TAVAN - TZ, (sx * EW / 2, Y_SAHNE - 0.8,
                 (TAVAN + TZ) / 2), mat=m_sahne, seg=6)
 # inceleme-9: salonun rengi ekrandan gelsin — takviye ışığı içeriğin ortalama rengi (düz mavi değil)
-EKRAN_RENK = tuple(0.25 * c + 0.75 for c in px.ortalama_renk(icerik)[0])   # neredeyse nötr: renk şaftlardan ve ekran yüzeyinden gelsin, filtre hissi olmasın
+_doy = A["takviye_doy"] if A["konser"] else 0.25   # 02-K: ekran ışığı camgöbeği/mor taşısın
+EKRAN_RENK = tuple(_doy * c + (1 - _doy) for c in px.ortalama_renk(icerik)[0])   # neredeyse nötr: renk şaftlardan ve ekran yüzeyinden gelsin, filtre hissi olmasın
 print(f"[02] ekran ortalama renk {EKRAN_RENK}")
 # inceleme-9 not 3: sahne okunur olsun — platformun ön kenarında ekran ışığını yakalayan fırçalı
 # alüminyum burun profili (ince ışık çizgisi) + truss'a arkadan/üstten 3 kontur ışığı
@@ -339,6 +357,9 @@ if A["saft"] > 0:
         ob.visible_glossy = False
 
 # --- Masa ve sandalye (örnekleme) -----------------------------------------------------------------
+KONSER_MOD = bool(A["konser"])
+if KONSER_MOD:   # 02-K: masa/mum yok; mobilya kaynağı yine kurulur ama örneklenmez
+    A["on_sira"], A["mum"] = -2, 0
 kol_s = ly.koleksiyon("sandalye")
 parca = []
 
@@ -457,7 +478,7 @@ ly.gizle_kaynak(kol_m)
 say = 0
 on_sira, on_r, sira_nesne = [], None, []
 xs = [-1.9, 0.0, 1.9] + [sx * (4.75 + t * 1.9) for sx in (-1, 1) for t in range(5)]
-for r_ in range(13):
+for r_ in range(0 if KONSER_MOD else 13):
     y = Y_SAHNE - 6.0 - r_ * 1.35   # sahne önünde boş pist: platform sandalyelerin üstünden okunur
     # inceleme-12: kameraya en yakın kurulan sıra `on_kaydir` kadar yaklaşır (araya 1,85 m'lik geçit):
     # votive dizisi başlık bandının (y 852–1052) altına, alt üçte bire düşer; ondan yakını kurulmaz
@@ -487,17 +508,23 @@ print(f"[02] sandalye {say}")
 # görünür); takviye en yakın 3 sırayı aydınlatmaz -> başlık bölgesindeki örtüler koyu kalır
 yakin = [o for sira in sira_nesne[-3:] for o in sira]
 hepsi = [o for sira in sira_nesne for o in sira]
+if KONSER_MOD:
+    import konser_kalabalik as kk   # 02-K: kalabalık, sanatçı, moving-head (ayrı modül)
+    hepsi = kk.kur(A, px, ly, rnd, dict(Y_SAHNE=Y_SAHNE, Y_KAM=Y_KAM, GEN=GEN, TAVAN=TAVAN,
+                                        PLATFORM=PLATFORM, EW=EW, TZ=TZ, PON=PON, PG=PG,
+                                        EKRAN_ALT=EKRAN_ALT, EKRAN_UST=EKRAN_ALT + SAT * HG))
 if "ekran_takviye" in bpy.data.objects:
     px.isik_haric(bpy.data.objects["ekran_takviye"], yakin)
 for ad_ in [o.name for o in bpy.data.objects if o.type == "LIGHT" and o.name not in ("saft_0", "saft_1", "saft_2", "ekran_takviye")
-            and not o.name.startswith("m_isik")]:
+            and not o.name.startswith(("m_isik", "mh_"))]:
     px.isik_haric(bpy.data.objects[ad_], [o_etek])
 if "ekran_takviye" in bpy.data.objects:   # takviye zaten yakın sıraları hariç tutuyor: eteği de ekle
     _col = bpy.data.objects["ekran_takviye"].light_linking.receiver_collection
     _col.objects.link(o_etek)
     for _co in _col.collection_objects:
         _co.light_linking.link_state = "EXCLUDE"
-for ad_ in ["saft_0", "saft_1", "saft_2"]:
+for ad_ in ["saft_0", "saft_1", "saft_2"] + [o.name for o in bpy.data.objects if o.type == "LIGHT" and o.name.startswith("mh_")]:
+    # 02-K: moving-head huzmeleri de yalnız pusta görünür (kalabalıkta sıcak nokta/patlama yok)
     if ad_ in bpy.data.objects:
         px.isik_haric(bpy.data.objects[ad_], hepsi + [o_etek])
 

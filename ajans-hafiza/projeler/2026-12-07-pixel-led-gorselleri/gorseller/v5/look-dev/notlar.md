@@ -201,3 +201,25 @@ Eski plakalar, hamlar, finaller, karşılaştırma/telefon/qa ve kırpımlar `so
 | `votive` / `votive_em` / `mum_isik` | tealight, alev 9 | buzlu kehribar votive Ø6×7 cm, 0,7 / 1,2 W, 1900 K | Masa başına 6 votive, sandalye sırtları arasında |
 | `on_sira` / `on_kaydir` | 6 sıra | 5 sıra, en yakın sıra 0,5 m öne | Votive dizisi başlık bandının (y 852–1052) altına düşer |
 - Komut: `$PY sahne_02_salon.py -- x=1080 y=1350 ornek=144 cikti=../../son/ham/pixel-v5-02-ham16.png blend=../../son/sahne/sahne_02_salon.blend`. Eski betik: `sahne_02_salon.py` git geçmişinde.
+
+## 02-K: müşteri revizyonu (konser alanı) · 2026-12-08
+Müşteri: "konser alanı vs belli değil". Gala salonu (masa, votive) kaldırıldı; `sahne_02_salon.py` artık varsayılan `konser=1` (`konser=0` eski salonu verir; eski betik `son/eski/sahne_02_salon-musteri1.py`). Kalabalık, sanatçı ve moving-head ayrı modülde: `sahne/konser_kalabalik.py`. Eski plaka, final, ham, blend, telefon/karşılaştırma ve qa `son/eski/*-musteri1*`. 3D görselleştirmedir, kişiler soyut silüettir.
+
+**Reels salonu (P3–P4) bu değerleri almalı** (inceleme-12 tablosunun yerine geçer):
+| Parametre | inceleme-12 | 02-K | Neden |
+|---|---|---|---|
+| salon | 26 × 7 m, ceviz/taş duvar, halı | 26 × 9,5 m kara kutu (duvar #0A0A0C, tavan #060607, zemin #141416), aplik/kove 0 | Konser salonu |
+| LED duvar | 18×10 kabin, 0,5 m (9×5 m) | 18×10 kabin, 0,6 m (10,8×6 m) | Dev ekran |
+| `PLATFORM` / `plat_gen` / `plat_on` | 0,8 / 9,2 / −1,5 | 1,2 / 13 / −2,0 | Yükseltilmiş konser sahnesi |
+| masa/sandalye/votive | 5 sıra | yok (`on_sira=-2`, `mum=0`) | Ayakta seyirci |
+| kalabalık | — | ~740 kişi, y −4,0 → kamera+1,8 m, ~3,3 kişi/m², 5 şablon (kollar aşağı ×2, kalkık el, V, telefon), ölçek 0,9–1,07, dönüş ±18° | Telefon/el projeksiyonla başlık ve alt ray rezervinden süzülür |
+| kişi malzemesi | — | #070709, pürüz 0,5, sheen 1,0 (`kisi_sheen`) | Ekran ışığıyla kontur |
+| sanatçı | — | 1 silüet, x −1,6, sahne y −1,3, mikrofon sehpası (`sanatci=1`) | |
+| moving-head | — | 6 gövde truss altında x ±1,6 / ±3,2 / ±4,8; camgöbeği #22D3EE / mor #8457EA / sıcak #FFB36B; 6°, 120 kW (dış 0,8×), hedef (±(2,4·x+1,2), kamera+7, 1,9); yalnız pusta görünür (kalabalık ve etek ışıktan hariç) | Huzme, kalabalıkta patlama yok |
+| `takviye` / `takviye_doy` | 130 / 0,25 | 500 / 0,55 | Ekran ışığı camgöbeği-mor taşır, silüetleri konturlar |
+| `saft` / `saft_renk` | 30 / #D6DCE4 | 45 / ekran renkleri (mavi, camgöbeği, mor) | |
+| `dolgu` | 320 W | 0 | Silüet kalsın |
+| `sis` / `pus_on` / `pus_aniz` | 0,0028 / −5 / 0,22 | 0,0024 / −1,0 / 0,35 | Huzmeler sahne önünden başlasın |
+| kamera | 28 mm, y −13,9, z 1,8, ust_tan 0,54, f/1,4 | 28 mm, y −14,5, z 3,0 (FOH yükseltisi), ust_tan 0,50, f/2,0 | Seyircinin arkasından, kalabalık alt üçte birde |
+- Komut: `$PY sahne_02_salon.py -- x=1080 y=1350 ornek=128 cikti=../../son/ham/pixel-v5-02-ham16.png blend=../../son/sahne/sahne_02_salon.blend` → `post.py --bloom 0.3 --vinyet 0.2 --gren 0.012` → `ld_siyah.py`.
+- Önizleme: 540×675 / 32 örnek 41 sn (`deneme/02k/t3.png`, 390 px karşılaştırma `deneme/02k/t3_kars.png`).
