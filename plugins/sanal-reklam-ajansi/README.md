@@ -12,7 +12,8 @@ geri bildirim verir ve her projeden öğrendiklerini ajansın bilgi bankasına y
 | **strateji-arastirmaci** | Hedef kitle / rakip analizi, kreatif konseptler; web'de trend ve yapay zeka araç araştırması |
 | **marka-sesi-direktoru** | Kıdemli kreatif yazar: marka ses kılavuzu (ton, kelime hazinesi, yasak klişeler), büyük fikir, slogan sistemi, isim/kod sistemleri; "bayağılık testi" |
 | **metin-yazari** | Ses kılavuzuna uyarak slogan varyantı, başlık, gönderi metni, CTA, hashtag, video senaryosu, seslendirme metni |
-| **grafik-tasarimci** | Afiş, gönderi, carousel, story, banner, kapak, logo taslağı (HTML/SVG → PNG/PDF) |
+| **3d-hareket-tasarimcisi** | CGI/3D ve hareket: müşteri medyasını referans alıp Blender (bpy, Cycles) ile ürün/mekân modelleme, ana görsel render, patlatılmış gösterim, kamera hareketli Reels (kare kare → ffmpeg); "fark testi" |
+| **grafik-tasarimci** | Tipografi, yerleşim, seri sistemi; afiş, gönderi, carousel, story, banner, kapak, logo taslağı (HTML/SVG → PNG/PDF) |
 | **video-editoru** | ffmpeg ile kurgu, kesme, altyazı, ses normalizasyonu, platform formatları, slayt-video |
 | **ai-video-uretmeni** | Stil rehberi, storyboard, Sora/Veo/Kling/Runway vb. için prompt paketleri; API anahtarı varsa üretim, yoksa animatik |
 | **finans-muduru** | Teklif fiyatı, maliyet ve kâr marjı, gelir-gider ve tahsilat takibi, geciken alacak uyarıları, aylık finans raporu |
@@ -36,9 +37,10 @@ Ya da yerel klasörden: `/plugin marketplace add ./` (bu deponun kökünde).
 proje düzeyinde de kuruludur — `.claude/skills/reklam-ajansi` ve `.claude/agents/*` eklentiye
 bağlantıdır (symlink), `.claude/commands/*` ise eklenti komutlarının proje yoluna uyarlanmış
 kopyalarıdır (komut dosyası değişirse oraya da yansıtın). Bu depoda açılan yeni bir oturumda
-`/ajans`, `/ajans-rapor`, `/ajans-finans`, `/ajans-gelistir` komutları ve 8 ajan yüklü gelir.
+`/ajans`, `/ajans-rapor`, `/ajans-finans`, `/ajans-gelistir` komutları ve 9 ajan yüklü gelir.
 
-Gereksinimler: Python 3.10+, `ffmpeg`, Chrome/Chromium (veya Python Playwright).
+Gereksinimler: Python 3.10+, `ffmpeg`, Chrome/Chromium (veya Python Playwright). 3D/hareket işleri için
+Blender Python modülü: `python3 -m venv .venv-blender && .venv-blender/bin/pip install bpy` (~1 GB; CPU Cycles yeterli, `.gitignore`'da).
 
 ## Kullanım
 
@@ -107,7 +109,7 @@ içine yazar.
 ```
 plugins/sanal-reklam-ajansi/
   .claude-plugin/plugin.json
-  agents/        8 ajan
+  agents/        9 ajan
   commands/      /ajans, /ajans-rapor, /ajans-finans, /ajans-gelistir
   skills/reklam-ajansi/
     SKILL.md     koordinatör iş akışı

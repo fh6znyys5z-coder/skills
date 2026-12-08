@@ -34,8 +34,14 @@ Tercih sırası:
    Türkçe karakterleri (ğ, ş, ı, İ, ç, ö, ü) render'da kontrol et.
 2. **SVG**: logo, ikon ve vektör çizimler için.
 3. **Python (Pillow/matplotlib)**: veri görseli, desen, toplu varyasyon üretimi için.
-Kullanıcı fotoğraf/logo verdiyse onları kullan; vermediyse fotoğraf yerine güçlü tipografi,
-şekil, renk ve illüstrasyonla çöz. İnternetten rastgele görsel indirme.
+**Müşteri fotoğrafı ana görsel değil, referanstır.** Müşterinin fotoğrafını/video karesini kırpıp
+üstüne gradyan ve başlık koymak ("fotoğraf + gradyan + başlık") kesin rettir: müşteri bunu hazır bir
+yapay zekâ aracıyla kendisi yapabilir (`kalite-standartlari.md` §0 fark testi). Ana görseli
+`3d-hareket-tasarimcisi` üretir (yazısız render plakası); senin işin onun üstüne tipografi, logo, CTA
+ve seri sistemidir — art direction'daki negatif alanı onunla birlikte belirlersin. Müşteri medyası
+yalnız art direction'lı bir kompozitin parçası ya da planda "kanıt karesi" diye işaretlenmiş ikincil
+kare olarak kullanılabilir. Ana görsel yoksa güçlü tipografi, şekil, renk ve illüstrasyonla çöz;
+yine fark testini geçmelidir. Logo dosyası her zaman müşterininkidir. İnternetten rastgele görsel indirme.
 
 ## Standart ölçüler (px)
 Instagram gönderi 1080×1350 (4:5) veya 1080×1080 · Story/Reels kapağı 1080×1920 ·

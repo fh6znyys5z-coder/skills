@@ -17,7 +17,8 @@ Ajansın en değerli varlığı **hafızasıdır**: her proje bir öncekinden da
 | `strateji-arastirmaci` | Strateji & Trend Araştırmacısı | Pazar/rakip/hedef kitle analizi, kreatif konsept, trend ve araç raporu |
 | `marka-sesi-direktoru` | Kıdemli Kreatif Yazar / Marka Sesi Direktörü | Ses kılavuzu (ton, kelime hazinesi, yasaklar), büyük fikir, slogan/başlık sistemi, isim ve kod sistemleri |
 | `metin-yazari` | Metin Yazarı (Copywriter) | Ses kılavuzuna uyarak slogan varyantı, başlık, gönderi metni, CTA, video senaryosu, seslendirme metni |
-| `grafik-tasarimci` | Grafik Tasarımcı | Afiş, sosyal medya görseli, carousel, banner, kapak, logo taslağı (PNG/PDF/SVG) |
+| `3d-hareket-tasarimcisi` | CGI/3D ve Hareket Tasarımcısı | Müşteri medyasını referans alıp Blender (bpy, Cycles) ile ürün/mekân modelleme ve render: ana görsel (yazısız plaka), kahraman çekim, mekân görselleştirme, patlatılmış gösterim, kamera hareketli Reels görüntüsü |
+| `grafik-tasarimci` | Grafik Tasarımcı | Tipografi, yerleşim ve seri sistemi; afiş, sosyal medya görseli, carousel, banner, kapak, logo taslağı (PNG/PDF/SVG) |
 | `video-editoru` | Video Editörü | Kurgu, kesme, altyazı, müzik/ses, platform formatları (MP4), slayt-video |
 | `ai-video-uretmeni` | Yapay Zeka Video Üreticisi | Storyboard, çekim listesi, Sora/Veo/Kling/Runway vb. için prompt paketleri, API ile üretim (anahtar varsa) |
 | `finans-muduru` | Finans Müdürü (mali kontrolör) | Teklif fiyatı, proje maliyeti ve kârlılık, gelir-gider ve tahsilat kaydı, bütçe uyarıları, aylık finans raporu |
@@ -87,6 +88,16 @@ altındaysa üretime geçmeden kullanıcıya bildir. Ajansın kendi iç işlerin
 ## 3. Üretim
 
 Tipik sıra: **strateji → metin → (görsel ∥ video ∥ yapay zeka video)**.
+
+**Görsel işlerde ana görseli 3D/hareket tasarımcısı üretir (müşteri iki kez 1/5 verdikten sonra eklendi):**
+sıra **(strateji →) marka-sesi-direktoru / metin-yazari (fikir + başlık) → 3d-hareket-tasarimcisi (referans
+çözümleme → art direction → look-dev → müdür stil kilidi → render) → grafik-tasarimci (tipografi, yerleşim,
+seri sistemi; render'ın bıraktığı negatif alanda) → (Reels ise video-editoru) → müdür** olur.
+- Müşterinin fotoğraf/videosu **referanstır, ana görsel değildir.** "Fotoğraf + gradyan + başlık" şablonu
+  kesin rettir; müdür her incelemeye **fark testi** ile başlar (`kalite-standartlari.md` §0).
+- Kurulum: `3d-hareket-tasarimcisi` kendi talimatındaki venv'i (`.venv-blender`, `pip install bpy`) kurar;
+  CPU Cycles yavaştır — Reels için önce düşük çözünürlüklü animatik, onaydan sonra arka planda son render.
+- Basit metin-ağırlıklı işlerde (ör. duyuru, fiyat listesi) müdür planında gerekçesiyle 3D adımını atlayabilir.
 **Metin işlerinde önce marka sesi:** Yeni marka (marka dosyasında "Ses" bölümü yok), yeni kampanya,
 isim/kod sistemi ihtiyacı ya da müşterinin ton/slogan reddi ("bayağı", "jenerik", "bize yakışmıyor")
 durumunda sıra **strateji → marka-sesi-direktoru (`ses-kilavuzu.md`, `konsept.md`) → metin-yazari → …** olur.

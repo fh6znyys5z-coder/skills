@@ -3,11 +3,15 @@
 ## Güncel dönem hedefleri
 Dönem: 2026-12-07 → 2027-01-31 (gelişim döngüsü #1). Başlangıç verisi: 1 proje, müdür puanı 89,
 2 revizyon turu, ilk denemede onay %0, müşteri puanı 0 yanıt, finans kaydı 0.
+> **Revizyon 2026-12-08 (kalite krizi):** müdür 89 → müşteri 1/5 iki kez tekrarlandı. 1. hedef yeniden yazıldı;
+> "ilk denemede onay" kalibrasyon kırıkken yanlış şeyi optimize ediyordu. Kaynak: `projeler/2026-12-07-pixel-led-gorselleri/retrospektif-v4.md`.
 
-1. **İlk denemede onay oranı ≥ %50 ve ortalama revizyon ≤ 1,0** — 2027-01-31'e kadar tamamlanan
-   projelerde (`metrik_kaydet.py ozet`). Araç: grafik-tasarimci / metin-yazari / ajans-muduru
-   talimatlarındaki 2026-12-07 maddeleri (akış düzeni, karakter sınırı, render sonrası taşma kontrolü).
-   Taşma/çakışma kaynaklı kesin ret sayısı: 0.
+1. **Kalibrasyon: müdür–müşteri farkı ≤ 15 puan** (müşteri puanı ×20 ile müdür puanı arası) — 2027-01-31'e kadar
+   teslim edilen her projede. Araç: `kalite-standartlari.md` §0 fark testi (tavan 70), müdür ek talimatı 2026-12-08,
+   iki kapılı iç onay (stil kilidi → seri). PiXeL v5 müşteri puanı ≥ 4/5.
+   (Önceki 1. hedef "ilk denemede onay ≥ %50" destekleyici iş listesine indirildi; taşma kaynaklı kesin ret 0 kalır.)
+   **Yetenek:** `3d-hareket-tasarimcisi` ilk projesinde (PiXeL v5) look-dev'den seri render'a ölçülmüş render süreleriyle
+   çalışır; görsel işlerin ≥ %80'inde ana görsel ajans üretimi (fotoğraf + gradyan + başlık: 0).
 2. **Finans kayıtlarının başlaması** — 2026-12-21'e kadar `finans/fiyat-listesi.md` (en az tek
    seferlik işler tablosu) ve `finans/butce.md` (aylık gelir hedefi + sabit giderler) dolu;
    PiXeL LED işi için gelir kaydı girilmiş; 2027-01-31'e kadar teslim edilen projelerin %100'ünde

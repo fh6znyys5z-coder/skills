@@ -8,8 +8,10 @@ Koordinatör, müdürün planı yoksa bu akışları başlangıç noktası olara
 |---|---|---|
 | Slogan / reklam metni | metin-yazari → müdür | `metinler.md` |
 | Yeni marka/kampanya sesi, slogan sistemi, isim/kod, ton reddi sonrası | (strateji →) marka-sesi-direktoru → müdür → metin-yazari → müdür | `ses-kilavuzu.md`, `konsept.md`, `metinler.md` |
-| Tek sosyal medya görseli | metin-yazari → grafik-tasarimci (2 varyasyon) → müdür | PNG + metin |
-| Carousel (5–10 kare) | strateji → metin (kare kare akış) → grafik → müdür | PNG seti |
+| Tek sosyal medya görseli | metin-yazari → 3d-hareket-tasarimcisi (ana görsel, yazısız) → grafik-tasarimci (tipografi/yerleşim) → müdür (önce fark testi) | PNG + metin |
+| Carousel (5–10 kare) | strateji → metin (kare kare akış) → 3d-hareket-tasarimcisi (art direction → look-dev → müdür stil kilidi → seri render) → grafik (tipografi + seri sistemi) → müdür | PNG seti |
+| Müşteri fotoğraf/video verdiğinde | Medya **referanstır**: 3d-hareket-tasarimcisi ölçer (`3d-referans.md`) ve sahneyi yeniden kurar; ham fotoğraf + gradyan + başlık ana görsel olamaz (kalite-standartlari §0) | — |
+| Ürün/mekân 3D Reels | marka sesi/metin (fikir + ekran yazısı) → 3d-hareket-tasarimcisi (animatik → müdür → son render, kare kare → ffmpeg) → video-editoru (yazı, ses, format) → müdür | MP4 9:16 |
 | Kampanya paketi | strateji → marka-sesi-direktoru (yeni kampanya / kılavuz yoksa) → metin → (grafik ∥ video ∥ ai-video) → müdür | Görseller + video + metinler |
 | Reels/Shorts (kullanıcı videosu ile) | metin (senaryo + altyazı) → video-editoru → müdür | MP4 9:16 |
 | Reels/Shorts (görsellerden) | metin → grafik (kareler) → video-editoru (slayt) → müdür | MP4 9:16 |
