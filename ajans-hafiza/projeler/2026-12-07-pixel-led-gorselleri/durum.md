@@ -10,10 +10,10 @@ Son güncelleme: 2026-12-08. Oturum kesilirse yeni oturum buradan devam eder.
 ## Fotoğraf serisi (gorseller/v5/)
 | Kare | Durum | Sonraki adım |
 |---|---|---|
-| 01 | ONAY 86 → PX-01 | teslime hazır |
-| 04 | ONAY 86 → PX-03 | final yeniden bindirilmeli (yeni kod) |
-| 05 | inceleme-12: 84 REVİZYON → PX-04 | yarım kabin bloğu, bakış çizgileri y≤760, uret.py + qa TEMİZ |
-| 02 | inceleme-12: 80 REVİZYON → PX-02 | alt yarı doygunluk ≤0,45, sıcak piksel %2–4, sahne kenar ışığı + etek, konturlu truss |
+| 01 | ONAY 86 → PX-01 | TESLİM (inceleme-13) |
+| 04 | ONAY 86 → PX-03 | TESLİM (inceleme-13) |
+| 05 | inceleme-13: ONAY 86 → PX-04 | TESLİM |
+| 02 | inceleme-13: ONAY 85 → PX-02 | TESLİM (Reels son render şartı açıldı) |
 | 03 | 70 — SERİDEN ÇIKARILDI | — |
 
 Finaller: final/pixel-v5-0N.png (uret.py --arka-plan ile tipografi bindirilir), son/ plakalar, son/eski/ eski sürümler.
@@ -46,3 +46,6 @@ Finaller: final/pixel-v5-0N.png (uret.py --arka-plan ile tipografi bindirilir), 
 
 ## Reels bütçe kararı (inceleme-12)
 Hibrit onaylı: CGI yalnız f1–270 + taşmalı kare; 1080×1920 %100, 64 örnek (R2 48), pus yalnız R4; tavan 20 sa. Sıra: render-plani S= sahne_reels_v2.py → animatik V2 → V1 tur 2 → ölçüm → son render (02 ONAY sonrası). CPU sırası: 05 → 02 → animatik → ölçüm.
+
+## inceleme-13 (2026-12-08)
+Seri ONAY 86 (01 86, 02 85, 04 86, 05 86). Kullanıcı raporu: teslim-raporu.md. metrikler.csv'ye 86 işlendi, müşteri puanı bekleniyor. Sıradaki: Reels animatik V2 → V1 tur 2 → ölçüm → V2 → son render.

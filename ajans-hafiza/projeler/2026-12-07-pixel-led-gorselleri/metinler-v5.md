@@ -129,8 +129,8 @@ Hiçbir açıklamada ölçü, piksel aralığı, fiyat, süre, "7/24", "en", "ga
 |---|---|---|---|---|
 | PX-01 | Reklam ve içerik — PiXeL ekranlarında reklam + ajans içerik üretimi | `gorseller/v5/final/pixel-v5-01.png` | | |
 | PX-02 | Etkinlik kiralama — lansman/zirve için sahne LED ekranı | `gorseller/v5/final/pixel-v5-02.png` | | |
-| PX-03 | LED totem — tekerlekli, portatif karşılama totemi (eski PX-04) | `gorseller/v5/final/pixel-v5-04.png` (PX-03 basılarak yeniden üretilecek) | | |
-| PX-04 | Keşif ve kurulum — ücretsiz keşif, kurulum, teknik destek, 81 il randevulu (eski PX-05) | `gorseller/v5/final/pixel-v5-05.png` (PX-04 basılarak yeniden üretilecek) | | |
+| PX-03 | LED totem — tekerlekli, portatif karşılama totemi (eski PX-04) | `gorseller/v5/final/pixel-v5-04.png` | | |
+| PX-04 | Keşif ve kurulum — ücretsiz keşif, kurulum, teknik destek, 81 il randevulu (eski PX-05) | `gorseller/v5/final/pixel-v5-05.png` | | |
 | PX-05 | Reels "Pikselden sahneye" — sahne kiralama + satış (eski PX-06) | `gorseller/v5/reels/` son render (dosya adı editör teslimiyle girilir) | | |
 | — | ~~İşletmelere satış (03, malzeme panosu)~~ — inceleme-12: seriden çıkarıldı (70), arşiv | `gorseller/v5/final/pixel-v5-03.png` | | |
 
