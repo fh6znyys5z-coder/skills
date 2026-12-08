@@ -3,65 +3,20 @@
  "surum": 2,
  "sr": 48000,
  "tanim": {
-  "_not": "PiXeL Reels 'Pikselden sahneye' ses olayları V2 (inceleme-10 not 5). Katmanlı motor: gürültü tabanlı transient + kısa modal doku (T60 ≤ 20 ms) + gövde + doyurulmuş 120–400 Hz katmanı + sentetik oda. Örnek/kütüphane sesi yok. Kareler kurgu.md §5 ile aynı (kilitli): t = (f − 1) / 30.",
+  "_not": "PiXeL Reels PX-06 ses olayları V2 — kurgu-v2.md §4'e göre (kilitli kareler: f10, f31/39/47/55, f79, f106/121/136, f193, f196, f256–270, f271). Katmanlı motor (inceleme-10 not 5): gürültü transient + kısa modal doku + gövde + doyurulmuş 120–400 Hz + sentetik oda. Örnek/kütüphane sesi yok. Döngü: uğultu dairesel/periyodik, giriş 3 ms, çıkış 0.",
   "motor": "katmanli",
   "tohum": 6,
   "sure": 12.0,
+  "giris_ms": 0,
+  "cikis_ms": 0,
   "olaylar": [
    {
     "tur": "ugultu",
     "bas": 0,
     "son": 12,
     "frekans": 55,
+    "dongu": true,
     "kazanc_db": -22,
-    "zarf": [
-     [
-      0,
-      0
-     ],
-     [
-      0.25,
-      0.35
-     ],
-     [
-      1.9,
-      0.45
-     ],
-     [
-      2.3,
-      1.0
-     ],
-     [
-      5.4,
-      1.0
-     ],
-     [
-      6.2,
-      0.25
-     ],
-     [
-      6.5,
-      1.15
-     ],
-     [
-      8.5,
-      1.0
-     ],
-     [
-      9.0,
-      0.8
-     ],
-     [
-      11.5,
-      0.5
-     ],
-     [
-      12,
-      0
-     ]
-    ],
-    "vizilti": 0.12,
-    "hava": 0.18,
     "harmonikler": [
      0.3,
      0.34,
@@ -72,57 +27,178 @@
      0.035,
      0.025
     ],
-    "alt": 0.12
+    "alt": 0.12,
+    "vizilti": 0.12,
+    "hava": 0.18,
+    "zarf": [
+     [
+      0,
+      0.45
+     ],
+     [
+      1.9,
+      0.45
+     ],
+     [
+      2.3,
+      1.0
+     ],
+     [
+      5.5,
+      1.0
+     ],
+     [
+      6.17,
+      0.5
+     ],
+     [
+      6.47,
+      0.5
+     ],
+     [
+      6.5,
+      1.6
+     ],
+     [
+      8.5,
+      1.0
+     ],
+     [
+      9.0,
+      0.8
+     ],
+     [
+      11.0,
+      0.6
+     ],
+     [
+      12,
+      0.45
+     ]
+    ],
+    "_not": "kurgu-v2 §4: f1'de giriş yok, f360 = f1 seviyesi; f187–195 −6 dB; f196 +4 dB"
    },
    {
     "tur": "tik",
     "t": 0.3,
     "ton": 3200,
     "kazanc_db": -25,
-    "etiket": "kanca",
-    "_kare": 10,
     "govde": 1.5,
-    "sert": 0.6
+    "sert": 0.6,
+    "etiket": "kanca",
+    "_kare": 10
    },
    {
     "tur": "tik",
     "t": 1.0,
     "ton": 4200,
     "kazanc_db": -29,
-    "pan": -0.3,
     "govde": 0.9,
+    "pan": -0.3,
     "_kare": 31
+   },
+   {
+    "tur": "tik",
+    "t": 1.067,
+    "ton": 4400,
+    "kazanc_db": -29,
+    "govde": 0.9,
+    "pan": 0.3,
+    "_kare": 33
    },
    {
     "tur": "tik",
     "t": 1.267,
     "ton": 3900,
     "kazanc_db": -29,
-    "pan": 0.3,
     "govde": 0.9,
+    "pan": 0.3,
     "_kare": 39
    },
    {
     "tur": "tik",
-    "t": 1.533,
-    "ton": 4500,
+    "t": 1.333,
+    "ton": 4100,
     "kazanc_db": -29,
-    "pan": -0.2,
     "govde": 0.9,
+    "pan": -0.3,
+    "_kare": 41
+   },
+   {
+    "tur": "tik",
+    "t": 1.533,
+    "ton": 4300,
+    "kazanc_db": -31,
+    "govde": 0.7,
+    "pan": -0.5,
     "_kare": 47
    },
    {
     "tur": "tik",
-    "t": 1.8,
-    "ton": 4100,
-    "kazanc_db": -29,
+    "t": 1.567,
+    "ton": 4500,
+    "kazanc_db": -31,
+    "govde": 0.7,
+    "pan": 0.5,
+    "_kare": 48
+   },
+   {
+    "tur": "tik",
+    "t": 1.6,
+    "ton": 4700,
+    "kazanc_db": -31,
+    "govde": 0.7,
+    "pan": -0.2,
+    "_kare": 49
+   },
+   {
+    "tur": "tik",
+    "t": 1.633,
+    "ton": 4900,
+    "kazanc_db": -31,
+    "govde": 0.7,
     "pan": 0.2,
-    "govde": 0.9,
+    "_kare": 50
+   },
+   {
+    "tur": "tik",
+    "t": 1.8,
+    "ton": 4300,
+    "kazanc_db": -31,
+    "govde": 0.7,
+    "pan": -0.5,
     "_kare": 55
    },
    {
+    "tur": "tik",
+    "t": 1.833,
+    "ton": 4500,
+    "kazanc_db": -31,
+    "govde": 0.7,
+    "pan": 0.5,
+    "_kare": 56
+   },
+   {
+    "tur": "tik",
+    "t": 1.867,
+    "ton": 4700,
+    "kazanc_db": -31,
+    "govde": 0.7,
+    "pan": -0.2,
+    "_kare": 57
+   },
+   {
+    "tur": "tik",
+    "t": 1.9,
+    "ton": 4900,
+    "kazanc_db": -31,
+    "govde": 0.7,
+    "pan": 0.2,
+    "_kare": 58
+   },
+   {
     "tur": "whoosh",
-    "t": 1.75,
+    "t": 1.733,
     "sure": 1.2,
     "yon": "yukari",
     "kazanc_db": -19,
@@ -131,10 +207,11 @@
    {
     "tur": "nabiz",
     "bas": 2.0,
-    "son": 5.4,
+    "son": 4.4,
     "bpm": 60,
     "frekans": 46,
-    "kazanc_db": -28
+    "kazanc_db": -28,
+    "_not": "f61/91/121"
    },
    {
     "tur": "kilit",
@@ -168,14 +245,14 @@
     "tur": "kilit",
     "t": 4.067,
     "kazanc_db": -21,
-    "pan": 0.4,
+    "pan": -0.4,
     "_kare": 123
    },
    {
     "tur": "kilit",
     "t": 4.133,
     "kazanc_db": -21,
-    "pan": -0.4,
+    "pan": 0.4,
     "_kare": 125
    },
    {
@@ -200,9 +277,39 @@
     "_kare": 140
    },
    {
+    "tur": "hava",
+    "bas": 4.0,
+    "son": 6.3,
+    "kazanc_db": -20,
+    "zarf": [
+     [
+      4.0,
+      0
+     ],
+     [
+      4.4,
+      0.35
+     ],
+     [
+      5.5,
+      1.0
+     ],
+     [
+      6.17,
+      0.06
+     ],
+     [
+      6.3,
+      0
+     ]
+    ],
+    "etiket": "salon-havasi",
+    "_not": "f121–166 yükselir, f166–186 söner"
+   },
+   {
     "tur": "dusus",
     "t": 5.5,
-    "sure": 0.7,
+    "sure": 0.667,
     "f1": 220,
     "f2": 55,
     "role": true,
@@ -212,7 +319,7 @@
    },
    {
     "tur": "whoosh",
-    "t": 5.97,
+    "t": 5.967,
     "sure": 0.6,
     "yon": "yukari",
     "f1": 200,
@@ -226,15 +333,15 @@
     "sure": 2.8,
     "kok": 220,
     "pad_db": -5,
-    "kazanc_db": -8,
-    "etiket": "doruk",
-    "_kare": 196,
     "atak": 0.06,
+    "hava": 0.3,
     "alt": 0.45,
     "harmonik": 1.0,
     "catlama": 1.5,
-    "hava": 0.3,
-    "elektrik": 1.6
+    "elektrik": 1.6,
+    "kazanc_db": -8,
+    "etiket": "doruk",
+    "_kare": 196
    },
    {
     "tur": "nabiz",
@@ -249,7 +356,8 @@
     "t": 8.4,
     "sure": 0.6,
     "yon": "asagi",
-    "kazanc_db": -20
+    "kazanc_db": -20,
+    "_not": "f253–271"
    },
    {
     "tur": "serpinti",
@@ -263,9 +371,23 @@
     "tur": "vurgu",
     "t": 9.0,
     "kazanc_db": -10,
+    "tap": 0.5,
     "etiket": "son-kart",
     "_kare": 271,
-    "tap": 0.5
+    "_not": "kart tık + alçak darbe (tap + doyurulmuş sub)"
+   },
+   {
+    "tur": "whoosh",
+    "t": 11.5,
+    "sure": 0.45,
+    "yon": "yukari",
+    "f1": 300,
+    "f2": 5000,
+    "kazanc_db": -20,
+    "etiket": "dongu",
+    "_not": "içeri çekiş, tepe f358 (11,9 sn), 11,95 sn'de söner → son 50 ms yalnız uğultu (dikişsiz döngü)",
+    "tepe": 0.89,
+    "oda": 0.0
    }
   ]
  }

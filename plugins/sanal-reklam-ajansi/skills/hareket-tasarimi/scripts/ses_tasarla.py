@@ -30,6 +30,9 @@ Olay türleri (tüm zamanlar saniye; "kazanc_db" her olayda isteğe bağlı):
   Yalnız katmanlı motorda:
   acilis    t, sure=2.8, kok=220, pad_db=-7     ekran açılışı/doruk: darbe + tarama zip + yükselen hava + pad
   vurgu     t, on=0.18, tap=0.9, alt=0.55       son kart: önden şişen hava + yumuşak tap + gövde (zil yok)
+  hava      bas, son, zarf, oda_rt60=1.6        salon havası / oda tonu (pembe gürültü + salon yansıması)
+  ugultu    ... dongu=true                      döngülü Reels: periyodik bileşenler, dairesel gürültü → dikişsiz
+  Üst düzey "giris_ms" (10) / "cikis_ms" (30): döngülü izde 3 / 0.
   Ölçüm için olaylara "etiket": "kanca" / "doruk" verin (rapor doruk − kanca farkını yazar).
 """
 import argparse
@@ -314,7 +317,7 @@ def _biquad_H(tur, f0, Q, w):
 _BUTTER_Q = {2: [0.7071], 4: [0.5412, 1.3066], 6: [0.5176, 0.7071, 1.9319]}
 
 
-def suz(x, *filtreler, kuyruk=0.0):
+def suz(x, *filtreler, kuyruk=0.0, dairesel=False):
     """Nedensel IIR süzgeç zincirini FFT'de uygular (biquad'ın gerçek karmaşık yanıtı).
     filtreler: ("hp"|"lp", f, derece) Butterworth ya da ("bp", f, Q). kuyruk sn: sona sıfır ekler."""
     np = _np()
@@ -323,7 +326,7 @@ def suz(x, *filtreler, kuyruk=0.0):
     if tek:
         x = x[:, None]
     n = x.shape[0] + int(kuyruk * SR)
-    nfft = 1 << int(math.ceil(math.log2(n + SR // 4)))
+    nfft = x.shape[0] if dairesel else 1 << int(math.ceil(math.log2(n + SR // 4)))
     w = 2 * math.pi * np.fft.rfftfreq(nfft)
     H = np.ones_like(w, dtype=complex)
     for tur, f0, p in filtreler:
@@ -333,17 +336,17 @@ def suz(x, *filtreler, kuyruk=0.0):
             for q in _BUTTER_Q[int(p)]:
                 H *= _biquad_H(tur, f0, q, w)
     X = np.fft.rfft(x, nfft, axis=0)
-    y = np.fft.irfft(X * H[:, None], nfft, axis=0)[:n]
+    y = np.fft.irfft(X * H[:, None], nfft, axis=0)[:n]   # dairesel: döngüde dikişsiz (süzgeç kuyruğu başa sarar)
     return y[:, 0] if tek else y
 
 
-def _gurultu(n, renk="beyaz", tohum=0):
+def _gurultu(n, renk="beyaz", tohum=0, dairesel=False):
     np = _np()
     r = np.random.default_rng(tohum)
     x = r.standard_normal(n)
     if renk == "beyaz":
         return x
-    nfft = 1 << int(math.ceil(math.log2(max(n, 2))))
+    nfft = n if dairesel else 1 << int(math.ceil(math.log2(max(n, 2))))   # dairesel: n'de periyodik
     X = np.fft.rfft(x, nfft)
     f = np.fft.rfftfreq(nfft, 1 / SR)
     f[0] = f[1]
@@ -438,10 +441,10 @@ def _oda_ir(rt60=0.35, sure=None, tohum=0, lp=6000.0, on_gecikme=0.006):
     for k in range(2):
         kuyruk = r.standard_normal(n) * np.exp(-6.91 * t / rt60)
         kuyruk[: int(on_gecikme * SR)] = 0
-        for _ in range(24):                                   # erken yansımalar: yoğun ve kısa
+        for _ in range(64):                                   # erken yansımalar: yoğun ve kısa
             i = int(r.uniform(on_gecikme, on_gecikme + 0.035) * SR)  # gürültü taneleri (tek dürtü
             g = r.standard_normal(24) * np.hanning(24)               # taraması 'tarak' rengi verir)
-            kuyruk[i:i + 24] += 0.35 * g[: len(kuyruk[i:i + 24])]
+            kuyruk[i:i + 24] += 0.2 * g[: len(kuyruk[i:i + 24])]
         ir[:, k] = kuyruk
     ir = suz(ir, ("lp", lp, 2), ("hp", 120, 2))
     return ir / np.sqrt(np.sum(ir ** 2) / 2)
@@ -494,14 +497,15 @@ class Katmanli:
 
     def _tohum(self, o, ek=0):
         self.sayac += 1
-        return int(o.get("tohum", self.kok * 1000 + self.sayac * 17)) + ek
+        self._son = int(o.get("tohum") if o.get("tohum") is not None else self.kok * 1000 + self.sayac * 17) + ek
+        return self._son
 
     def ekle(self, ad, bas, x, o, normalize=True):
         np = _np()
         if normalize:
             x = _norm(x, 0.9)
         x = x * 10 ** (float(o.get("kazanc_db", -6)) / 20)
-        self.parcalar.append((ad, float(bas), np.asarray(x, dtype=np.float64), o))
+        self.parcalar.append((ad, float(bas), np.asarray(x, dtype=np.float64), dict(o, _tohum=self._son)))
 
     # --- yapı taşları (olaylar arasında paylaşılır) ----------------------------------------
     def _mekanik_tik(self, s, ton=3200.0, n=None, govde=1.0, metal=1.0, sert=1.0):
@@ -567,8 +571,8 @@ class Katmanli:
         tt = _zaman(n)
         thud = _doyur(np.sin(2 * math.pi * np.cumsum(85 + 45 * np.exp(-tt / 0.01)) / SR) * _zarf(n, 0.001, 0.012), 2.5)
         snap1 = suz(_gurultu(n, "beyaz", s + 1) * _zarf(n, 0.0002, 0.0015), ("hp", 1000, 2), ("lp", 6000, 2))
-        kasa = _moddlar(n, [740, 1270, 1960], 0.018, [0.6, 0.4, 0.3], tohum=s + 2)
-        govde = 1.0 * _norm(g1) + 0.6 * _norm(thud) + 0.5 * _norm(snap1) + 0.22 * _norm(kasa)
+        kasa = _moddlar(n, [740, 1270, 1960], 0.012, [0.6, 0.4, 0.3], tohum=s + 2)
+        govde = 1.0 * _norm(g1) + 0.6 * _norm(thud) + 0.5 * _norm(snap1) + 0.14 * _norm(kasa)
         # mandal: sert metal klik + kısa metalik modlar + küçük tıkırtı
         mandal = np.zeros(n)
         i0 = int(m * SR)
@@ -695,7 +699,7 @@ class Katmanli:
         yukari = o.get("yon", "yukari") == "yukari"
         f1 = float(o.get("f1", 250 if yukari else 5000))
         f2 = float(o.get("f2", 5000 if yukari else 250))
-        tepe = 0.72 if yukari else 0.3
+        tepe = float(o.get("tepe", 0.72 if yukari else 0.3))   # tepe anı = t + tepe × sure
         a = math.log(0.5) / math.log(tepe)
         n = int(d * SR)
         t = _zaman(n)
@@ -769,21 +773,45 @@ class Katmanli:
         f = float(o.get("frekans", 55))
         n = int((son - bas) * SR)
         t = _zaman(n)
+        dg = bool(o.get("dongu", False))      # döngü: tüm bileşenler süre içinde tam periyot → f_son = f_ilk, dikişsiz
+        if dg:
+            per = son - bas
+            f = round(f * per) / per
+        det_r = (round(0.35 * (son - bas)) / (son - bas)) if dg else 0.35
+        lfo = (round(0.23 * (son - bas)) / (son - bas)) if dg else 0.23
         g = [float(v) for v in o.get("harmonikler", [0.5, 0.30, 0.15, 0.08, 0.06, 0.04, 0.03, 0.02])]
         st = np.zeros((n, 2))
-        for ch, (det, fz) in enumerate(((0.0, 0.0), (0.35, 1.1))):
+        for ch, (det, fz) in enumerate(((0.0, 0.0), (det_r, 1.1))):
             h = sum(gg * np.sin(2 * math.pi * (k + 1) * (f + det) * t + fz * k) for k, gg in enumerate(g))
-            h *= 0.86 + 0.14 * np.sin(2 * math.pi * 0.23 * t + fz)
+            h *= 0.86 + 0.14 * np.sin(2 * math.pi * lfo * t + fz)
             vz = sum(np.sin(2 * math.pi * k * f * t + k * fz) / k for k in (3, 5, 7, 9, 11))
-            vz = suz(vz, ("hp", 150, 2), ("lp", 700, 2))
-            hava = suz(_gurultu(n, "pembe", s + ch), ("lp", 1800, 2), ("hp", 120, 2))
-            alt = suz(_gurultu(n, "kahverengi", s + 4 + ch), ("lp", 260, 2), ("hp", 30, 2))
+            vz = suz(vz, ("hp", 150, 2), ("lp", 700, 2), dairesel=dg)
+            hava = suz(_gurultu(n, "pembe", s + ch, dg), ("lp", 1800, 2), ("hp", 120, 2), dairesel=dg)
+            alt = suz(_gurultu(n, "kahverengi", s + 4 + ch, dg), ("lp", 260, 2), ("hp", 30, 2), dairesel=dg)
             st[:, ch] = (_norm(h) + float(o.get("vizilti", 0.05)) * _norm(vz)
                          + float(o.get("hava", 0.10)) * _norm(hava) + float(o.get("alt", 0.25)) * _norm(alt))
         zarf = o.get("zarf", [[bas, 1], [son, 1]])
         zn = sorted([[float(a) - bas, float(b)] for a, b in zarf])
         e = np.interp(t, [z[0] for z in zn], [z[1] for z in zn])
         self.ekle("ugultu", bas, st * e[:, None], o)
+
+    def hava(self, o):
+        """Salon havası / oda tonu: pembe gürültü (150 Hz–6 kHz, 1 kHz civarı hafif tepe) + uzun salon
+        yansıması; zarf mutlak zaman [[t, kazanç], ...]. Telefonda duyulan, tonal olmayan 'büyük oda' hissi."""
+        np = _np()
+        s = self._tohum(o)
+        bas, son = float(o["bas"]), float(o["son"])
+        n = int((son - bas) * SR)
+        t = _zaman(n)
+        st = np.zeros((n, 2))
+        for ch in range(2):
+            g = _gurultu(n, "pembe", s + ch)
+            st[:, ch] = _norm(suz(g, ("hp", 150, 2), ("lp", float(o.get("lp", 6000)), 2))) \
+                + 0.35 * _norm(suz(_gurultu(n, "beyaz", s + 5 + ch), ("bp", float(o.get("tepe_hz", 1100)), 0.7)))
+        zarf = o.get("zarf", [[bas, 1], [son, 1]])
+        zn = sorted([[float(a) - bas, float(b)] for a, b in zarf])
+        st *= np.interp(t, [z[0] for z in zn], [z[1] for z in zn])[:, None]
+        self.ekle("hava", bas, _islak(st, float(o.get("oda_rt60", 1.6)), float(o.get("oda", 0.35)), s, lp=5000), o)
 
     def serpinti(self, o):
         rnd = random.Random(o.get("tohum", 1))
@@ -930,6 +958,10 @@ def rapor_uret(wav, tanim, hp=300.0, parcalar=None, cikti_json=None, cikti_md=No
     lufs, tp, lra = olcum(str(wav))
     sonuc = {"dosya": str(wav), "lufs": round(lufs, 2), "dbtp": round(tp, 2), "lra": round(lra, 2),
              "telefon_hp_hz": hp, "olaylar": []}
+    k50 = int(0.05 * SR)
+    ilk, son_ = _db(np.sqrt(np.mean(mono[:k50] ** 2))), _db(np.sqrt(np.mean(mono[-k50:] ** 2)))
+    sonuc["dongu"] = {"ilk_50ms_db": round(ilk, 1), "son_50ms_db": round(son_, 1), "fark_db": round(son_ - ilk, 1),
+                      "dikis_sicrama_db": round(_db(abs(mono[0] - mono[-1]) + 1e-9) - _db(np.sqrt(np.mean(mono ** 2))), 1)}
     Xf = np.abs(np.fft.rfft(mono)) ** 2
     ff = np.fft.rfftfreq(len(mono), 1 / SR)
     sonuc["enerji_150hz_alti_yuzde"] = round(100 * Xf[ff < 150].sum() / Xf.sum(), 1)
@@ -988,10 +1020,15 @@ def rapor_uret(wav, tanim, hp=300.0, parcalar=None, cikti_json=None, cikti_md=No
     if parcalar:
         cin = []
         for ad, bas, arr, o in parcalar:
-            if o.get("_ic"):
+            if o.get("_ic") or ad not in Katmanli.TRANSIENT + ("tik",):
                 continue
-            onset = float(o.get("t", bas)) - bas
-            ms, duz = _tonal_cinlama(arr.mean(1), onset)
+            # kaynak sesi ölçülür: aynı tohumla odasız yeniden üretilir. Oda kuyruğu dağınık gürültüdür; 21 ms
+            # pencerede rastgele dar tepeler gösterir ve çınlama gibi sayılırdı (ölçüm yanılgısı, ses değil).
+            km = Katmanli()
+            getattr(km, o["tur"] if o.get("tur") in Katmanli.TRANSIENT else ad)(dict(o, tohum=o["_tohum"], oda=0.0, kazanc_db=0))
+            _, bas2, arr2, _ = km.parcalar[0]
+            onset = float(o.get("t", bas2)) - bas2
+            ms, duz = _tonal_cinlama(arr2.mean(1), onset)
             cin.append({"olay": ad, "t": round(float(o.get("t", bas)), 3), "cinlama_ms_500hz_ustu": round(ms, 1),
                         "tonal_pay": round(duz, 3)})
         sonuc["tonal_cinlama"] = cin
@@ -1005,7 +1042,9 @@ def rapor_uret(wav, tanim, hp=300.0, parcalar=None, cikti_json=None, cikti_md=No
 def _rapor_md(s):
     L = [f"# Ses ölçüm raporu · `{Path(s['dosya']).name}`", "",
          f"- Entegre: **{s['lufs']} LUFS** · gerçek tepe **{s['dbtp']} dBTP** · LRA {s['lra']} LU",
-         f"- Toplam enerjinin 150 Hz altındaki payı: **%{s['enerji_150hz_alti_yuzde']}**"]
+         f"- Toplam enerjinin 150 Hz altındaki payı: **%{s['enerji_150hz_alti_yuzde']}**",
+         f"- Döngü dikişi: son 50 ms {s['dongu']['son_50ms_db']} dB · ilk 50 ms {s['dongu']['ilk_50ms_db']} dB · "
+         f"**fark {s['dongu']['fark_db']:+} dB** · son→ilk örnek sıçraması, iz RMS'ine göre {s['dongu']['dikis_sicrama_db']} dB"]
     for k in [k for k in s if k.startswith("telefon_") and isinstance(s[k], dict)]:
         v = s[k]
         L.append(f"- {k.replace('telefon_', 'Telefon simülasyonu HP ')} Hz: en yüksek 50 ms RMS "
@@ -1022,7 +1061,7 @@ def _rapor_md(s):
         L.append(f"| {o['t']:.3f} | {o['kare']:g} | {o['tur']} | {o['etiket']} | {o['tel_tepe_db']} | "
                  f"{o['tel_rms50_db']} | {o['tel_rms400_db']} | {o['marj_db']:+} | {o['alt150_yuzde']} |")
     if s.get("tonal_cinlama"):
-        L += ["", "## Tonal çınlama (olay tek başına, 500 Hz–12 kHz, −30 dB eşik)", "",
+        L += ["", "## Tonal çınlama (transient olay tek başına, kaynak = aynı tohum, odasız; 500 Hz–12 kHz, −30 dB eşik)", "",
               "| olay | t | çınlama ms (0 = algılanmadı) | tonal pay |", "|---|---|---|---|"]
         for c in s["tonal_cinlama"]:
             L.append(f"| {c['olay']} | {c['t']} | {c['cinlama_ms_500hz_ustu']} | {c['tonal_pay']} |")
@@ -1068,9 +1107,12 @@ def uret(tanim, cikti, lufs, tp, dalga=None, rapor=None, telefon_hp=300.0):
             mix = km.karistir(sure)
             if ff_olaylar:
                 mix += _wav_oku(ham)[: len(mix)]
-            nf_i, nf_o = int(0.01 * SR), int(0.03 * SR)
-            mix[:nf_i] *= np.linspace(0, 1, nf_i)[:, None]
-            mix[-nf_o:] *= np.linspace(1, 0, nf_o)[:, None]
+            nf_i = int(float(tanim.get("giris_ms", 10)) / 1000 * SR)   # döngülü iz: giris_ms ≤ 5, cikis_ms 0
+            nf_o = int(float(tanim.get("cikis_ms", 30)) / 1000 * SR)
+            if nf_i:
+                mix[:nf_i] *= np.linspace(0, 1, nf_i)[:, None]
+            if nf_o:
+                mix[-nf_o:] *= np.linspace(1, 0, nf_o)[:, None]
             if tanim.get("kirpici", True):
                 mix = _yumusak_kirp(mix, lufs, gecici)
             _wav_yaz(ham, mix)

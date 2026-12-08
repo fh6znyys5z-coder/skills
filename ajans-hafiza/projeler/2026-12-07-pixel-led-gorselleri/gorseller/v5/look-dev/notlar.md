@@ -123,3 +123,41 @@ Süre tahmini (540'ta 64 örnek ölçümünden ×4 piksel, ×3 örnek): 01 ≈ 1
 - 02: platform eteği ve truss silueti 1080'de çok zayıf okunuyor; pus ekran altını yumuşatıyor. Masalar dikdörtgen sınıf düzeninde, ön masalar hâlâ blok hissi veriyor.
 - 01: 120 px halkada ham mavi kanal arka planın 1,4×'i (B−R fazlasıyla ölçülebilir, ham ölçütte 2× karşılanmadı).
 - 05: maket genişliği yaklaşık %76 (hedef ≥%78), sağ kesit kırpık.
+
+---
+## inceleme-9 revizyonu (05, 02) — 2026-12-08
+Eski plakalar `son/eski/` altında (`*-inceleme8.png`).
+
+**05**
+- Kamera: `aci=20 azimut=25 mesafe=2.2 hx=-0.18 kaydir=0.11`. Seçenek (a) uygulandı: sağ kesit tamamen kadraj dışında, çatı tam kapalı, mavi boşluk kalktı.
+- **Sapma:** bakış açısı 28–30° yerine 20°. Bu açı olmadan maket ≥%82 iken başlık ve alt ray rezervleri aynı anda temiz kalmıyordu.
+- Taban sola uzatıldı (0,74 m), sokak 3 cm. Maket genişliği yaklaşık %91, ekran yaklaşık 400 px.
+- Fasetli ağaç topları kaldırıldı. Yerlerine tel gövde, tel dallar ve displace edilmiş pürüzlü sünger taç (4 ağaç) geldi.
+- Boş kabin yuvaları kadife siyah. Patlak kabinlerde modül eki ve doku var (maske açık, ek_gen 3).
+- İçerikteki mavi köşe parıltısı 0,5'ten 0,22'ye indi.
+- KK:
+  - siyah noktası #06070C
+  - üst ray p99 %0,2 · başlık p99 %0,4 · alt ray p99 %1,0
+  - en parlak nokta ekranda
+- Render 108 + 250 sn (192 örnek).
+- Kırpımlar: `son/kirpim/kirpim-05-*.png`, `telefon-05-390.png`.
+
+**02**
+- Kamera 3,6 m ileri (y −13,9), 1,8 m yükseklik, odak ekranda.
+- **f/2.0 yerine f/1.4:** 28 mm f/2'de 1,3–2 m'deki mum bokeh'i hesapla yalnız 5–10 px çıkıyor, Ø25–40 px optik olarak mümkün değil.
+  - f/1.4'te ön sıra siluet hâline geliyor; mum diskleri 1080'de yaklaşık 15 px.
+  - Ø25–40 px için 35–50 mm ya da kameraya <1 m mesafede bir ön plan gerekir. Karar müdürün.
+- En yakın sıra ekran takviyesinden ve şaftlardan hariç tutuldu (light linking). Masa başına 3 tealight.
+- Örtü sheen 1,0'dan 0,35'e indi (ekranı ayna gibi yansıtmıyor).
+- Takviye ışığı neredeyse nötr. Şaftlar ekran bölgesinin renginde: mavi / camgöbeği / mor.
+- İçerik dalgası %64 camgöbeği + mor (ton ölçümü).
+- Sahne:
+  - Platform 80 cm, önünde 4 m boş pist (platform sandalyelerin üstünden okunuyor).
+  - Platformda alüminyum burun profili ve sönük `#3D8EFF` basamak ışığı şeridi.
+  - Truss'a üstten 3 kontur spotu.
+- Pus 0,0028.
+- 540 KK:
+  - en parlak nokta ekranda · siyah #06070D
+  - üst ray p99 %3,5 (#3D8EFF 3,8:1)
+  - başlık p99 %22 (beyaz 3,9:1; masa uçları). **Başlıkta mavi kullanılmasın.**
+- **Hâlâ zayıf:** salon tonu camgöbeği ağırlıklı. Truss yalnız pus içindeki 3 ışık noktası olarak okunuyor, boru detayı seçilmiyor.

@@ -24,7 +24,7 @@ KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = px.arg({"x": 540, "y": 675, "ornek": 48, "cikti": f"{KOK}/deneme/02.png", "blend": "",
             "isik": "A", "poz": 0.0, "sis": 0.0028, "ekran": 2.2, "takviye": 130.0,
             "kove": 0.0, "aplik": 1.2, "mm": 28.0, "cam_z": 1.8, "cam_y": -13.9, "fstop": 1.4, "ust_tan": 0.54,
-            "kontur": 150.0, "mum_adet": 3,
+            "kontur": 400.0, "mum_adet": 3,
             "saft": 90.0, "mum": 1, "avize": 0, "bolge": "", "tohum": 3})
 # inceleme-8 revizyonu: kamera 4,5 m ileri (ön iki sıra kadraj dışı), f/2.8 odak ekranda; yere değen
 # örtü etekleri, banket sandalye silueti, masada tealight; pus 0.0035 + ekran yönünden alçak şaft
@@ -260,7 +260,7 @@ px.kutu("sahne_burun", (12.0, 0.035, 0.03), (0, Y_SAHNE - 2.6, PLATFORM - 0.03),
 px.kutu("sahne_serit", (12.0, 0.006, 0.008), (0, Y_SAHNE - 2.62, PLATFORM - 0.042),
         mat=px.mat_emisyon("serit", "#3D8EFF", 3.0), pah=0, taban=True)
 if A["kontur"] > 0:
-    for n_, sx in enumerate((-EW / 2 - 1.2, 0.0, EW / 2 + 1.2)):
+    for n_, sx in enumerate((-EW / 2 + 0.6, 0.0, EW / 2 - 0.6)):
         o = px.spot(f"truss_kontur_{n_}", (sx, Y_SAHNE - 0.05, TAVAN - 0.08), (sx, Y_SAHNE - 1.6, TZ - 0.4),
                     guc=A["kontur"], aci=28, yumusak=0.6, r=0.1, k=7000)
         o.visible_glossy = True

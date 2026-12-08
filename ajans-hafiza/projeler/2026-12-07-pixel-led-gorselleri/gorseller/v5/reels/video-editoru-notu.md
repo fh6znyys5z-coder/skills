@@ -1,0 +1,92 @@
+# Video Editörü notu: Reels PX-06, ses V2 ve yazı katmanı V2 · 2026-12-08
+
+> Girdi: `inceleme-10-reels-animatik.md` (not 5 ses, not 6 yazı), **`kurgu-v2.md` (§2d, §3, §4; bu dosya kurgu.md'nin yerine geçer)**, inceleme-7 (beyan, T2 bandı, CTA), karar.md, markalar/pixel.md, v5 final tipografi (`gorseller/v5/final/kaynak/html`).
+> Durum: ses ve yazı katmanları hazır. **Animatik V2 bindirmesi 3D animatik V2 kareleri gelince yapılacak** (koordinatör kararı). Komut aşağıda.
+
+## 1. Ses (not 5): `ses/`
+| Dosya | İçerik |
+|---|---|
+| `pixel-reels-ses-v2.wav` | yeni iz, 48 kHz / 24 bit, 12,000 sn |
+| `pixel-reels-olaylar-v2.json` | olay listesi, kurgu-v2 §4'e göre (`_kare` alanı her olayın karesi) |
+| `pixel-reels-ses-v2-olcum.md` / `.json` | ölçüm raporu (telefon simülasyonu, olay tablosu, tonal çınlama, döngü dikişi) |
+| `pixel-reels-ses-v1-olcum.md` | eski izin aynı ölçümle karşılaştırması |
+| `pixel-reels-ses-spektrum-v1-v2.png` | spektrogram, üstte v1, altta v2 |
+| `pixel-reels-ses-v2-dalga.png`, `.tarif.json` | dalga görseli ve tekrar üretim tarifi |
+
+**Lisanslı SFX:** bu ortamda erişilebilir, lisansı belgeli bir kütüphane yok. inceleme-10'daki yedek yol uygulandı, yani tamamen sentetik orijinal ses. Örnek, loop ya da kütüphane sesi yok. Instagram'da "orijinal ses" olarak yayınlanır.
+
+**Yöntem:** `hareket-tasarimi/scripts/ses_tasarla.py` içine yeni bir **katmanlı motor** eklendi (`"motor": "katmanli"`). Olay reçeteleri şöyle:
+- tık: 2–4 ms bant geçiren gürültü patlaması, kenar "snap"i, T60 6–12 ms modal doku ve gövde
+- kilit: gövde transienti, 30 ms sonra mandal (metal modlar T60 ≤ 14 ms)
+- doruk `acilis`: çatlama, perde düşüşlü sub, doyurulmuş 120–400 Hz katmanı, elektrik çıtırtısı, tarama zip'i, yükselen hava, pad. Pad detune edilmiş harmoniklerden ve gürültü nefesinden oluşur, tremolo yok
+- son kart `vurgu`: önden şişen hava, yumuşak tap, gövde ve doyurulmuş sub. kurgu-v2'deki "kart tık + alçak darbe" bu olayla karşılandı
+- salon havası `hava`: kurgu-v2'de f121–186 arasına eklenen olay
+- uğultu: `dongu: true` ile periyodik bileşenler ve dairesel gürültüden kurulur, böylece döngü dikişsiz olur
+
+| Ölçüt (inceleme-10 not 5 + kurgu-v2 §4) | v1 | **v2** |
+|---|---|---|
+| Entegre / gerçek tepe | −14,1 LUFS / −2,0 dBTP | **−14,2 LUFS / −1,6 dBTP** ✓ (≤ −1,5) |
+| Telefon simülasyonunda en yüksek an (HP 200 ve 300 Hz) | 0,33 sn (kanca) | **6,64–6,78 sn = f200–204, doruk** ✓ |
+| Doruk − kanca, HP 200 Hz (tepe / 50 ms / 400 ms) | −9,4 / −7,8 / −2,1 dB | **+9,3 / +15,2 / +18,9 dB** ✓ (≥ 6) |
+| Doruk − kanca, HP 300 Hz | −11,6 / −12,9 / −5,0 dB | **+9,8 / +15,2 / +20,7 dB** ✓ |
+| Enerjinin 150 Hz altındaki payı (toplam / doruk penceresi) | %89 / %97 | **%50 / %36** |
+| Tonal çınlama (transient olaylarda, > 20 ms) | v1 tık sinüsü ≈ 45 ms (aynı ölçümle) | **hiçbirinde yok** ✓ |
+| Her olayın telefonda maskeleme marjı | — | **+3,3 … +23 dB** (en düşük: kararma, salon havasının tepesinde) |
+| Senkron (ana transientler) | +2 ms (sınırlayıcı gecikmesi) | **0–1,5 ms** ✓ (gecikme giderildi) |
+| Döngü: son 50 ms − ilk 50 ms | −6,6 dB | **+0,5 dB** ✓ (≤ 1), dalga biçimi dikişte sürekli (sıçrama −31 dB) |
+
+Kazançlar kurgu-v2 §4'teki göreli değerlerin birebir karşılığı değil. Hepsi telefon simülasyonunda ölçülerek ayarlandı. Sıralama korundu: doruk > kilitler ≈ kararma > kanca > küçük olaylar. Kanca tıkı bilerek tepe değeri düşük, gövdesi tok tasarlandı: doruktan ≥ 6 dB aşağıda kalması gerekiyor, buna rağmen telefonda zeminden +16 dB sıyrılıyor. Kurgu-v2'nin istediği dağılım uygulandı: X tıkları f31/33 ve f39/41'de çift, f47–50 ve f55–58'de 1'er kare arayla dörtlü.
+Yeniden üretim: `python3 <hareket-tasarimi>/scripts/ses_tasarla.py ses/pixel-reels-olaylar-v2.json -o ses/pixel-reels-ses-v2.wav --rapor ses/pixel-reels-ses-v2-olcum.md --dalga ses/pixel-reels-ses-v2-dalga.png`. Sonuç deterministiktir (tohum 6), bit düzeyinde aynı çıkar.
+
+## 2. Yazı katmanı (not 6): `yazi/`
+| Klasör / dosya | İçerik |
+|---|---|
+| `kaynak/pixel-reels-yazi.html` | T1, T2, beyan, son kart, logo eşleşen geçişi, X döngüsü. Kare tabanlı `kareCiz`, deterministik |
+| `kaynak/pixel-reels-imza-yazisiz.html` | yazısız sürüm: yalnız logo geçişi ve X döngüsü (kurgu-v2 §3 son madde) |
+| `kaynak/pixel-reels-perde.html` | post perdesi `#06070C`: f271→280 −1,5 EV, f346→352 tam siyah |
+| `kaynak/bindir.py` | bindirme betiği: taban + perde + katman + f354–360 arasında f1 karesine çapraz geçiş + ses |
+| `katman/`, `katman-yazisiz/`, `perde/` | 1080×1920 şeffaf PNG, 0001–0360 |
+
+**Metinler** kilitli kaynaklardan alındı, yeni metin yazılmadı:
+- T1 "Işık da bir / **malzemedir.**" ve T2 "Salon kararır, / **ekran başlar.**" (karar.md)
+- beyan `Temsilî 3D görselleştirmedir.` (inceleme-7)
+- kart: logo SVG `logo-pixel-acik.svg`, "Görünürlük **Gelecektir.**", "WhatsApp'tan PX-06 yazın." ve CTA'nın yanında camgöbeği ok (v5 CTA dili), resmî WhatsApp glifi `#CFD6E6` + 0532 696 72 99
+
+**Tipografi:** v5 final diliyle aynı. Poppins Bold, satır aralığı 1.0, harf aralığı −0.025em; 1. satır beyaz, 2. satır `#3D8EFF`. Gölge %25, 24 px bulanıklık; kutu ya da bant yok.
+- T1 ve T2: 88 px, x 96. T1 y 300–476, T2 y 960–1136 (bant 960–1170 ✓)
+- beyan: 26 px, `#9AA4BD`, %80 opaklık, y 1205–1235
+- slogan 68 px y 820; CTA 36 px y 1010; iletişim 32 px y 1110. Hepsi y ≤ 1250 ve yanlardan ≥ 65 px içeride
+
+**Zaman (kurgu-v2 §3):**
+- T1: 1. satır f100–104, 2. satır f103–106 (+3 kare; vurgu satırı f106 kilidiyle oturur). Tam okunur f106–151 = 1,53 sn. Çıkış f151–157
+- T2: 1. satır f166–175, 2. satır f196–205. Tam okunur f205–256 = 1,70 sn. Çıkış f256–263
+- beyan: giriş f151–157, çıkış f346–350
+- kart: logo f271'de ekrandaki logo dikdörtgenine birebir oturur, f271–280 arasında 520 px'e ve merkez y 610'a ölçeklenir (ease-in-out). Slogan f273–278, CTA f275–280, numara f277–282 aralığında girer. Kart tam okunur f282–345 = 2,13 sn (6 kelime için gereken 1,8 sn). Metinler f346–350 arasında çıkar
+- döngü: logo, X'in orta noktası etrafında f346–358 arasında ×16 log-ölçekle büyür; nokta 16 → 260 px, merkez 540/960 olur. Perde f352'de tam siyah. f354–360 arasında f1 karesine çapraz geçiş yapılır (bindir.py)
+- giriş hareketleri: opaklık + 24 px yukarı, ease-out. Çıkışlar: opaklık + 8 px, ease-in
+
+**Açık kalan, 3D'ye bağlı iki değer:**
+1. `LOGO_BAS`: şu an animatik V1'in f270 ölçümü (harf kutusu 332 px, merkez 540/594). kurgu-v2'ye göre ≈ 360 px olmalı ve 3D bunu f270'te ölçüp verecek. Değer gelince yazi.html'de **yalnız bu satır** değişir, ardından katman yeniden üretilir (~4 dk).
+2. Perde: kurgu-v2'de −1,5 EV bir post işlemi, bu yüzden perde katmanında tutuldu. 3D bunu render içinde yaparsa `--perdesiz` kullanılır, ama o durumda f346–352 kararması da düşer. Bu yüzden perdenin yalnız f271–280 kısmı çıkarılmalı.
+
+**Kontrol:** f106, 205, 271, 280, 300, 346, 352, 358 ve 360 karelerini V1 tabanı üzerinde Read ile açtım. f271'de kart logosu ekrandaki logonun üstüne tam oturuyor. f280 ve sonrasında V1 tabanında ekrandaki logo kart logosunun arkasında hayalet gibi görünüyor. Bunu V2'nin logosuz taşmalı karesi (kurgu-v2 §2c) giderecek; V1'de bu bir test kalıntısı. f358 ve f360'ta X'in orta noktası merkezde ≈ 260 px. T1 ve T2 bantlarda, beyanla çakışma yok.
+
+## 3. Animatik V2 bindirmesi (3D kareleri gelince)
+```
+Y=.../gorseller/v5/reels/yazi/kaynak; R=.../gorseller/v5/reels
+python3 <hareket-tasarimi>/scripts/kare_birlestir.py $R/animatik-v2/kareler -o /tmp/taban.mp4 --boyut 540x960 --ses-ham $R/ses/pixel-reels-ses-v2.wav
+python3 $Y/bindir.py /tmp/taban.mp4 $R/animatik/pixel-reels-animatik-v2.mp4 --boyut 540x960 --ses $R/ses/pixel-reels-ses-v2.wav --kilavuz
+python3 $Y/bindir.py /tmp/taban.mp4 $R/animatik/pixel-reels-animatik-v2-temiz.mp4 --boyut 540x960 --ses $R/ses/pixel-reels-ses-v2.wav
+python3 $Y/bindir.py /tmp/taban.mp4 $R/animatik/pixel-reels-animatik-v2-yazisiz.mp4 --boyut 540x960 --ses $R/ses/pixel-reels-ses-v2.wav --yazisiz
+```
+Bindirmeden sonra yapılacaklar:
+- `bilgi` ve ebur128 ile ölçüm
+- f1, 10, 13, 20, 106, 121, 136, 196, 205, 270, 271, 275, 280, 300, 346, 352, 358 ve 360 karelerini Read ile açmak; f270/f271/f280 ve f360↔f1 karelerini yan yana koymak
+- 390 px telefon önizlemesi üretmek
+
+## 4. Kalıcı yetenek (hareket-tasarimi skill'i)
+- `ses_tasarla.py`: katmanlı motor (v2) eklendi. Yeni türler: `acilis`, `vurgu`, `hava`; uğultuda `dongu`; üst düzeyde `giris_ms` / `cikis_ms`.
+- Yeni ölçüm: `--rapor` ve `--olc`. Telefon simülasyonu 200/300 Hz, doruk−kanca farkı, maskeleme marjı, tonal çınlama, döngü dikişi.
+- Yumuşak kırpıcı eklendi. Sınırlayıcıya `latency=1` verildi: 2 ms'lik ses gecikmesi giderildi. Bu düzeltme `kare_birlestir.py --ses` yolunu da etkiler.
+- Geri uyum: `motor` alanı olmayan eski JSON'lar aynı ffmpeg motoruyla çalışır. Tek fark, gecikme düzeltmesinin sınırlayıcı çıktısını da değiştirmesi; eski iz bu yüzden bit düzeyinde aynı çıkmaz. Düzeltme eklenmeden önce yapılan testte iz birebir aynıydı.
+- `references/ses-tasarimi.md`: motor karşılaştırması, reçete tablosu, ölçüm ve kabul ölçütleri, kanca↔doruk dengesi dersleri. `SKILL.md`'ye bir satır eklendi.

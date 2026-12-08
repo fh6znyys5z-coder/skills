@@ -25,12 +25,13 @@ Seçim: JSON'da üst düzey `"motor": "katmanli"` (olay başına `"motor"` ile k
 | Tür | Katmanlar | Ayar anahtarları |
 |---|---|---|
 | `tik` | 2–4 ms bant geçiren gürültü patlaması (`ton` merkezli) + tek örnek "kenar" (HP 1,5 kHz) + 4 inharmonik mod (T60 6–12 ms) + 650 Hz gövde + alçak "tok" + oda | `ton`, `govde`, `metal`, `sert`, `pan`, `oda`, `oda_rt60` |
-| `kilit` | **gövde** (380 Hz bant gürültü + 2–3 periyotluk doyurulmuş thud + snap + alüminyum kasa modları T60 18 ms) → `mandal_ms` (30) sonra **mandal** (4,5 kHz snap + metal modlar T60 8–14 ms + küçük tıkırtı). Saf sinüs yok | `mandal_ms`, `mandal`, `metal`, `pan` |
+| `kilit` | **gövde** (380 Hz bant gürültü + 2–3 periyotluk doyurulmuş thud + snap + alüminyum kasa modları T60 12 ms) → `mandal_ms` (30) sonra **mandal** (4,5 kHz snap + metal modlar T60 8–14 ms + küçük tıkırtı). Saf sinüs yok | `mandal_ms`, `mandal`, `metal`, `pan` |
 | `darbe` | çatlama (HP 700) + perde düşüşlü sub (72→38 Hz) + **doyurulmuş 120–400 Hz katmanı** (telefonda duyulan kısım) + 900 Hz punch + gövde + hava kuyruğu + elektrik çıtırtısı + salon odası (RT60 1,4 s) | `harmonik`, `catlama`, `punch`, `alt`, `elektrik` |
 | `acilis` (yeni) | ekran açılışı / doruk: `darbe` + tarama "zip"i (120 Hz AM gürültü, 7 kHz→2 kHz) + hızlı şişen hava (600 Hz→5 kHz) + `parlama` pad'i (`pad_db` ile ayrı) | `pad_db`, `hava`, `hava_tepe`, `tarama`, + darbe anahtarları |
 | `parlama` | detune harmonikler (her kısmi 3 ses, ±7 sent, rastgele faz), açılan alçak geçiren (900 Hz→7 kHz), altında pembe gürültü **nefes**; **tremolo yok** | `kok`, `atak`, `ac_sure`, `nefes` |
 | `vurgu` (yeni) | son kart: 180 ms önden şişen ters hava + keçe "tap" + 420 Hz gövde + küçük doyurulmuş sub + 6,5 kHz parıltı. Zil/sinüs yok | `on`, `tap`, `alt` |
-| `whoosh` | iki kanal pembe gürültü STFT bant süpürmesi + 2,2× hava katmanı + kahverengi alt + hafif pan hareketi | `f1`, `f2`, `yon`, `sure` |
+| `whoosh` | iki kanal pembe gürültü STFT bant süpürmesi + 2,2× hava katmanı + kahverengi alt + hafif pan hareketi | `f1`, `f2`, `yon`, `sure`, `tepe` (oran; döngü sonunda 0,8 → iz bitmeden söner) |
+| `hava` (yeni) | salon havası: pembe gürültü 150 Hz–6 kHz + 1,1 kHz hafif tepe + salon yansıması, mutlak zarf | `zarf`, `lp`, `tepe_hz`, `oda_rt60` |
 | `dusus` | kontaktör "klonk" (`role`) + 8 harmonikli düşen ton, kapanan alçak geçiren + alçalan bant gürültüsü | `role`, `role_kazanc`, `f1`, `f2` |
 | `nabiz` | perde düşüşlü kick + doyurulmuş 120–320 Hz + küçük klik | `bpm`, `frekans` |
 | `ugultu` | 55 Hz + 8 harmonik (`harmonikler` listesi; temeli değil 2.–4. harmonikleri öne alın) + şebeke vızıltısı + oda havası + zarf | `harmonikler`, `vizilti`, `hava`, `alt`, `zarf` |

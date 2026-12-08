@@ -1,7 +1,7 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <!--
   PiXeL Reels PX-06 "Pikselden sahneye" — YAZI KATMANI (1080×1920, şeffaf), V2 · 2026-12-08 · Video Editörü
-  Kaynak: kurgu.md §4, inceleme-7 (T2 y 960–1170, beyan metni, CTA), inceleme-10 not 6 (T1 f100 girişi, eşleşen geçiş).
+  Kaynak: kurgu-v2.md §3 + §2d (yazı tablosu, eşleşen geçiş, X döngüsü), inceleme-7 (T2 y 960–1170, beyan, CTA), inceleme-10 not 6.
   Tipografi v5 final dili (gorseller/v5/final/kaynak/html): Poppins Bold, başlık 1.0 satır aralığı, −0.025em,
   1. satır #FFFFFF, 2. satır #3D8EFF; CTA Bold + camgöbeği ok; iletişim Regular #CFD6E6 + WA glifi; beyan Regular #9AA4BD.
   Zamanlama tamamen kareye bağlı (window.kareCiz) → html_kareler.py ile deterministik PNG dizisi.
@@ -18,16 +18,16 @@
 html,body{width:1080px;height:1920px;background:transparent;overflow:hidden}
 body{position:relative;font-family:'Poppins';color:#FFFFFF;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
 .blok{position:absolute;left:96px;width:888px}
-.blok span{display:block;font:700 96px/1.0 'Poppins';letter-spacing:-.025em;white-space:nowrap;
-  text-shadow:0 2px 22px rgba(6,7,12,.30);will-change:transform,opacity;opacity:0}
+.blok span{display:block;font:700 88px/1.0 'Poppins';letter-spacing:-.025em;white-space:nowrap;
+  text-shadow:0 0 24px rgba(6,7,12,.25);will-change:transform,opacity;opacity:0}
 .s2{color:#3D8EFF}
 #t1{top:300px} #t2{top:960px}
 #beyan{position:absolute;left:96px;top:1205px;font:400 26px/30px 'Poppins';color:#9AA4BD;white-space:nowrap;opacity:0;
-  text-shadow:0 1px 10px rgba(6,7,12,.35)}
+  text-shadow:0 0 12px rgba(6,7,12,.25)}
 #kart{position:absolute;inset:0}
-#logo{position:absolute;left:0;top:0;width:520px;transform-origin:0 0;opacity:0;will-change:transform,opacity}
+#logo{position:absolute;left:0;top:0;width:520px;opacity:0}
 .orta{position:absolute;left:0;width:1080px;text-align:center;white-space:nowrap;opacity:0;will-change:transform,opacity;
-  text-shadow:0 2px 22px rgba(6,7,12,.30)}
+  text-shadow:0 0 24px rgba(6,7,12,.25)}
 #slogan{top:820px;font:700 68px/80px 'Poppins';letter-spacing:-.02em}
 #slogan b{color:#3D8EFF;font-weight:700}
 #cta{top:1010px;font:700 36px/50px 'Poppins';letter-spacing:-.01em}
@@ -45,22 +45,25 @@ body{position:relative;font-family:'Poppins';color:#FFFFFF;-webkit-font-smoothin
   <p class="orta" id="iletisim"><svg viewBox="0 0 24 24" aria-label="WhatsApp"><path fill="#CFD6E6" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>0532 696 72 99</p>
 </div>
 <script>
-// ---- ZAMAN ÇİZELGESİ (kare numaraları; kurgu.md §4 + inceleme-10 not 6) ----
+const YAZISIZ = false;   // yazısız sürüm: metinler yok, logo eşleşen geçişi ve X döngüsü kalır (kurgu-v2 §3 son madde)
+// ---- ZAMAN ÇİZELGESİ (kare no; kurgu-v2 §3) ----
 const Z = {
-  t1a:  {gir:[100,106], cik:[158,164]},   // T1 girişi f100'e kaydı (inceleme-10 not 6: f91–105 bant parlak)
-  t1b:  {gir:[106,112], cik:[158,164]},   // vurgu satırı f106 kilit sesiyle girer; tam okunur f112–158 = 1,53 sn
-  t2a:  {gir:[166,175], cik:[256,263]},   // "Salon kararır," kararma sesiyle (f166)
-  t2b:  {gir:[196,205], cik:[256,263]},   // "ekran başlar." ekran açılışıyla (f196); tam okunur f205–256 = 1,7 sn
-  beyan:{gir:[151,158], cik:[355,360]},   // sabit konum; döngü için son 6 karede söner
-  logo: {gir:[271,280], cik:[355,360]},   // eşleşen geçiş: ekrandaki logo dikdörtgeninden kart logosuna
-  slogan:{gir:[275,284], cik:[355,360]},
-  cta:  {gir:[279,288], cik:[355,360]},
-  iletisim:{gir:[283,292], cik:[355,360]}, // kart tam okunur f292–355 = 2,1 sn (6 kelime → 1,8 sn)
+  t1a:  {gir:[100,104], cik:[151,157]},   // 2. satır +3 kare; tam okunur f106–151 = 1,53 sn
+  t1b:  {gir:[103,106], cik:[151,157]},   // vurgu satırı f106 kilidiyle oturur
+  t2a:  {gir:[166,175], cik:[256,263]},   // "Salon kararır," kararma ile
+  t2b:  {gir:[196,205], cik:[256,263]},   // "ekran başlar." açılışla; tam okunur f205–256 = 1,7 sn
+  beyan:{gir:[151,157], cik:[346,350]},
+  slogan:{gir:[273,278], cik:[346,350]},
+  cta:  {gir:[275,280], cik:[346,350]},
+  iletisim:{gir:[277,282], cik:[346,350]},  // kart tam okunur f282–345 = 2,13 sn (6 kelime → 1,8 sn)
 };
-// eşleşen geçiş: f270'te animatikte ölçülen ekran logosu (1080 ölçeğinde) → kart logosu
-const LOGO_BAS = {cx:540, cy:594, w:332};    // animatik f270–276, harf kutusu ölçümü
-const LOGO_SON = {cx:540, cy:594, w:520};    // kurgu §4 genişlik 520, y 528–660 (520–700 içinde); inceleme-10: AYNI MERKEZDE ölçeklenir
-const LOGO_ORAN = 147/577;                      // SVG viewBox
+// ---- LOGO: eşleşen geçiş (f271–280) + X döngüsü (f346–358) ----
+// LOGO_BAS = ekrandaki logonun f270 dikdörtgeni (1080 ölçeği). Şimdilik animatik V1 f270 ölçümü (harf kutusu 332 px,
+// merkez 540/594); 3D animatik V2'de f270'te ölçüp verdiğinde YALNIZ bu satır güncellenir (kurgu-v2 §2d).
+const LOGO_BAS = {cx:540, cy:594, w:332};
+const LOGO_SON = {cx:540, cy:610, w:520};     // kurgu-v2 §3: 520 px, y 520–700 (≈ 544–676), ortalı
+const VB = {w:577, h:147}, XORTA = {x:267, y:73.5};   // SVG: X'in orta noktası (rect x 258, y 64,5, 18 px)
+const DONGU = {bas:346, son:358, kat:16, hedef:{x:540, y:960}};  // ×16 log-ölçek → nokta ≈ 260 px, kadraj merkezi = f1 P0
 const kel = (u)=>Math.min(1,Math.max(0,u));
 const easeOut = (u)=>1-Math.pow(1-u,3);
 const easeIn  = (u)=>u*u*u;
@@ -77,21 +80,26 @@ window.kareCiz = (t, kare) => {
   const k = kare;
   for (const id of ['t1a','t1b','t2a','t2b','slogan','cta','iletisim']) {
     const d = durum(Z[id], k), el = document.getElementById(id);
-    el.style.opacity = d.op.toFixed(4); el.style.transform = `translateY(${d.y.toFixed(2)}px)`;
+    el.style.opacity = YAZISIZ ? 0 : d.op.toFixed(4); el.style.transform = `translateY(${d.y.toFixed(2)}px)`;
   }
-  const b = durum(Z.beyan, k), be = document.getElementById('beyan');
-  be.style.opacity = (0.8*b.op).toFixed(4);                                   // %80, hareketsiz
-  // logo: konum/ölçek eşleşen geçişle, opaklık ilk 3 karede (ekrandaki logodan "kalkar")
-  const lg = document.getElementById('logo'), [g0,g1] = Z.logo.gir, [c0,c1] = Z.logo.cik;
-  const u = easeInOut(kel((k-g0)/(g1-g0)));
-  const w = LOGO_BAS.w + (LOGO_SON.w-LOGO_BAS.w)*u, cx = LOGO_BAS.cx + (LOGO_SON.cx-LOGO_BAS.cx)*u,
-        cy = LOGO_BAS.cy + (LOGO_SON.cy-LOGO_BAS.cy)*u, h = w*LOGO_ORAN;
-  lg.style.transform = `translate(${(cx-w/2).toFixed(2)}px, ${(cy-h/2).toFixed(2)}px) scale(${(w/520).toFixed(5)})`;
-  let op = k < g0 ? 0 : kel((k-g0+1)/3);
-  if (k >= c0) op *= 1-easeIn(kel((k-c0)/(c1-c0)));
-  lg.style.opacity = op.toFixed(4);
+  const b = durum(Z.beyan, k);
+  document.getElementById('beyan').style.opacity = YAZISIZ ? 0 : (0.8*b.op).toFixed(4);   // %80, hareketsiz
+  const lg = document.getElementById('logo');
+  if (k < 271) { lg.style.opacity = 0; return; }
+  lg.style.opacity = 1;                        // f271: ekrandaki logonun yerine birebir oturur (arka plan logosuz)
+  const u = easeInOut(kel((k-271)/9));
+  let w = LOGO_BAS.w + (LOGO_SON.w-LOGO_BAS.w)*u;
+  let cx = LOGO_BAS.cx + (LOGO_SON.cx-LOGO_BAS.cx)*u, cy = LOGO_BAS.cy + (LOGO_SON.cy-LOGO_BAS.cy)*u;
+  let left = cx - w/2, top = cy - w*VB.h/VB.w/2;
+  if (k >= DONGU.bas) {                        // X orta noktası etrafında her kare eşit oranla büyür
+    const v = kel((k-DONGU.bas)/(DONGU.son-DONGU.bas)), s = Math.pow(DONGU.kat, v), sk = LOGO_SON.w/VB.w;
+    const p0x = LOGO_SON.cx - LOGO_SON.w/2 + XORTA.x*sk, p0y = LOGO_SON.cy - LOGO_SON.w*VB.h/VB.w/2 + XORTA.y*sk;
+    const e = easeInOut(v), px = p0x + (DONGU.hedef.x-p0x)*e, py = p0y + (DONGU.hedef.y-p0y)*e;
+    w = LOGO_SON.w*s; left = px - XORTA.x*sk*s; top = py - XORTA.y*sk*s;
+  }
+  lg.style.width = w.toFixed(2)+'px';          // transform scale değil: SVG her ölçekte yeniden çizilir (keskin)
+  lg.style.transform = `translate(${left.toFixed(2)}px, ${top.toFixed(2)}px)`;
 };
-// QA: öğe kutuları (kare 300'de kart, 230'da T2, 130'da T1 ölçülür)
 window.qa = () => {
   const r = {};
   for (const id of ['t1a','t1b','t2a','t2b','beyan','logo','slogan','cta','iletisim']) {
@@ -99,7 +107,6 @@ window.qa = () => {
     if (e.tagName !== 'IMG') { const rg = document.createRange(); rg.selectNodeContents(e); b = rg.getBoundingClientRect(); }
     r[id] = {x:Math.round(b.left), y:Math.round(b.top), w:Math.round(b.width), h:Math.round(b.height)};
   }
-  r._font = [...document.fonts].filter(f=>f.status==='loaded').map(f=>f.weight);
   return r;
 };
 </script></body></html>
