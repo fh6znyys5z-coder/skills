@@ -39,7 +39,8 @@ Bir video işinin **yönetimi** (aşamalar, roller, müdür kapıları V1–V3, 
 ```
 # sentetik ses izi (olay JSON'u -> 48 kHz/24 bit WAV, -14 LUFS, -1.5 dBTP)
 python3 scripts/ses_tasarla.py --ornek > olaylar.json
-python3 scripts/ses_tasarla.py olaylar.json -o ses.wav --dalga dalga.png
+python3 scripts/ses_tasarla.py olaylar.json -o ses.wav --dalga dalga.png --rapor ses-olcum.md
+# müşteri işi: "motor": "katmanli" (v2; telefonda duyulan, bip olmayan SFX) — references/ses-tasarimi.md
 
 # kare dizisi -> MP4 (+ kapak PNG)
 python3 scripts/kare_birlestir.py render/ -o videolar/film.mp4 --ses ses.wav --kapak 0.63

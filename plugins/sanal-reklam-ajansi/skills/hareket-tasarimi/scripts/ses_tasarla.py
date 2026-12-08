@@ -5,8 +5,14 @@ Hiçbir örnek (sample), müzik ya da kütüphane sesi kullanılmaz: her ses mat
 ifade (aevalsrc) veya üretilmiş gürültüden (anoisesrc) süzgeçle oluşturulur. Bu yüzden
 lisans sorunu yoktur; Reels'te "orijinal ses" olarak yayınlanabilir.
 
+İki motor (JSON'da "motor"): "ffmpeg" (v1, varsayılan: aevalsrc sinüs + anoisesrc; eski dosyalar birebir aynı)
+ve "katmanli" (v2, numpy: gürültü transient + kısa modal doku + gövde + doyurulmuş 120–400 Hz + sentetik oda;
+telefonda duyulan, "bip" olmayan SFX). Ayrıntı: references/ses-tasarimi.md.
+
 Kullanım:
-  python3 ses_tasarla.py olaylar.json -o ses.wav [--lufs -14] [--tp -1.5] [--dalga dalga.png]
+  python3 ses_tasarla.py olaylar.json -o ses.wav [--lufs -14] [--tp -1.5] [--dalga dalga.png] [--rapor rapor.md]
+  python3 ses_tasarla.py --ornek --motor katmanli > olaylar.json   # v2 örneği
+  python3 ses_tasarla.py --olc ses.wav olaylar.json --rapor rapor.md  # telefon simülasyonu ölçümü (her iz için)
   python3 ses_tasarla.py --ornek > olaylar.json        # örnek olay dosyası
   python3 ses_tasarla.py --normalize girdi.wav -o cikti.wav   # yalnız -14 LUFS'e getir
 
@@ -21,6 +27,10 @@ Olay türleri (tüm zamanlar saniye; "kazanc_db" her olayda isteğe bağlı):
   parlama   t, sure=2.5, kok=220                ışık yayılımı: yavaş açılan parlak akor
   dusus     t, sure=0.8, f1=220, f2=55          düşen ton (ışıklar kararır)
   serpinti  bas, son, adet=8, tohum=1           rastgele küçük tıklar (piksel dağılması)
+  Yalnız katmanlı motorda:
+  acilis    t, sure=2.8, kok=220, pad_db=-7     ekran açılışı/doruk: darbe + tarama zip + yükselen hava + pad
+  vurgu     t, on=0.18, tap=0.9, alt=0.55       son kart: önden şişen hava + yumuşak tap + gövde (zil yok)
+  Ölçüm için olaylara "etiket": "kanca" / "doruk" verin (rapor doruk − kanca farkını yazar).
 """
 import argparse
 import json
@@ -238,14 +248,18 @@ def normalize_et(girdi, cikti, lufs=-14.0, tp=-1.5, kodek=("-c:a", "pcm_s24le"))
     Kısa (10–20 sn) tasarım seslerinde loudnorm'un dinamik moduna düşmemek için yinelemeli."""
     i0, tp0, _ = olcum(girdi)
     kazanc = lufs - i0
-    sinir = 10 ** ((tp - 0.5) / 20)  # örnek tepesi; gerçek tepe için 0.5 dB pay
+    pay = 0.5                        # örnek tepesi sınırı = tp − pay; gerçek tepe aşılırsa pay büyür
     with tempfile.TemporaryDirectory() as g:
         ara = str(Path(g) / "ara.wav")
-        for _ in range(4):
+        for _ in range(8):
+            sinir = 10 ** ((tp - pay) / 20)
             calistir(["ffmpeg", "-hide_banner", "-y", "-i", girdi, "-af",
-                      f"volume={kazanc:.3f}dB,alimiter=limit={sinir:.4f}:attack=2:release=60:level=0",
+                      f"volume={kazanc:.3f}dB,alimiter=limit={sinir:.4f}:attack=2:release=60:level=0:latency=1",
                       "-ar", str(SR), "-c:a", "pcm_f32le", ara], sessiz=True)
             i1, tp1, _ = olcum(ara)
+            if tp1 > tp + 0.05:      # keskin transient'ler örnekler arası tepe yapar (v2 katmanlı motor)
+                pay += tp1 - tp + 0.1
+                continue
             if abs(i1 - lufs) <= 0.3:
                 break
             kazanc += lufs - i1
@@ -508,7 +522,7 @@ class Katmanli:
         return (sert * (1.0 * _norm(snap) + 0.55 * kenar) + metal * 0.22 * _norm(doku)
                 + govde * (0.55 * _norm(bd) + 0.30 * _norm(alt)))
 
-    def _darbe_katman(self, s, d, alt_f=(72.0, 38.0), elektrik=1.0, harmonik=0.75):
+    def _darbe_katman(self, s, d, alt_f=(72.0, 38.0), elektrik=1.0, harmonik=0.75, catlama=0.55, punch=0.40, alt=1.0):
         """Alçak darbe: çatlama + sub (perde düşüşlü) + DOYURULMUŞ 120–400 Hz katmanı
         (telefonda duyulan kısım) + orta 'punch' + hava kuyruğu + elektrik çıtırtısı."""
         np = _np()
@@ -520,8 +534,8 @@ class Katmanli:
         sub = np.sin(faz) * _zarf(n, 0.002, 0.30)
         harm = _doyur(np.sin(faz) * _zarf(n, 0.002, 0.11) + 0.25 * suz(_gurultu(n, "pembe", s), ("lp", 400, 2)) * _zarf(n, 0.002, 0.06), 4.0)
         harm = suz(harm, ("hp", 120, 4), ("lp", 420, 2))
-        catlama = suz(_gurultu(n, "beyaz", s + 1) * _zarf(n, 0.0002, 0.0018), ("hp", 700, 2))
-        punch = suz(_gurultu(n, "beyaz", s + 2) * _zarf(n, 0.0008, 0.018), ("bp", 900, 0.7))
+        catlama_ = suz(_gurultu(n, "beyaz", s + 1) * _zarf(n, 0.0002, 0.0018), ("hp", 700, 2))
+        punch_ = suz(_gurultu(n, "beyaz", s + 2) * _zarf(n, 0.0008, 0.018), ("bp", 900, 0.7))
         govde = suz(_gurultu(n, "beyaz", s + 3) * _zarf(n, 0.001, 0.045), ("lp", 500, 2))
         hava = suz(_gurultu(n, "pembe", s + 4) * _zarf(n, 0.005, 0.25), ("bp", 2500, 0.5))
         r = np.random.default_rng(s + 5)
@@ -531,14 +545,14 @@ class Katmanli:
             if i < n:
                 cit[i] += r.uniform(-1, 1) * math.exp(-i / SR / 0.03)
         cit = suz(cit, ("hp", 2000, 2), ("lp", 9000, 2))
-        return (1.0 * _norm(sub) + harmonik * _norm(harm) + 0.55 * _norm(catlama) + 0.40 * _norm(punch)
+        return (alt * _norm(sub) + harmonik * _norm(harm) + catlama * _norm(catlama_) + punch * _norm(punch_)
                 + 0.45 * _norm(govde) + 0.12 * _norm(hava) + 0.22 * elektrik * _norm(cit))
 
     # --- olay türleri -----------------------------------------------------------------------
     def tik(self, o):
         s = self._tohum(o)
         x = self._mekanik_tik(s, float(o.get("ton", 3200)), govde=float(o.get("govde", 1.0)),
-                              metal=float(o.get("metal", 1.0)))
+                              metal=float(o.get("metal", 1.0)), sert=float(o.get("sert", 1.0)))
         st = _stereo(x, float(o.get("pan", 0.0)), 1.0)
         self.ekle("tik", o["t"], _islak(st, float(o.get("oda_rt60", 0.25)), float(o.get("oda", 0.10)), s), o)
 
@@ -624,16 +638,22 @@ class Katmanli:
         t = _zaman(n)
         dd = float(o.get("darbe_sure", 1.4))
         darbe = np.zeros(n)
-        darbe[: int(dd * SR)] = self._darbe_katman(s, dd, elektrik=1.3, harmonik=float(o.get("harmonik", 0.85)))
+        darbe[: int(dd * SR)] = self._darbe_katman(s, dd, elektrik=float(o.get("elektrik", 1.3)),
+                                                   harmonik=float(o.get("harmonik", 0.85)),
+                                                   catlama=float(o.get("catlama", 1.0)), punch=float(o.get("punch", 0.7)),
+                                                   alt=float(o.get("alt", 0.7)))
         darbe[: int(dd * SR)] *= np.minimum(1.0, (dd - t[: int(dd * SR)]) / (0.3 * dd))
         ts = float(o.get("tarama_sure", 0.30))                 # tarama: 120 Hz AM gürültü, aşağı süpürme
         ns = int((ts + 0.15) * SR)
         zip_ = _gurultu(ns, "beyaz", s + 20) * (0.55 + 0.45 * np.sign(np.sin(2 * math.pi * 120 * t[:ns])))
         zip_ = _stft_suz(zip_, _bp_kazanc(lambda tm: 7000 * (0.3 ** min(max(tm, 0) / ts, 1.0)), 1.8))
         zip_ *= (np.minimum(t[:ns] / 0.01, 1) * np.exp(-np.maximum(t[:ns] - ts, 0) / 0.04))
-        nh = int(min(d, 1.6) * SR)                              # yükselen hava
-        hava = _stft_suz(_gurultu(nh, "pembe", s + 21), _bp_kazanc(lambda tm: 600 * (8.3 ** min(max(tm, 0) / 0.9, 1.0)), 0.9))
-        hava *= np.sin(math.pi * np.minimum(t[:nh] / 1.6, 1.0)) ** 1.5
+        hs = float(o.get("hava_sure", 1.2))                    # yükselen hava: hızlı şişer (tepe ≈ hava_tepe),
+        nh = int(min(d, hs) * SR)                               # yavaş söner; doruğu darbeden sonra büyütmez
+        hv_tepe = float(o.get("hava_tepe", 0.18))
+        hava = _stft_suz(_gurultu(nh, "pembe", s + 21), _bp_kazanc(lambda tm: 600 * (8.3 ** min(max(tm, 0) / 0.6, 1.0)), 0.9))
+        th = t[:nh]
+        hava *= np.where(th < hv_tepe, np.sin(0.5 * math.pi * th / hv_tepe), np.exp(-(th - hv_tepe) / (0.3 * hs)))
         kuru = (_norm(darbe) + float(o.get("tarama", 0.22)) * np.pad(_norm(zip_), (0, n - ns))
                 + float(o.get("hava", 0.18)) * np.pad(_norm(hava), (0, n - nh)))
         st = _islak(_stereo(kuru, 0.0, 1.0), float(o.get("oda_rt60", 1.4)), float(o.get("oda", 0.22)), s, lp=5000)
@@ -664,7 +684,7 @@ class Katmanli:
         par = suz(_gurultu(k, "beyaz", s + 4) * _zarf(k, 0.002, 0.03), ("bp", 6500, 1.2))
         x = np.zeros(n)
         x[:i0] = 0.35 * _norm(sis)
-        x[i0:] = 0.9 * _norm(tap) + 0.6 * _norm(gv) + float(o.get("alt", 0.55)) * _norm(sub[:k]) + 0.15 * _norm(par)
+        x[i0:] = float(o.get("tap", 0.9)) * _norm(tap) + 0.6 * _norm(gv) + float(o.get("alt", 0.55)) * _norm(sub[:k]) + 0.15 * _norm(par)
         st = _islak(_stereo(x, 0.0, 1.0), float(o.get("oda_rt60", 1.2)), float(o.get("oda", 0.25)), s, lp=6000)
         self.ekle("vurgu", float(o["t"]) - on, st, o)
 
@@ -749,7 +769,7 @@ class Katmanli:
         f = float(o.get("frekans", 55))
         n = int((son - bas) * SR)
         t = _zaman(n)
-        g = [0.5, 0.30, 0.15, 0.08, 0.06, 0.04, 0.03, 0.02]
+        g = [float(v) for v in o.get("harmonikler", [0.5, 0.30, 0.15, 0.08, 0.06, 0.04, 0.03, 0.02])]
         st = np.zeros((n, 2))
         for ch, (det, fz) in enumerate(((0.0, 0.0), (0.35, 1.1))):
             h = sum(gg * np.sin(2 * math.pi * (k + 1) * (f + det) * t + fz * k) for k, gg in enumerate(g))
@@ -759,7 +779,7 @@ class Katmanli:
             hava = suz(_gurultu(n, "pembe", s + ch), ("lp", 1800, 2), ("hp", 120, 2))
             alt = suz(_gurultu(n, "kahverengi", s + 4 + ch), ("lp", 260, 2), ("hp", 30, 2))
             st[:, ch] = (_norm(h) + float(o.get("vizilti", 0.05)) * _norm(vz)
-                         + float(o.get("hava", 0.10)) * _norm(hava) + 0.25 * _norm(alt))
+                         + float(o.get("hava", 0.10)) * _norm(hava) + float(o.get("alt", 0.25)) * _norm(alt))
         zarf = o.get("zarf", [[bas, 1], [son, 1]])
         zn = sorted([[float(a) - bas, float(b)] for a, b in zarf])
         e = np.interp(t, [z[0] for z in zn], [z[1] for z in zn])
@@ -786,6 +806,26 @@ class Katmanli:
             if m > 0:
                 mix[i:i + m] += x[j0:j0 + m]
         return mix
+
+
+def _yumusak_kirp(mix, lufs, gecici, tavan_db=-2.0):
+    """Normalizasyondan ÖNCE, hedef kazanç uygulanınca tavanı aşacak birkaç ms'lik transient tepelerini
+    (çatlama, snap) yumuşak kırpar (tavanın yarısına kadar doğrusal, üstü tanh). Böylece son tepe
+    sınırlayıcı yalnız artık işi yapar, 60 ms'lik release 'pompalaması' gövdeyi bastırmaz."""
+    np = _np()
+    yol = str(Path(gecici) / "kirp_olcum.wav")
+    _wav_yaz(yol, mix)
+    i0, _, _ = olcum(yol)
+    g = 10 ** ((lufs - i0) / 20)
+    c = 10 ** (tavan_db / 20)
+    k = c * 0.5
+    y = mix * g
+    a = np.abs(y)
+    y = np.sign(y) * np.where(a < k, a, k + (c - k) * np.tanh((a - k) / (c - k)))
+    azalma = 20 * np.log10(np.maximum(np.abs(y), 1e-12) / np.maximum(a, 1e-12))
+    print(f"[katmanli] yumuşak kırpıcı: >1 dB azaltılan süre {np.sum(azalma.min(1) < -1) / SR * 1000:.1f} ms, "
+          f">3 dB {np.sum(azalma.min(1) < -3) / SR * 1000:.1f} ms", file=sys.stderr)
+    return y / g
 
 
 def _wav_oku(yol):
@@ -825,7 +865,7 @@ def _tonal_cinlama(x, onset_sn=0.0, fmin=500.0, fmax=12000.0, esik_db=30.0):
     Her karede fmin–fmax bandında ±15 bin medyanından ≥ 12 dB çıkıntılı yerel tepeler işaretlenir;
     tepe enerjisi olayın en yüksek kare enerjisinin esik_db altındaysa sayılmaz. Aynı frekansta (±1 bin)
     kesintisiz işaretli kalan en uzun dizinin süresinden pencere boyu (21,3 ms) düşülür → durağan dar bant
-    bileşenin −esik_db'ye kadar süren ömrü. Gürültü tepeleri ≥ 18 ms aynı frekansta yaşamaz.
+    bileşenin −esik_db'ye kadar süren ömrü. Gürültü (ve oda kuyruğu) tepeleri ≥ 22 ms aynı frekansta yaşamaz.
     Aday bileşen bulunursa süre, o frekansta dar bant (Q≈30) zarfın olay başlangıcından −esik_db'ye
     düştüğü andır (ihtiyatlı: kuramsal değerin ~8 ms üstünü verir). Kalibrasyon: T60 50 ms mod → 33 ms
     (kuramsal 25), v1 tık exp(−95t) sinüsü → 45 ms (kuramsal 36), T60 15 ms mod → algılanmaz (0).
@@ -847,13 +887,13 @@ def _tonal_cinlama(x, onset_sn=0.0, fmin=500.0, fmax=12000.0, esik_db=30.0):
     med = np.median(swv(np.pad(L, ((0, 0), (15, 15)), mode="edge"), 31, axis=1), axis=2)
     tepe = (L > med + 12) & (L >= np.roll(L, 1, 1)) & (L >= np.roll(L, -1, 1)) & (P * 3 >= ref * 10 ** (-esik_db / 10))
     gen = tepe | np.roll(tepe, 1, 1) | np.roll(tepe, -1, 1)          # ±1 bin tolerans
-    # dar bant bileşen adayları: ≥ 18 ms aynı frekansta kalan tepeler (gürültü tepesi bu kadar yaşamaz)
+    # dar bant bileşen adayları: ≥ 22 ms (pencere + 1 ms) aynı frekansta kalan tepeler (gürültü tepesi bu kadar yaşamaz)
     adaylar = []
     for b in range(gen.shape[1]):
         k = 0
         for v in gen[:, b]:
             k = k + 1 if v else 0
-            if k >= 18:
+            if k >= 22:
                 adaylar.append(b)
                 break
     fb = f[bant]
@@ -905,25 +945,45 @@ def rapor_uret(wav, tanim, hp=300.0, parcalar=None, cikti_json=None, cikti_md=No
     tel = suz(mono, ("hp", hp, 4))
     r50 = _kayan_rms(tel, 0.05)
     r400 = _kayan_rms(tel, 0.4)
+    r10 = _kayan_rms(tel, 0.01)
     for o in tanim["olaylar"]:
         tur = o["tur"]
         if "t" not in o:
             continue
         t = float(o["t"])
-        a, b = int(max(t - 0.01, 0) * SR), int(min(t + 0.30, len(tel) / SR) * SR)
+        uz = min(float(o.get("sure", 0.30)), 0.6) if tur in ("whoosh", "dusus", "acilis", "darbe", "parlama") else 0.30
+        a, b = int(max(t - 0.01, 0) * SR), int(min(t + uz, len(tel) / SR) * SR)
         a4 = int(max(t - 0.2, 0) * SR)
         b4 = int(min(t + 0.6, len(tel) / SR) * SR)
         satir = {"tur": tur, "t": t, "kare": round(t * fps + 1, 2), "etiket": o.get("etiket", ""),
                  "tel_tepe_db": round(_db(np.abs(tel[a:b]).max()), 1),
                  "tel_rms50_db": round(_db(r50[a:max(a + 1, b - int(0.05 * SR))].max()), 1),
                  "tel_rms400_db": round(_db(r400[a4:max(a4 + 1, b4 - int(0.4 * SR))].max()), 1)}
+        # maskeleme marjı: olayın 10 ms RMS tepesi − olaydan hemen önceki 300 ms'nin medyan 10 ms RMS'i
+        # (tık/kilit gibi 2–20 ms'lik transient'lerin zeminden sıyrılması 10 ms ölçeğinde okunur)
+        o0, o1 = int(max(t - 0.32, 0) * SR), int(max(t - 0.02, 0.001) * SR)
+        satir["marj_db"] = round(_db(r10[a:max(a + 1, b - int(0.01 * SR))].max())
+                                 - _db(np.median(r10[o0:max(o1, o0 + 1)])), 1)
+        seg = mono[a:b]
+        Ps = np.abs(np.fft.rfft(seg)) ** 2
+        fs = np.fft.rfftfreq(len(seg), 1 / SR)
+        satir["alt150_yuzde"] = round(100 * Ps[fs < 150].sum() / max(Ps.sum(), 1e-20), 1)
         sonuc["olaylar"].append(satir)
-    # kanca ↔ doruk
-    def bul(et):
-        return next((s for s in sonuc["olaylar"] if s["etiket"] == et), None)
-    k, d = bul("kanca"), bul("doruk")
-    if k and d:
-        sonuc["doruk_eksi_kanca_db"] = {m: round(d[m] - k[m], 1) for m in ("tel_tepe_db", "tel_rms50_db", "tel_rms400_db")}
+    # kanca ↔ doruk (her iki telefon süzgecinde)
+    for hz in sorted({hp, 200.0}):
+        t2 = suz(mono, ("hp", hz, 4))
+        r50b, r400b = _kayan_rms(t2, 0.05), _kayan_rms(t2, 0.4)
+        olc = {}
+        for o in tanim["olaylar"]:
+            if o.get("etiket") in ("kanca", "doruk"):
+                t = float(o["t"])
+                a, b = int(max(t - 0.01, 0) * SR), int((t + 0.30) * SR)
+                a4, b4 = int(max(t - 0.2, 0) * SR), int((t + 0.6) * SR)
+                olc[o["etiket"]] = (_db(np.abs(t2[a:b]).max()), _db(r50b[a:b - int(0.05 * SR)].max()),
+                                    _db(r400b[a4:b4 - int(0.4 * SR)].max()))
+        if len(olc) == 2:
+            sonuc[f"doruk_eksi_kanca_db_hp{int(hz)}"] = dict(zip(("tel_tepe_db", "tel_rms50_db", "tel_rms400_db"),
+                                                         [round(d - k, 1) for d, k in zip(olc["doruk"], olc["kanca"])]))
     # olay başına (tek başına) tonal çınlama
     if parcalar:
         cin = []
@@ -951,18 +1011,19 @@ def _rapor_md(s):
         L.append(f"- {k.replace('telefon_', 'Telefon simülasyonu HP ')} Hz: en yüksek 50 ms RMS "
                  f"**{v['en_yuksek_50ms_rms_sn']} sn** ({v['en_yuksek_50ms_rms_db']} dB), en yüksek tepe "
                  f"{v['en_yuksek_tepe_sn']} sn ({v['en_yuksek_tepe_db']} dB)")
-    if "doruk_eksi_kanca_db" in s:
-        d = s["doruk_eksi_kanca_db"]
-        L.append(f"- **Doruk − kanca (telefon HP {int(s['telefon_hp_hz'])} Hz):** tepe {d['tel_tepe_db']:+} dB · "
+    for k in [k for k in s if k.startswith("doruk_eksi_kanca_db_hp")]:
+        d = s[k]
+        L.append(f"- **Doruk − kanca (telefon HP {k.rsplit('hp', 1)[1]} Hz):** tepe {d['tel_tepe_db']:+} dB · "
                  f"50 ms RMS {d['tel_rms50_db']:+} dB · 400 ms RMS {d['tel_rms400_db']:+} dB")
     L += ["", f"## Olaylar (telefon HP {int(s['telefon_hp_hz'])} Hz)", "",
-          "| t (sn) | kare | olay | etiket | tepe dB | 50 ms RMS dB | 400 ms RMS dB |", "|---|---|---|---|---|---|---|"]
+          "Marj = olayın 10 ms RMS tepesi − olaydan hemen önceki 300 ms'nin medyan 10 ms RMS'i (telefonda zeminden ne kadar sıyrıldığı).", "",
+          "| t (sn) | kare | olay | etiket | tepe dB | 50 ms RMS dB | 400 ms RMS dB | marj dB | enerji <150 Hz % |", "|---|---|---|---|---|---|---|---|---|"]
     for o in s["olaylar"]:
         L.append(f"| {o['t']:.3f} | {o['kare']:g} | {o['tur']} | {o['etiket']} | {o['tel_tepe_db']} | "
-                 f"{o['tel_rms50_db']} | {o['tel_rms400_db']} |")
+                 f"{o['tel_rms50_db']} | {o['tel_rms400_db']} | {o['marj_db']:+} | {o['alt150_yuzde']} |")
     if s.get("tonal_cinlama"):
         L += ["", "## Tonal çınlama (olay tek başına, 500 Hz–12 kHz, −30 dB eşik)", "",
-              "| olay | t | çınlama ms (0 = 18 ms altı, algılanmadı) | tonal pay |", "|---|---|---|---|"]
+              "| olay | t | çınlama ms (0 = algılanmadı) | tonal pay |", "|---|---|---|---|"]
         for c in s["tonal_cinlama"]:
             L.append(f"| {c['olay']} | {c['t']} | {c['cinlama_ms_500hz_ustu']} | {c['tonal_pay']} |")
     return "\n".join(L) + "\n"
@@ -1010,6 +1071,8 @@ def uret(tanim, cikti, lufs, tp, dalga=None, rapor=None, telefon_hp=300.0):
             nf_i, nf_o = int(0.01 * SR), int(0.03 * SR)
             mix[:nf_i] *= np.linspace(0, 1, nf_i)[:, None]
             mix[-nf_o:] *= np.linspace(1, 0, nf_o)[:, None]
+            if tanim.get("kirpici", True):
+                mix = _yumusak_kirp(mix, lufs, gecici)
             _wav_yaz(ham, mix)
             tarif = {"motor": "katmanli", "surum": 2, "sr": SR, "tanim": tanim}
             Path(cikti).with_suffix(".tarif.json").write_text(json.dumps(tarif, ensure_ascii=False, indent=1))

@@ -22,10 +22,10 @@ px = ly.px
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = px.arg({"x": 540, "y": 675, "ornek": 48, "cikti": f"{KOK}/deneme/02.png", "blend": "",
-            "isik": "A", "poz": 0.0, "sis": 0.0035, "ekran": 2.2, "takviye": 250.0,
-            "kove": 0.0, "aplik": 0.6, "mm": 28.0, "cam_z": 1.8, "cam_y": -13.9, "fstop": 1.4, "ust_tan": 0.54,
-            "kontur": 60.0, "mum_adet": 3,
-            "saft": 120.0, "mum": 1, "avize": 0, "bolge": "", "tohum": 3})
+            "isik": "A", "poz": 0.0, "sis": 0.0028, "ekran": 2.2, "takviye": 130.0,
+            "kove": 0.0, "aplik": 1.2, "mm": 28.0, "cam_z": 1.8, "cam_y": -13.9, "fstop": 1.4, "ust_tan": 0.54,
+            "kontur": 150.0, "mum_adet": 3,
+            "saft": 90.0, "mum": 1, "avize": 0, "bolge": "", "tohum": 3})
 # inceleme-8 revizyonu: kamera 4,5 m ileri (ön iki sıra kadraj dışı), f/2.8 odak ekranda; yere değen
 # örtü etekleri, banket sandalye silueti, masada tealight; pus 0.0035 + ekran yönünden alçak şaft
 # ışıkları; avize = 3 kısa kristal küme; ekran 70 cm'lik etekli platformda, yan perde + truss; kove 0.
@@ -129,7 +129,7 @@ def hali(ad="hali"):
 
 
 m_hali = hali()
-m_ortu = kadife("masa_ortusu", "#5E6066", 0.75, 1.0)
+m_ortu = kadife("masa_ortusu", "#45464C", 0.8, 0.35)   # inceleme-9: düşük sheen (ekranı ayna gibi yansıtmasın)
 m_perde = kadife("siyah_kadife", "#08080A", 0.9, 0.5)
 m_dosem = kadife("doseme", "#6B6259", 0.85, 0.6)
 m_cerceve = px.mat_basit("sandalye_cerceve", "#141416", 0.35, metal=0.9)
@@ -250,12 +250,15 @@ for sx in (-1, 1):
     px.silindir(f"truss_zincir_{sx}", 0.008, TAVAN - TZ, (sx * EW / 2, Y_SAHNE - 0.8,
                 (TAVAN + TZ) / 2), mat=m_sahne, seg=6)
 # inceleme-9: salonun rengi ekrandan gelsin — takviye ışığı içeriğin ortalama rengi (düz mavi değil)
-EKRAN_RENK = tuple(0.55 * c + 0.45 for c in px.ortalama_renk(icerik)[0])   # yarı doygun: filtre hissi olmasın
+EKRAN_RENK = tuple(0.25 * c + 0.75 for c in px.ortalama_renk(icerik)[0])   # neredeyse nötr: renk şaftlardan ve ekran yüzeyinden gelsin, filtre hissi olmasın
 print(f"[02] ekran ortalama renk {EKRAN_RENK}")
 # inceleme-9 not 3: sahne okunur olsun — platformun ön kenarında ekran ışığını yakalayan fırçalı
 # alüminyum burun profili (ince ışık çizgisi) + truss'a arkadan/üstten 3 kontur ışığı
 px.kutu("sahne_burun", (12.0, 0.035, 0.03), (0, Y_SAHNE - 2.6, PLATFORM - 0.03),
-        mat=px.mat_basit("burun_al", "#C9CDD3", 0.18, metal=1.0), pah=0.008, seg=4, taban=True)
+        mat=px.mat_basit("burun_al", "#D5D9DF", 0.08, metal=1.0), pah=0.008, seg=4, taban=True)
+# burun profilinin altında sahne basamak ışığı şeridi (etkinlik sahnelerinde standart): ince, sönük
+px.kutu("sahne_serit", (12.0, 0.006, 0.008), (0, Y_SAHNE - 2.62, PLATFORM - 0.042),
+        mat=px.mat_emisyon("serit", "#3D8EFF", 3.0), pah=0, taban=True)
 if A["kontur"] > 0:
     for n_, sx in enumerate((-EW / 2 - 1.2, 0.0, EW / 2 + 1.2)):
         o = px.spot(f"truss_kontur_{n_}", (sx, Y_SAHNE + 0.1, TZ + 1.6), (sx, Y_SAHNE - 1.6, TZ),
@@ -381,21 +384,29 @@ ly.gizle_kaynak(kol_m)
 # sınıf düzeni: ortada 3 masalık blok, iki yanda koridor ve yan bloklar; kamera orta bloğun
 # arkasında (ön planda sandalye sırtları siluet olarak okunur)
 say = 0
+on_sira, on_r = [], None
 xs = [-1.9, 0.0, 1.9] + [sx * (4.75 + t * 1.9) for sx in (-1, 1) for t in range(5)]
 for r_ in range(13):
     y = Y_SAHNE - 6.0 - r_ * 1.35   # sahne önünde boş pist: platform sandalyelerin üstünden okunur
     if y - 0.8 < Y_KAM:          # kameranın arkasındaki sıralar kurulmaz
         continue
+    if on_r is None or r_ > on_r:
+        on_r, on_sira = r_, []
     for x in xs:
         if abs(x) + 0.95 > GEN / 2 - 0.6:
             continue
-        ly.ornek(f"masa_{r_}_{x}", kol_m, (x, y, 0))
+        on_sira.append(ly.ornek(f"masa_{r_}_{x}", kol_m, (x, y, 0)))
         for c in (-0.6, 0.0, 0.6):
-            ly.ornek(f"sand_{r_}_{x}_{c}", kol_s,
+            on_sira.append(ly.ornek(f"sand_{r_}_{x}_{c}", kol_s,
                      (x + c + rnd.uniform(-0.03, 0.03), y - 0.55 + rnd.uniform(-0.04, 0.04), 0),
-                     rnd.uniform(-4, 4))
+                     rnd.uniform(-4, 4)))
             say += 1
 print(f"[02] sandalye {say}")
+# inceleme-9: kameraya en yakın sıra ekran takviyesini ve şaftları almaz -> yalnız mum ışığı ve
+# kontur; f/1.4'te bokeh siluet olur (ön masada parlayan örtü kalmaz, başlık rezervi sakin)
+for ad_ in ["ekran_takviye", "saft_0", "saft_1", "saft_2"]:
+    if ad_ in bpy.data.objects:
+        px.isik_haric(bpy.data.objects[ad_], on_sira)
 
 # --- Pus -----------------------------------------------------------------------------------------
 if A["sis"] > 0:
