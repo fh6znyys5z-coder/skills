@@ -121,9 +121,11 @@ Hiçbir açıklamada ölçü, piksel aralığı, fiyat, süre, "7/24", "en", "ga
 |---|---|---|---|---|
 | PX-01 | Reklam ve içerik — PiXeL ekranlarında reklam + ajans içerik üretimi | `gorseller/v5/final/pixel-v5-01.png` | | |
 | PX-02 | Etkinlik kiralama — lansman/zirve için sahne LED ekranı | `gorseller/v5/final/pixel-v5-02.png` | | |
-| PX-03 | İşletmelere satış — iç/dış mekân LED ekran satışı (malzeme panosu) | `gorseller/v5/final/pixel-v5-03.png` | | |
-| PX-04 | LED totem — tekerlekli, portatif karşılama totemi | `gorseller/v5/final/pixel-v5-04.png` | | |
-| PX-05 | Keşif ve kurulum — ücretsiz keşif, kurulum, teknik destek, 81 il randevulu | `gorseller/v5/final/pixel-v5-05.png` | | |
-| PX-06 | Reels "Pikselden sahneye" — sahne kiralama + satış | `gorseller/v5/reels/` son render (dosya adı editör teslimiyle girilir) | | |
+| PX-03 | LED totem — tekerlekli, portatif karşılama totemi (eski PX-04) | `gorseller/v5/final/pixel-v5-04.png` (PX-03 basılarak yeniden üretilecek) | | |
+| PX-04 | Keşif ve kurulum — ücretsiz keşif, kurulum, teknik destek, 81 il randevulu (eski PX-05) | `gorseller/v5/final/pixel-v5-05.png` (PX-04 basılarak yeniden üretilecek) | | |
+| PX-05 | Reels "Pikselden sahneye" — sahne kiralama + satış (eski PX-06) | `gorseller/v5/reels/` son render (dosya adı editör teslimiyle girilir) | | |
+| — | ~~İşletmelere satış (03, malzeme panosu)~~ — inceleme-12: seriden çıkarıldı (70), arşiv | `gorseller/v5/final/pixel-v5-03.png` | | |
+
+> inceleme-12 (2026-12-08): 03 seriden çıktı, kodlar yayın sırasına göre yeniden verildi. Yukarıdaki açıklama bölümleri (### PX-04/05/06 başlıkları, "WhatsApp'tan PX-0N" satırları, Reels kartı) henüz eski kodla; metin yazarı yeni kodlarla güncellemeli.
 
 Kural (`karar.md` §4, inceleme-7): sayaç sıfırlanmaz. Reels beş gönderiden **sonra** yayımlanırsa PX-06 olur; önce çıkarsa kod yayın sırasına göre yeniden verilir ve açıklamanın ilk satırı ile kart CTA'sı birlikte güncellenir.

@@ -3,18 +3,18 @@
 Son güncelleme: 2026-12-08. Oturum kesilirse yeni oturum buradan devam eder.
 
 ## Kilitli kararlar
-- Başlıklar: karar.md (01–05). Beyan: "Temsilî 3D görselleştirmedir." PX-01…05 gönderiler, PX-06 Reels.
+- Başlıklar: karar.md (01–05). Beyan: "Temsilî 3D görselleştirmedir." PX-01 (01), PX-02 (02), PX-03 (04), PX-04 (05), PX-05 Reels — inceleme-12 ile yeniden numaralandı; 03 çıktı.
 - İletişim: WhatsApp 0532 696 72 99 (ikonlu) · info@pixelxnetwork.com. 38 kodu, LED kalp, 7/24 yasak.
 - Fark testi (kalite-standartlari §0): fotoğraf+yazı = otomatik ret, ≤70. Kullanıcıya yalnız ≥85 kareler gider.
 
 ## Fotoğraf serisi (gorseller/v5/)
 | Kare | Durum | Sonraki adım |
 |---|---|---|
-| 01 | ONAY 86 (kilitli) | — |
-| 03 | rev4 teslim (mermer 149 luma, yansıma, temas, bazalt fırçalı/sağdan ışık) | müdür kapısı (inceleme-12); 85 altı kalırsa seriden çıkar |
-| 04 | rev4 teslim (gökyüzü 68, ekran zemini 64, panel 44, rezerv 9) | müdür kapısı (inceleme-12) |
-| 05 | Revize edildi (bakış 20°, maket ~%91, rezervler temiz) | Müdür tam seri incelemesi (inceleme-12) |
-| 02 | Revize edildi; açık: f/1.4 (bokeh ~15 px), truss detayı seçilmiyor, salon camgöbeğine yakın | aynı |
+| 01 | ONAY 86 → PX-01 | teslime hazır |
+| 04 | ONAY 86 → PX-03 | final yeniden bindirilmeli (yeni kod) |
+| 05 | inceleme-12: 84 REVİZYON → PX-04 | yarım kabin bloğu, bakış çizgileri y≤760, uret.py + qa TEMİZ |
+| 02 | inceleme-12: 80 REVİZYON → PX-02 | alt yarı doygunluk ≤0,45, sıcak piksel %2–4, sahne kenar ışığı + etek, konturlu truss |
+| 03 | 70 — SERİDEN ÇIKARILDI | — |
 
 Finaller: final/pixel-v5-0N.png (uret.py --arka-plan ile tipografi bindirilir), son/ plakalar, son/eski/ eski sürümler.
 
@@ -43,3 +43,6 @@ Finaller: final/pixel-v5-0N.png (uret.py --arka-plan ile tipografi bindirilir), 
 
 ## Uyarı — Reels render bütçesi
 3D #2 eski sahne_reels.py ile animatik aldı (reels/animatik/, reels/3d-notu.md): 1080×1920/128 örnek tek kare 1100 sn → tam render ~110 sa; 64 örnek+%75 çözünürlük ile ~24 sa. Yönetmenin hibrit plan tahmini (~15,5 sa) ölçülmemişti. Müdür V2'de bütçeyi bu ölçüme göre karara bağlamalı; geçerli betik sahne_reels_v2.py.
+
+## Reels bütçe kararı (inceleme-12)
+Hibrit onaylı: CGI yalnız f1–270 + taşmalı kare; 1080×1920 %100, 64 örnek (R2 48), pus yalnız R4; tavan 20 sa. Sıra: render-plani S= sahne_reels_v2.py → animatik V2 → V1 tur 2 → ölçüm → son render (02 ONAY sonrası). CPU sırası: 05 → 02 → animatik → ölçüm.
