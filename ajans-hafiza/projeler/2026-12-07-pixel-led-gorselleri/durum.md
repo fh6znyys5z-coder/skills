@@ -21,7 +21,7 @@ Finaller: final/pixel-v5-0N.png (uret.py --arka-plan ile tipografi bindirilir), 
 ## Reels PX-06 (gorseller/v5/reels/)
 - Plan: kurgu-v2.md (hibrit: CGI f1–270, HTML yazı katmanı, kart f282–345, döngü f360=f1), render-plani.md (~15,5 sa, sıra R4→R2→R1→R3→R5).
 - Ses v2 hazır: ses/pixel-reels-ses-v2.wav (−14,2 LUFS). Yazı katmanı hazır: yazi/ (360 kare).
-- Sahne betiği v2: sahne/sahne_reels_v2.py — 3D tasarımcı #3 yazıyor (f270 logo boyutu, −1,5 EV solma kararı).
+- Sahne betiği v2 bitti: sahne/sahne_reels_v2.py + notlar-v2.md (f270 logo 332 px; −1,5 EV post perdesinde). Açık kararlar (nefes, doruk/T2 bandı, varış kamerası) yönetmende → kurgu-v2.md 'v2.1 kararları'. Animatik V2 alınmadı (CPU yükü).
 - Kapılar: animatik V2 → yönetmen öz-denetimi → müdür V1 (2. tur) → look-dev + ölçülmüş plan (V2) → son render (02 onaylandıktan sonra, tek seferde bir render) → post → teslim_denetle.py + müdür V3.
 
 ## Metin ve finans

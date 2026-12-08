@@ -19,9 +19,10 @@ import bpy  # noqa: E402
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = px.arg({"x": 540, "y": 675, "ornek": 64, "cikti": f"{KOK}/deneme/03r3_deneme.png",
             "blend": "", "poz": 0.0, "bakis": "AgX - Medium High Contrast",
-            "modul": 1.6, "takviye": 22.0, "sicak": 1.2, "kontur": 2.0, "fon": 0.8, "sis": 0.0025,
+            "modul": 1.6, "takviye": 22.0, "sicak": 0.0, "notr": 0.3, "m_cam": 0.0, "b_isik": 0.6, "kontur": 2.0, "fon": 0.8, "sis": 0.0025,
             "mm": 100.0, "f": 4.0, "yuks": 20.0, "az": -6.0, "mesafe": 1.8, "sx": -0.19,
-            "sy": 0.13, "mod_z": -8.0, "yaslanma": 45.0, "mermer_egim": 4.0, "havuz": 2.0, "bolge": "", "cekirdek": 0})
+            "sy": 0.13, "mod_z": -8.0, "yaslanma": 45.0, "mermer_egim": 0.0, "havuz": 2.0, "bolge": "", "cekirdek": 0,
+            "m_tohum": 7.3, "m_olcek": 1.0, "m_y": -0.09})
 
 px.sifirla()
 px.cycles(ornek=A["ornek"], x=A["x"], y=A["y"], clamp_dolayli=8.0, sekme=(12, 5, 8, 8, 2),
@@ -34,9 +35,34 @@ H = 0.90
 plinth_m = px.mat_bazalt("plinth_tas", taban="#1E2023", acik="#26282C", puruz=0.42, tohum=7.0,
                          olcek=0.8, parilti=0.25)
 duvar_m = px.mat_siva("arka_siva", renk1="#0F1114", renk2="#181A1E", olcek=1.0, puruz=0.85)
-mermer = px.mat_mermer("mermer", taban="#CDC9C2", bulut="#AFA9A0", tohum=2.6, olcek=1.8, puruz=0.035,
-                        kaplama=1.0)
-bazalt = px.mat_bazalt("bazalt", taban="#1C1E21", acik="#2A2C31", puruz=0.7, tohum=4.0, parilti=0.45)
+# rev4 (inceleme-11): kırık beyaz sıcak albedo, gri damar + dallanma + gri bulut, cila 0,07
+mermer = px.mat_mermer("mermer", taban="#E8E4DC", bulut="#B9B5AE", damar="#55534F", hale_renk="#A8A49D",
+                        altin="#8E8B86", tohum=A["m_tohum"], olcek=A["m_olcek"], puruz=0.06, kaplama=1.0,
+                        yogun=2.2, sss=0.08)
+
+
+def mat_bazalt_firca(ad):
+    """Fırçalı bazalt (rev4): koyu gri taş, yüz ve kenar aynı; yerel X yönünde ince fırça çizgileri
+    (uzatılmış gürültü -> tümsek + pürüz), anizotropik parlama; zımpara taneciği yok."""
+    m, nt = px._yeni_malzeme(ad)
+    v = px._vk(nt, (1, 1, 1), 0, -1900, 0, (4.0, 1.3, 2.2))
+    vf = px._vk(nt, (3.0, 900.0, 900.0), 0, -1900, -500, (4.0, 1.3, 2.2))
+    fc = px._gur(nt, vf, 1.0, 3, 0.6, 0, -1100, -500)
+    fc2 = px._gur(nt, px._vk(nt, (1.2, 140.0, 140.0), 0, -1900, -800), 1.0, 2, 0.5, 0, -1100, -800)
+    bk = px._gur(nt, v, 9.0, 4, 0.55, 0, -1100, 300)
+    c = px._karis(nt, px._mr(nt, bk.outputs["Fac"], 0.35, 0.7, 0.0, 1.0), "#1F2124", "#292B2F", -800, 300)
+    c = px._karis(nt, px._mr(nt, fc.outputs["Fac"], 0.3, 0.7, 0.0, 0.6), c, "#3A3C41", -600, 300)
+    pr = px._mr(nt, fc.outputs["Fac"], 0.2, 0.8, 0.48, 0.72, -600, -300)
+    pr = px._math(nt, "ADD", pr, px._math(nt, "MULTIPLY", px._math(nt, "SUBTRACT", fc2.outputs["Fac"], 0.5), 0.12))
+    h = px._math(nt, "ADD", fc.outputs["Fac"], px._math(nt, "MULTIPLY", fc2.outputs["Fac"], 0.5), -400, -600)
+    n = px._tumsek(nt, h, 0.6, 0.0006, None, -200, -600)
+    tg = px.D(nt, "ShaderNodeTangent", -200, -900, direction_type="RADIAL", axis="X")
+    p = px._bsdf(nt, c, pr, n, x=200, Anisotropic=0.6, Specular_IOR_Level=0.3)
+    nt.links.new(tg.outputs[0], p.inputs["Tangent"])
+    return m
+
+
+bazalt = mat_bazalt_firca("bazalt")
 
 # --- Mekân --------------------------------------------------------------------------------------
 px.kutu("zemin", (8, 8, 0.1), (0, 0, -0.05), mat=px.mat_basit("zemin_m", "#08080A", 0.7), pah=0)
@@ -69,7 +95,7 @@ tk.parent = kok
 # mermer, cilalı üst yüzü modülü yansıtacak mesafede (ayna açısı ≈ kamera yüksekliği)
 # arka kenarı ~2,8 cm yükseltilmiş (gizli takoz): cilalı yüz modülün ayna açısına girer
 _mt = A["mermer_egim"]
-px.kutu("n_mermer", (0.20, 0.20, 0.02), (-0.03, -0.045, H + 0.1 * math.sin(math.radians(_mt))),
+px.kutu("n_mermer", (0.20, 0.20, 0.02), (-0.03, A["m_y"], H + 0.1 * math.sin(math.radians(_mt))),
         (_mt, 0, -10), mermer, pah=0.001, seg=3, taban=True)
 # bazalt: sol arkada yaslı, yüzü modüle dönük; arkasında (kameradan gizli) siyah takoz
 from mathutils import Euler, Vector  # noqa: E402
@@ -103,6 +129,26 @@ if A["havuz"] > 0:
 px.isik_haric(bpy.data.objects["sicak_siyirma"], _yuzler + [bpy.data.objects["plinth"],
                                                   bpy.data.objects["bazalt_takoz"]])
 px.isik_haric(bpy.data.objects["kontur"], _yuzler + [bpy.data.objects["plinth"]])
+# rev4: modül takviyesi numunelere düşmez (bazalttaki yuvarlak leke); onların yerine:
+_mer, _baz = bpy.data.objects["n_mermer"], bpy.data.objects["n_bazalt"]
+_mod_hepsi = [o for o in bpy.data.objects if o.type == "MESH" and (o.name.startswith("modul") or o.name == "takoz")]
+px.isik_haric(bpy.data.objects["modul_takviye"], [_mer, _baz])
+# bazalt: modül yönünden (sağdan) sıyıran ince uzun kaynak -> sağ kenardan sola sönen gradyan
+if A["b_isik"] > 0:
+    px.alan_isigi("bazalt_tarama", (-0.06, 0.10, H + 0.16), (-0.30, 0.20, H + 0.10), guc=A["b_isik"],
+                  boyut=(0.03, 0.22), renk_="#22C6E6", yayilma=40)
+    px.isik_haric(bpy.data.objects["bazalt_tarama"], _mod_hepsi + [bpy.data.objects["plinth"], _mer])
+# mermer: nötr tepe softbox (gri ton) + modül yönünden sönük camgöbeği
+if A["notr"] > 0:
+    px.alan_isigi("mermer_notr", (-0.25, -0.35, H + 0.75), (-0.03, -0.05, H), guc=A["notr"],
+                  boyut=(0.6, 0.4), k=6000, yayilma=60)
+    bpy.data.objects["mermer_notr"].visible_glossy = False
+    px.isik_haric(bpy.data.objects["mermer_notr"], _mod_hepsi + [bpy.data.objects["plinth"], _baz])
+if A["m_cam"] > 0:
+    px.alan_isigi("mermer_cam", (0.02, 0.07, H + 0.15), (-0.03, -0.05, H), guc=A["m_cam"],
+                  boyut=(0.22, 0.15), renk_="#22C6E6", yayilma=90)
+    bpy.data.objects["mermer_cam"].visible_glossy = False
+    px.isik_haric(bpy.data.objects["mermer_cam"], _mod_hepsi + [bpy.data.objects["plinth"], _baz])
 if A["sis"] > 0:
     px.sis("sis", (2.4, 2.2, 2.2), (0, 0.0, 1.1), yogunluk=A["sis"], anizotropi=0.45)
 

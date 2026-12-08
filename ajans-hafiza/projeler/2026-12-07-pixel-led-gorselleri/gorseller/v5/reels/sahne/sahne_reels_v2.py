@@ -38,8 +38,9 @@ KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # .../v5/r
 A = px.arg({"mod": "animatik", "x": 0, "y": 0, "ornek": 0, "bas": 1, "son": 270, "adim": 1,
             "kare": 0, "kareler": "", "cikti": "", "klasor": "", "blend": "", "sis": -1.0,
             "bulanik": -1, "tohum": 3, "salon": 1, "esik": -1.0, "hacim_adim": -1.0,
-            "hacim_sekme": -1, "logo": 1, "tasma": 1.0, "kontrol": 1, "mum_leke": 0,
-            "salon_kaynak": f"{SAHNE02}/sahne_02_salon.py", "salon_arg": "", "varis": "kurgu"})
+            "hacim_sekme": -1, "logo": 1, "tasma": 1.0, "kontrol": 1, "mum_leke": 1,
+            "salon_kaynak": f"{SAHNE02}/sahne_02_salon.py", "salon_arg": "", "varis": "kurgu",
+            "nefes": 0.2, "kontur": 1500.0, "doruk": 1.25, "mum_guc": 1.0})
 ANIMATIK = A["mod"] == "animatik"
 TAS = max(A["tasma"], 1.0)
 if ANIMATIK:
@@ -58,7 +59,7 @@ X, Y = int(round(X * TAS)), int(round(Y * TAS))
 # E. SALON — 02 betiği modül olarak (kamera ve LED duvarı sonra çıkarılır)
 # =================================================================================================
 Y_KAM = -17.5                      # kurgu §2a f270 varış (D_VARIS ≈ 17,3 m): sıralar buna göre kurulur
-KOVE_TAM = 3.0                     # kove nesnelerini 02'nin kendi koduyla kurdurmak için (%40 ≈ 2520 W)
+KOVE_TAM = 6.0                     # kove nesnelerini 02'nin kendi koduyla kurdurmak için (%40 ≈ 5040 W)
 plaka = dict(t.split("=", 1) for t in A["salon_arg"].split(",") if "=" in t)
 _isik = plaka.get("isik", "A")
 KOVE_PLAKA = 0.0 if _isik == "B" else (3.0 if _isik == "C" else float(plaka.get("kove", 0.0)))
@@ -475,8 +476,7 @@ def led_v2():
     nt.links.new(puruz, p.inputs["Roughness"])
     nt.links.new(f_karis(nt, kan["maske"], 0.15, Pk), p.inputs["Coat Weight"])
     nt.links.new(f_karis(nt, kan["maske"], 0.25, 0.035), p.inputs["Coat Roughness"])
-    nt.links.new(rgb_karis(nt, M(nt, "MULTIPLY", Pk, kan["maske"]), "#FFFFFF", "#A8A8A8"),
-                 p.inputs["Coat Tint"])
+    # Coat Tint beyaz: kaplama emisyonu da boyar (ΔE testinde kubbe #1F7BFF'ten koyuya kayıyordu)
     nt.links.new(em.outputs[0], p.inputs["Emission Color"])
     p.inputs["Emission Strength"].default_value = 1.0
     b1 = D(nt, "ShaderNodeBump", Distance=0.0006)
@@ -598,12 +598,16 @@ ME_KABLO = _sablon(px.silindir("_kablo", 0.0055, GK - 0.08, (0.0, DERIN + 0.014,
                                (0, 90, 0), mat=m_kablo, seg=10))
 
 
+KASALAR = []
+
+
 def kabin(ad, i, j, x, z):
     k = px.bos(ad, (x, Y_KABIN, z))
     for ek, me in (("_k", ME_GOVDE), ("_a", ME_ARKA), ("_m", ME_MANDAL), ("_c", ME_KABLO)):
         o = bpy.data.objects.new(ad + ek, me)
         sc.collection.objects.link(o)
         o.parent = k
+        KASALAR.append(o)
     f_ = px.duzlem(ad + "_y", GK - 0.001, GK - 0.001, (0, -0.0005, 0), (90, 0, 0), m_led, k)
     for n_, c_ in enumerate([(i / SUT, j / SAT), ((i + 1) / SUT, j / SAT),
                              ((i + 1) / SUT, (j + 1) / SAT), (i / SUT, (j + 1) / SAT)]):
@@ -623,7 +627,7 @@ for i in range(SUT):
         yuz["halka"] = float(hk)
         if hk == 0:
             yuz["F"] = 0.0
-            P0_KABIN = k
+            P0_KABIN, P0_YUZ = k, yuz
             continue
         F = min(OTUR[hk] + (rnd.choice((0, 0, 2, 2, 4)) if hk <= 3 else rnd.randint(0, 2)), 152)
         yuz["F"] = float(F)
@@ -682,6 +686,19 @@ LOUV.hide_render = True
 LOUV.keyframe_insert("hide_render", frame=97)
 LOUV.hide_render = False
 
+# kabin kontur ışığı: yalnız kasaları aydınlatır (ışık bağlama INCLUDE) — gelen kabinler karanlıkta
+# siluet olarak okunur; alüminyum kenar ve 1 mm pah ince parlama verir. Duvar yüzü ve salon etkilenmez.
+kk_ = px.alan_isigi("kabin_kontur", (P0X - 1.8, YF - 3.0, P0Z + 2.2), (P0X, YF, P0Z), guc=0.0,
+                    boyut=(1.5, 1.5), k=5600)
+_kol = bpy.data.collections.new("kabin_kontur_alici")
+for o in KASALAR:
+    _kol.objects.link(o)
+for co in _kol.collection_objects:
+    co.light_linking.link_state = "INCLUDE"
+kk_.light_linking.receiver_collection = _kol
+anahtar(kk_.data, "energy", [(1, 0.0, "C"), (80, 0.0, "SIO"), (96, A["kontur"], "B"),
+                             (150, A["kontur"], "SIO"), (170, 0.0, "C")])
+
 # =================================================================================================
 # B/D. Işık ve içerik kanalları (kurgu-v2 §2c)
 # =================================================================================================
@@ -691,25 +708,35 @@ dkey(NT, "p0", [(1, 0.05, "C"), (9, 0.05, "GI"), (13, 1.15, "GO"), (18, 1.0, "B"
 for n_, f0 in (("n1", 31), ("n2", 39), ("n3", 47), ("n4", 55)):
     dkey(NT, n_, [(1, 0.0, "C"), (f0, 0.0, "GO"), (f0 + 3, 1.0, "B"), (121, 1.0, "SIO"),
                   (150, 0.0, "C")])
-dkey(NT, "lnR", [(1, math.log(0.006), "C"), (55, math.log(0.006), "SO"),
+# dalga X tamamlandıktan sonra (f58) P0'dan çıkar: R 3 mm'den başlar (X komşularını yakmaz), bant X'ten sönük
+dkey(NT, "lnR", [(1, math.log(0.003), "C"), (58, math.log(0.003), "SIO"),
                  (105, math.log(0.40), "L"), (118, math.log(1.4), "C")])
-dkey(NT, "bant", [(1, 0.0, "C"), (55, 1.0, "B"), (86, 1.0, "B"), (104, 0.3, "B"),
+dkey(NT, "bant", [(1, 0.0, "C"), (58, 0.6, "B"), (86, 0.6, "B"), (104, 0.2, "B"),
                   (112, 0.0, "C")])            # T1 bandı (f91–105): yay söner
 dkey(NT, "ic", [(1, 0.0, "C"), (55, 0.6, "C")])
-dkey(NT, "genel", [(1, 1.0, "C"), (166, 1.0, "SIO"), (186, 0.07, "C")])
+dkey(NT, "genel", [(1, 1.0, "C"), (166, 1.0, "SIO"), (186, A["nefes"], "C")])
 dkey(NT, "izgara", [(1, 0.0, "C"), (150, 0.0, "SIO"), (166, 1.0, "C")])
 dkey(NT, "maske", [(1, 1.0, "C"), (95, 1.0, "B"), (106, 0.6, "B"), (121, 0.15, "B"),
                    (136, 0.0, "C")])
 dkey(NT, "tarama", [(1, EA + H + 0.2, "C"), (196, EA + H + 0.05, "L"), (205, EA - 0.05, "C")])
 dkey(NT, "tarama_cizgi", [(1, 0.0, "C"), (196, 1.0, "C"), (206, 0.0, "C")])
-dkey(NT, "acik", [(1, 1.25, "C"), (205, 1.25, "GO"), (212, 1.0, "C")])
+dkey(NT, "acik", [(1, A["doruk"], "C"), (205, A["doruk"], "GO"), (212, 1.0, "C")])
 if A["logo"]:
     dkey(NT, "logo", [(1, 0.0, "C"), (256, 0.0, "L"), (270, 1.0, "C")])
 
 # salon ışıkları: f1–166 %40 (= 02 plakasının 8 katı; plaka = %5) → f166–186 02 plaka değeri
+from mathutils import Matrix as _Mx, Vector as _Vc  # noqa: E402
 for sx in (-1, 1):
     o = bpy.data.objects.get(f"kove_{sx}")
     if o:
+        # 02'de şeridin 28 m'lik kenarı (yerel Y) _bak() yüzünden düşeye dönüyor (yarısı tavanın üstünde);
+        # Reels'te yalnız yönelim düzeltilir: uzun kenar salon boyunca (dünya Y), yüz içeri-yukarı
+        zl = -_Vc((-sx * 0.95, 0.0, 0.45)).normalized()
+        yl = _Vc((0, 1, 0))
+        xl = yl.cross(zl).normalized()
+        o.rotation_euler = _Mx((xl, yl, zl)).transposed().to_euler()
+        # LED yüzleri kove'yi almaz (kadife maske sıcak ışıkla kahverengiye dönmesin; 02'deki isik_haric ilkesi)
+        px.isik_haric(o, [yz for _, yz, _, _ in KABIN] + [P0_YUZ])
         e_pl = 30.0 * KOVE_PLAKA * 28
         e40 = max(8 * e_pl, 30.0 * KOVE_TAM * 28)
         anahtar(o.data, "energy", [(1, e40, "C"), (166, e40, "SIO"), (186, e_pl, "C")])
@@ -723,7 +750,7 @@ if tk:
     T = tk.data.energy
     anahtar(tk.data, "energy", [(1, 0.0, "C"), (106, 0.0, "B"), (155, 0.12 * T, "B"),
                                 (166, 0.12 * T, "SIO"), (186, 0.014 * T, "C"),
-                                (196, 0.014 * T, "GO"), (205, 1.25 * T, "SO"), (212, T, "C")])
+                                (196, 0.014 * T, "GO"), (205, A["doruk"] * T, "SO"), (212, T, "C")])
 for n_ in range(3):
     o = bpy.data.objects.get(f"saft_{n_}")
     if o:
@@ -735,7 +762,7 @@ if A["mum_leke"]:
     kol_m = bpy.data.collections.get("masa")
     for o in [o for o in bpy.data.objects if o.name.startswith("m_alev_")]:
         o.visible_diffuse = o.visible_glossy = o.visible_transmission = False
-        li = px.nokta_isik(o.name + "_isik", tuple(o.location), guc=0.12, r=0.03, renk_="#FF9A3C")
+        li = px.nokta_isik(o.name + "_isik", tuple(o.location), guc=A["mum_guc"], r=0.03, renk_="#FF9A3C")
         for c_ in list(li.users_collection):
             c_.objects.unlink(li)
         kol_m.objects.link(li)
@@ -799,6 +826,10 @@ if A["kontrol"]:
         print(f"[C] f{f} karanlık vekil %{100 * oran:4.1f} (boş yuva %{100 * bos_ / 2304:4.1f}, "
               f"sönük yüz %{100 * son_ / 2304:4.1f}){uyar}")
         onc = oran
+    for f in (160, 191, 205):
+        sc.frame_set(f)
+        print(f"[D] f{f} ışıklar: " + " ".join(f"{o.name}={o.data.energy:.0f}" for o in
+                                             bpy.data.objects if o.type == "LIGHT"))
     # f270 logo dikdörtgeni (ekrandaki logo; 1080×1920 normal kadraj)
     sc.frame_set(270)
     kos = []
