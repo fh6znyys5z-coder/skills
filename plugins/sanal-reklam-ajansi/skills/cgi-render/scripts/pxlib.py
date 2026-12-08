@@ -276,7 +276,7 @@ def mat_firca_metal(ad="aluminyum_firca", taban="#B9BDC4", puruz=0.28, anizo=0.7
 
 def mat_tas(ad="tas", renk1="#1A1B1E", renk2="#2A2B2F", damar="#4A4B50", damar_yogun=0.35,
             olcek=3.0, puruz=0.45, cilali=False, tohum=0.0, karo=None, derz="#0E0E10",
-            derz_gen=0.002, damar_gen=0.06):
+            derz_gen=0.002, damar_gen=0.06, hale=0.0, gozenek=0.0, bant=0.0, gren_k=0.12):
     """Genel taş: mermer (cilali=True, belirgin damar) / bazalt-granit (honed, ince damar).
     karo=(gen, yuk) verilirse Brick Texture ile karo ve derz üretilir (her karoya ayrı ton)."""
     m, nt = _yeni_malzeme(ad)
@@ -285,21 +285,17 @@ def mat_tas(ad="tas", renk1="#1A1B1E", renk2="#2A2B2F", damar="#4A4B50", damar_y
     vv.inputs[1].default_value = (tohum, tohum * 1.7, tohum * 0.3)
     nt.links.new(v, vv.inputs[0])
     vin = vv.outputs[0]
-    # bozulmuş damar: noise -> wave (ince çizgiler)
-    nz = D(nt, "ShaderNodeTexNoise", -800, 300, Scale=olcek, Detail=8.0, Roughness=0.62,
-           Distortion=0.4)
+    # damar: gürültünün 0.5 eş-yükselti çizgisi (sırt) -> kıvrımlı, kesintisiz damar ağı
+    nz = D(nt, "ShaderNodeTexNoise", -800, 300, Scale=olcek, Detail=7.0, Roughness=0.58,
+           Distortion=0.9)
     nt.links.new(vin, nz.inputs["Vector"])
-    wv = D(nt, "ShaderNodeTexWave", -600, 300, Scale=olcek * 0.55, Distortion=9.0, Detail=6.0,
-           Detail_Scale=1.5, Detail_Roughness=0.6)
-    wv.wave_profile = "SIN"
-    B(nt, (nz, "Color"), (wv, "Vector"))
-    dmr = D(nt, "ShaderNodeValToRGB", -400, 300)
-    cr = dmr.color_ramp
-    cr.elements[0].position = 0.0
-    cr.elements[0].color = (1, 1, 1, 1)
-    cr.elements[1].position = damar_gen
-    cr.elements[1].color = (0, 0, 0, 1)
-    B(nt, (wv, "Fac"), (dmr, "Fac"))
+    wv = nz  # (geri uyum: 'wv' çıkışı Fac)
+    sirt = _math(nt, "ABSOLUTE", _math(nt, "SUBTRACT", nz.outputs["Fac"], 0.5, -650, 300), None,
+                 -550, 300)
+    dmr = D(nt, "ShaderNodeMapRange", -400, 300, From_Min=0.0, From_Max=damar_gen * 0.25,
+            To_Min=1.0, To_Max=0.0, clamp=True)
+    nt.links.new(sirt, dmr.inputs["Value"])
+    dmr.outputs["Result"].name  # noqa
     # taban bulut tonu
     nz2 = D(nt, "ShaderNodeTexNoise", -800, 0, Scale=olcek * 2.2, Detail=10.0, Roughness=0.55)
     nt.links.new(vin, nz2.inputs["Vector"])
@@ -308,16 +304,66 @@ def mat_tas(ad="tas", renk1="#1A1B1E", renk2="#2A2B2F", damar="#4A4B50", damar_y
     # ince gren (kristal)
     nz3 = D(nt, "ShaderNodeTexNoise", -800, -300, Scale=olcek * 120, Detail=2.0)
     nt.links.new(vin, nz3.inputs["Vector"])
-    dmrk = _math(nt, "MULTIPLY", dmr.outputs["Color"], damar_yogun, -200, 300)
+    dmrv = dmr.outputs["Result"]
+    if hale > 0:
+        # damarın çevresinde geniş, düşük yoğunluklu hale (gerçek mermerde damar 'kanar')
+        hl = D(nt, "ShaderNodeMapRange", -400, 450, From_Min=0.0, From_Max=damar_gen * 1.5,
+               To_Min=hale, To_Max=0.0, clamp=True)
+        nt.links.new(sirt, hl.inputs["Value"])
+        dmrv = _math(nt, "MAXIMUM", dmrv, hl.outputs["Result"], -250, 400)
+    dmrk = _math(nt, "MULTIPLY", dmrv, damar_yogun, -200, 300)
     renkli = D(nt, "ShaderNodeMix", -50, 100, data_type="RGBA", B=renk(damar))
     nt.links.new(dmrk, renkli.inputs["Factor"])
     B(nt, (ton, "Result"), (renkli, "A"))
     gren = D(nt, "ShaderNodeMix", 100, 100, data_type="RGBA", blend_type="OVERLAY",
              B=(0.5, 0.5, 0.5, 1))
-    gren.inputs["Factor"].default_value = 0.12
+    gren.inputs["Factor"].default_value = gren_k
     B(nt, (renkli, "Result"), (gren, "A"))
     B(nt, (nz3, "Color"), (gren, "B"))
     son_renk = gren.outputs["Result"]
+    gz_h = None
+    if bant > 0:
+        # traverten tortu bantları: tek yönde (X) uzamış bulut
+        bv = _koord(nt, olcek=(olcek * 0.6, olcek * 6.0, olcek * 6.0), x=-1200, y=-900)
+        bn = D(nt, "ShaderNodeTexNoise", -800, -900, Scale=1.0, Detail=6.0, Roughness=0.6)
+        nt.links.new(bv, bn.inputs["Vector"])
+        bm = D(nt, "ShaderNodeMix", 150, -50, data_type="RGBA", blend_type="MULTIPLY",
+               B=(0.78, 0.74, 0.68, 1))
+        bf = D(nt, "ShaderNodeMapRange", -500, -900, From_Min=0.45, From_Max=0.65, To_Min=0.0,
+               To_Max=bant)
+        B(nt, (bn, "Fac"), (bf, "Value"))
+        B(nt, (bf, "Result"), (bm, "Factor"))
+        nt.links.new(son_renk, bm.inputs["A"])
+        son_renk = bm.outputs["Result"]
+    if gozenek > 0:
+        # gözenek / boşluk: X yönünde uzamış voronoi çukurları (koyu + içe tümsek)
+        gv = _koord(nt, olcek=(olcek * 1.0, olcek * 4.0, olcek * 4.0), x=-1200, y=-1100)
+        # düzensiz boşluk: koordinatı gürültüyle bük, boyutu ikinci gürültüyle değiştir
+        gd = D(nt, "ShaderNodeTexNoise", -1000, -1250, Scale=3.0, Detail=2.0)
+        nt.links.new(gv, gd.inputs["Vector"])
+        gmx = D(nt, "ShaderNodeMix", -900, -1100, data_type="VECTOR")
+        gmx.inputs["Factor"].default_value = 0.35
+        nt.links.new(gv, gmx.inputs[4])
+        B(nt, (gd, "Color"), (gmx, 5))
+        vr = D(nt, "ShaderNodeTexVoronoi", -800, -1100, Scale=8.0, Randomness=1.0)
+        vr.feature = "F1"
+        B(nt, (gmx, 1), (vr, "Vector"))
+        gzm = D(nt, "ShaderNodeMapRange", -550, -1100, From_Min=0.0, From_Max=0.3 * gozenek,
+                To_Min=1.0, To_Max=0.0, clamp=True)
+        # her hücrede farklı boyut: hücre rengine göre eşiği ölçekle (bazı hücrelerde boşluk yok)
+        hs = D(nt, "ShaderNodeMapRange", -700, -1300, From_Min=0.3, From_Max=1.0, To_Min=0.0,
+               To_Max=0.3 * gozenek, clamp=True)
+        sepc = D(nt, "ShaderNodeSeparateColor", -850, -1300)
+        B(nt, (vr, "Color"), (sepc, "Color"))
+        B(nt, (sepc, 0), (hs, "Value"))
+        B(nt, (hs, "Result"), (gzm, "From Max"))
+        B(nt, (vr, "Distance"), (gzm, "Value"))
+        gk = D(nt, "ShaderNodeMix", 200, -100, data_type="RGBA", B=(0.12, 0.1, 0.08, 1))
+        gkf = _math(nt, "MULTIPLY", gzm.outputs["Result"], 0.55, 100, -250)
+        nt.links.new(gkf, gk.inputs["Factor"])
+        nt.links.new(son_renk, gk.inputs["A"])
+        son_renk = gk.outputs["Result"]
+        gz_h = gzm.outputs["Result"]
     p = D(nt, "ShaderNodeBsdfPrincipled", 450, 0)
     # pürüz: cilalıda düşük + bulutlu iz; honed'da orta
     pr = D(nt, "ShaderNodeMapRange", 200, -200,
@@ -326,6 +372,11 @@ def mat_tas(ad="tas", renk1="#1A1B1E", renk2="#2A2B2F", damar="#4A4B50", damar_y
     rough = pr.outputs["Result"]
     bump = D(nt, "ShaderNodeBump", 200, -450, Strength=(0.03 if cilali else 0.12), Distance=0.001)
     B(nt, (nz3, "Fac"), (bump, "Height"))
+    if gz_h is not None:
+        bump_g = D(nt, "ShaderNodeBump", 300, -700, Strength=0.6, Distance=0.0015, invert=True)
+        nt.links.new(gz_h, bump_g.inputs["Height"])
+        B(nt, (bump, "Normal"), (bump_g, "Normal"))
+        bump = bump_g
     if karo:
         br = D(nt, "ShaderNodeTexBrick", -600, -600, Mortar_Size=derz_gen, Mortar_Smooth=0.2,
                Bias=0.0, Brick_Width=karo[0], Row_Height=karo[1], Scale=1.0)
@@ -347,7 +398,7 @@ def mat_tas(ad="tas", renk1="#1A1B1E", renk2="#2A2B2F", damar="#4A4B50", damar_y
         r2.node.inputs[1].default_value = 0
         nt.links.new(mx, r2.node.inputs[1])
         rough = r2
-        bump2 = D(nt, "ShaderNodeBump", 300, -550, Strength=0.4, Distance=0.002, invert=True)
+        bump2 = D(nt, "ShaderNodeBump", 300, -550, Strength=0.15, Distance=0.001, invert=True)
         B(nt, (br, "Fac"), (bump2, "Height"))
         B(nt, (bump, "Normal"), (bump2, "Normal"))
         bump = bump2
@@ -359,66 +410,72 @@ def mat_tas(ad="tas", renk1="#1A1B1E", renk2="#2A2B2F", damar="#4A4B50", damar_y
 
 
 def mat_ahsap(ad="mese", acik="#9A7650", koyu="#5E4227", olcek=1.0, puruz=0.5, yon="Z",
-              kaplama=0.08, panel=None, derz="#0A0806", tohum=0.0):
-    """Meşe/ceviz: yıllık halka bantları (wave) + gözenek çizgileri + lif tümseği.
-    yon: lifin uzandığı nesne ekseni. panel=(gen, yuk) dikey panel derzleri."""
+              kaplama=0.08, panel=None, derz="#0A0806", tohum=0.0, halka=1.0):
+    """Meşe/ceviz (düz biçilmiş kaplama): lif boyunca uzamış katmanlar —
+    ince lif çizgileri + geniş ton bantları + hafif katedral halkası + kısa gözenek çizikleri.
+    yon: lifin uzandığı nesne ekseni. panel=(gen, yuk) dikey panel derzleri. halka: halka sıklığı."""
     m, nt = _yeni_malzeme(ad)
-    s = {"Z": (6.0, 6.0, 0.35), "X": (0.35, 6.0, 6.0), "Y": (6.0, 0.35, 6.0)}[yon]
-    s = tuple(c * olcek for c in s)
-    v = _koord(nt, olcek=s)
+    # lif ekseni boyunca 0.04 ile sıkıştır: desen lif boyunca uzar
+    s_ = {"Z": (1.0, 1.0, 0.04), "X": (0.04, 1.0, 1.0), "Y": (1.0, 0.04, 1.0)}[yon]
+    v = _koord(nt, olcek=tuple(c * olcek for c in s_))
     vv = D(nt, "ShaderNodeVectorMath", -1000, 300, operation="ADD")
     vv.inputs[1].default_value = (tohum, tohum * 0.37, tohum * 2.1)
     nt.links.new(v, vv.inputs[0])
     vin = vv.outputs[0]
-    # halka merkezi kütüğün dışında (düz kesim): koordinatı kaydır + düşük frekanslı bükülme
-    kay = D(nt, "ShaderNodeVectorMath", -950, 450, operation="ADD")
-    kay.inputs[1].default_value = (3.1, 7.3, 0.0) if yon == "Z" else (0.0, 3.1, 7.3)
-    nt.links.new(vin, kay.inputs[0])
-    nz = D(nt, "ShaderNodeTexNoise", -800, 300, Scale=0.25, Detail=3.0, Distortion=0.0)
-    nt.links.new(kay.outputs[0], nz.inputs["Vector"])
+    # bükülme (lif dalgalanması)
+    bz = D(nt, "ShaderNodeTexNoise", -850, 500, Scale=2.0, Detail=2.0)
+    nt.links.new(vin, bz.inputs["Vector"])
     bk = D(nt, "ShaderNodeMix", -700, 450, data_type="VECTOR")
-    bk.inputs["Factor"].default_value = 0.35
-    nt.links.new(kay.outputs[0], bk.inputs[4])
-    B(nt, (nz, "Color"), (bk, 5))
-    wv = D(nt, "ShaderNodeTexWave", -600, 300, Scale=1.6, Distortion=2.5, Detail=4.0,
-           Detail_Scale=2.0, Detail_Roughness=0.6)
-    wv.wave_type = "RINGS"
-    wv.rings_direction = "SPHERICAL"
-    wv.wave_profile = "SAW"
-    B(nt, (bk, 1), (wv, "Vector"))
-    cr = D(nt, "ShaderNodeValToRGB", -400, 300)
+    bk.inputs["Factor"].default_value = 0.08
+    nt.links.new(vin, bk.inputs[4])
+    B(nt, (bz, "Color"), (bk, 5))
+    vb = bk.outputs[1]
+    # 1) geniş ton bantları
+    t1 = D(nt, "ShaderNodeTexNoise", -500, 450, Scale=9.0 * halka, Detail=3.0, Roughness=0.5)
+    nt.links.new(vb, t1.inputs["Vector"])
+    # 2) ince lif çizgileri
+    t2 = D(nt, "ShaderNodeTexNoise", -500, 250, Scale=90.0 * halka, Detail=6.0, Roughness=0.65)
+    nt.links.new(vb, t2.inputs["Vector"])
+    l2 = D(nt, "ShaderNodeMapRange", -300, 250, From_Min=0.35, From_Max=0.7, To_Min=0.0,
+           To_Max=1.0)
+    B(nt, (t2, "Fac"), (l2, "Value"))
+    # 3) katedral halkası (düşük kontrast)
+    wv = D(nt, "ShaderNodeTexWave", -500, 50, Scale=3.0 * halka, Distortion=3.0, Detail=3.0)
+    wv.wave_type = "BANDS"
+    wv.bands_direction = {"Z": "X", "X": "Y", "Y": "X"}[yon]
+    wv.wave_profile = "SIN"
+    nt.links.new(vb, wv.inputs["Vector"])
+    # karışım: değer = 0.55*bant + 0.3*lif + 0.15*halka
+    a1 = _math(nt, "MULTIPLY", t1.outputs["Fac"], 0.55, -150, 450)
+    a2 = _math(nt, "MULTIPLY", l2.outputs["Result"], 0.30, -150, 250)
+    a3 = _math(nt, "MULTIPLY", wv.outputs["Fac"], 0.15, -150, 50)
+    deger = _math(nt, "ADD", _math(nt, "ADD", a1, a2, 0, 350), a3, 100, 300)
+    cr = D(nt, "ShaderNodeValToRGB", 250, 300)
     cr.color_ramp.elements[0].position = 0.25
     cr.color_ramp.elements[0].color = renk(acik)
-    cr.color_ramp.elements[1].position = 0.95
+    cr.color_ramp.elements[1].position = 0.75
     cr.color_ramp.elements[1].color = renk(koyu)
-    B(nt, (wv, "Fac"), (cr, "Fac"))
-    # gözenek: çok ince, lif boyunca uzamış gürültü
-    gz = D(nt, "ShaderNodeTexNoise", -800, -50, Scale=60.0, Detail=2.0, Roughness=0.5)
-    nt.links.new(vin, gz.inputs["Vector"])
-    gzr = D(nt, "ShaderNodeValToRGB", -600, -50)
-    gzr.color_ramp.elements[0].position = 0.62
-    gzr.color_ramp.elements[0].color = (1, 1, 1, 1)
-    gzr.color_ramp.elements[1].position = 0.7
-    gzr.color_ramp.elements[1].color = (0.55, 0.55, 0.55, 1)
-    B(nt, (gz, "Fac"), (gzr, "Fac"))
-    ml = D(nt, "ShaderNodeMix", -200, 200, data_type="RGBA", blend_type="MULTIPLY")
+    nt.links.new(deger, cr.inputs["Fac"])
+    # 4) gözenek çizikleri: lif boyunca kısa koyu çizgiler
+    gz = D(nt, "ShaderNodeTexNoise", -500, -200, Scale=260.0, Detail=1.0)
+    nt.links.new(vb, gz.inputs["Vector"])
+    gzr = D(nt, "ShaderNodeMapRange", -300, -200, From_Min=0.66, From_Max=0.74, To_Min=1.0,
+            To_Max=0.55, clamp=True)
+    B(nt, (gz, "Fac"), (gzr, "Value"))
+    ml = D(nt, "ShaderNodeMix", 450, 200, data_type="RGBA", blend_type="MULTIPLY")
     ml.inputs["Factor"].default_value = 1.0
     B(nt, (cr, "Color"), (ml, "A"))
-    B(nt, (gzr, "Color"), (ml, "B"))
-    # tahta tahta ton farkı
-    ton = D(nt, "ShaderNodeTexNoise", -800, -300, Scale=0.4, Detail=1.0)
-    nt.links.new(vin, ton.inputs["Vector"])
-    tm = D(nt, "ShaderNodeMix", 0, 200, data_type="RGBA", blend_type="MULTIPLY",
-           B=(0.75, 0.72, 0.7, 1))
-    B(nt, (ton, "Fac"), (tm, "Factor"))
-    B(nt, (ml, "Result"), (tm, "A"))
-    son = tm.outputs["Result"]
-    p = D(nt, "ShaderNodeBsdfPrincipled", 450, 0, Coat_Weight=kaplama, Coat_Roughness=0.25)
-    rr = D(nt, "ShaderNodeMapRange", 100, -150, To_Min=puruz - 0.1, To_Max=puruz + 0.12)
-    B(nt, (gzr, "Color"), (rr, "Value"))
+    nt.links.new(gzr.outputs["Result"], ml.inputs["B"])
+    son = ml.outputs["Result"]
+    p = D(nt, "ShaderNodeBsdfPrincipled", 900, 0, Coat_Weight=kaplama, Coat_Roughness=0.25)
+    rr = D(nt, "ShaderNodeMapRange", 450, -150, From_Min=0.55, From_Max=1.0,
+           To_Min=puruz + 0.15, To_Max=puruz)
+    nt.links.new(gzr.outputs["Result"], rr.inputs["Value"])
     rough = rr.outputs["Result"]
-    bump = D(nt, "ShaderNodeBump", 100, -400, Strength=0.25, Distance=0.0006)
-    B(nt, (gz, "Fac"), (bump, "Height"))
+    hb = _math(nt, "ADD", l2.outputs["Result"], _math(nt, "MULTIPLY", gzr.outputs["Result"], 2.0,
+                                                      300, -350), 450, -350)
+    bump = D(nt, "ShaderNodeBump", 600, -400, Strength=0.12, Distance=0.0004)
+    nt.links.new(hb, bump.inputs["Height"])
     if panel:
         vo = _koord(nt, olcek=(1, 1, 1), x=-1200, y=-700)
         br = D(nt, "ShaderNodeTexBrick", -600, -700, Mortar_Size=0.004, Mortar_Smooth=0.1,
@@ -427,22 +484,22 @@ def mat_ahsap(ad="mese", acik="#9A7650", koyu="#5E4227", olcek=1.0, puruz=0.5, y
         sep = D(nt, "ShaderNodeSeparateXYZ", -900, -700)
         nt.links.new(vo, sep.inputs[0])
         cmb = D(nt, "ShaderNodeCombineXYZ", -750, -700)
-        # paneli yüzeyde (yon=Z ise X–Z düzleminde) yatay eksen + dikey eksen
         B(nt, (sep, "Y" if yon == "Z" else "X"), (cmb, "X"))
         B(nt, (sep, "Z"), (cmb, "Y"))
         B(nt, (cmb, "Vector"), (br, "Vector"))
-        drz = D(nt, "ShaderNodeMix", 250, 200, data_type="RGBA", B=renk(derz))
+        # panel başına ton farkı
+        drz = D(nt, "ShaderNodeMix", 650, 200, data_type="RGBA", B=renk(derz))
         B(nt, (br, "Fac"), (drz, "Factor"))
         nt.links.new(son, drz.inputs["A"])
         son = drz.outputs["Result"]
-        b2 = D(nt, "ShaderNodeBump", 300, -600, Strength=0.8, Distance=0.004, invert=True)
+        b2 = D(nt, "ShaderNodeBump", 750, -600, Strength=0.8, Distance=0.004, invert=True)
         B(nt, (br, "Fac"), (b2, "Height"))
         B(nt, (bump, "Normal"), (b2, "Normal"))
         bump = b2
     nt.links.new(son, p.inputs["Base Color"])
     nt.links.new(rough, p.inputs["Roughness"])
     B(nt, (bump, "Normal"), (p, "Normal"))
-    _cikis(nt, p, 750)
+    _cikis(nt, p, 1150)
     return m
 
 
@@ -542,7 +599,8 @@ def mat_led(ad, goruntu, px_x, px_y, guc=4.0, maske=1.0, dolu_oran=0.62, kose=0.
                None, -400, 500)
     sd = _math(nt, "SUBTRACT", ln, r, -300, 500)
     # yumuşak kenar (difüzör dağılımı)
-    msk = D(nt, "ShaderNodeMapRange", -150, 500, From_Min=0.04, From_Max=-0.04, To_Min=0.0,
+    # yayıcı: kenarda yumuşak düşüş, merkezde hafif sıcak nokta (difüzörlü SMD)
+    msk = D(nt, "ShaderNodeMapRange", -150, 500, From_Min=0.05, From_Max=-0.09, To_Min=0.0,
             To_Max=1.0, clamp=True)
     nt.links.new(sd, msk.inputs["Value"])
     # LOD: maske -> ortalama doluluk (ışık enerjisi korunur: 1/alan ile ölçekle)
@@ -757,15 +815,16 @@ def led_totem(ad="totem", konum=(0, 0, 0), don_z=0.0, icerik=None, px=(256, 768)
 
 def led_modul(ad, gen=0.32, yuk=0.16, kalinlik=0.018, icerik=None, px=(128, 64), guc=4.0,
               maske=1.0, konum=(0, 0, 0), don=(0, 0, 0), kasa_mat=None, kaplama=0.25,
-              arka_detay=True, takviye=0.0):
-    """Tek LED modülü (numune): siyah maske yüzü + döküm kasa + arka mıknatıs/vida izleri.
+              arka_detay=True, takviye=0.0, dolu_oran=0.42, kose=0.3):
+    """Tek LED modülü (numune): siyah maske yüzü + pahlı döküm kasa (arka_detay: ileride arka yüz detayı için ayrıldı).
     Ön yüz yerel -Y."""
     kok = bos(ad, konum, don)
     kasa = kasa_mat or mat_toz_boya(ad + "_kasa", "#101114", 0.45)
     kutu(ad + "_kasa", (gen, kalinlik, yuk), (0, kalinlik / 2, 0), mat=kasa, pah=0.0012,
          seg=3, ebeveyn=kok)
     if icerik:
-        lm = mat_led(ad + "_led", icerik, px[0], px[1], guc=guc, maske=maske, kaplama=kaplama)
+        lm = mat_led(ad + "_led", icerik, px[0], px[1], guc=guc, maske=maske, kaplama=kaplama,
+                     dolu_oran=dolu_oran, kose=kose)
         duzlem(ad + "_yuz", gen - 0.0016, yuk - 0.0016, (0, -0.0004, 0), (90, 0, 0), lm, kok)
         if takviye > 0:
             ekran_takviye(ad + "_takviye", kok, gen, yuk, (0, 0, 0), ortalama_renk(icerik)[0],
@@ -943,9 +1002,15 @@ def kamera_duz(konum, bakis_yon_z_derece, egim_derece, mm=50.0, kaydirma_y=0.0, 
 # Render
 # ----------------------------------------------------------------------------------------------
 
-def render(yol, blend=None, ornek=None, x=None, y=None):
-    """Kareyi PNG (16 bit) olarak yazar, geçen süreyi (sn) döndürür. blend: .blend kayıt yolu."""
+def render(yol, blend=None, ornek=None, x=None, y=None, bolge=None):
+    """Kareyi PNG (16 bit) olarak yazar, geçen süreyi (sn) döndürür. blend: .blend kayıt yolu.
+    bolge=(x0, x1, y0, y1) 0–1 (y aşağıdan): yalnız o kırpımı render eder (2x KK kırpımları için)."""
     sc = bpy.context.scene
+    if bolge:
+        sc.render.use_border = True
+        sc.render.use_crop_to_border = True
+        (sc.render.border_min_x, sc.render.border_max_x,
+         sc.render.border_min_y, sc.render.border_max_y) = bolge
     if ornek:
         sc.cycles.samples = ornek
     if x and y:

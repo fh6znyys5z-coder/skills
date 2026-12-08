@@ -11,10 +11,12 @@ sys.path.insert(0, "/home/user/skills/plugins/sanal-reklam-ajansi/skills/cgi-ren
 import pxlib as px  # noqa: E402
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Varyantlar (look-dev): safak=0 sabah güneşi (A) · safak=1 mavi saat, güneşsiz (B) ·
+# safak=2 mavi saat + ufuktan ilk sıcak güneş (C, stil kilidi önerisi; varsayılan)
 A = px.arg({"x": 540, "y": 675, "ornek": 64, "cikti": f"{KOK}/deneme/04_deneme.png",
-            "blend": "", "poz": 0.0, "sis": 0.009, "gunes": 7.0, "ekran": 2.5, "mm": 50.0,
+            "blend": "", "poz": 0.0, "sis": 0.009, "gunes": 2.5, "ekran": 2.5, "mm": 50.0,
             "bakis": "AgX - Medium High Contrast", "cam_x": 0.0, "cam_z": 0.85, "tilt": 0.0,
-            "totem_don": -35.0, "tx": 0.8, "ty": 3.6, "cam_y": -1.6, "kove": 0.0, "portal": 90.0, "maske": 0.25})
+            "totem_don": -35.0, "tx": 0.8, "ty": 3.6, "cam_y": -1.6, "kove": 0.0, "zemin_puruz": 0.55, "dis_guc": 10.0, "safak": 2, "portal": 35.0, "maske": 0.25, "bolge": ""})
 
 px.sifirla()
 px.cycles(ornek=A["ornek"], x=A["x"], y=A["y"], clamp_dolayli=6.0, sekme=(10, 4, 6, 8, 2))
@@ -22,9 +24,9 @@ px.renk_yonetimi(bakis=A["bakis"], pozlama=A["poz"])
 px.dunya("#000000", 0.0)
 
 # --- Malzemeler --------------------------------------------------------------------------------
-mermer = px.mat_tas("mermer_zemin", renk1="#B2A898", renk2="#C7BEAE", damar="#7E7466",
+mermer = px.mat_tas("mermer_zemin", renk1="#A59A89", renk2="#B9AF9E", damar="#7E7466",
                     damar_yogun=0.45, olcek=0.9, cilali=True, karo=(1.2, 0.6), derz="#6E6253",
-                    derz_gen=0.0025, tohum=3.0, puruz=0.22)
+                    derz_gen=0.0015, tohum=3.0, puruz=A["zemin_puruz"], gren_k=0.03)
 ceviz = px.mat_ahsap("ceviz_panel", acik="#4A3322", koyu="#24170F", olcek=0.8, puruz=0.42,
                      yon="Z", kaplama=0.15, panel=(0.6, 3.0), derz="#070504", tohum=1.0)
 kirectasi = px.mat_tas("kirectasi", renk1="#9C9384", renk2="#AFA796", damar="#8A8273",
@@ -33,7 +35,7 @@ kirectasi = px.mat_tas("kirectasi", renk1="#9C9384", renk2="#AFA796", damar="#8A
 tavan = px.mat_basit("tavan", "#2A2826", 0.85)
 cerceve = px.mat_firca_metal("kapi_cerceve", "#3A3C40", 0.35, 0.4, yon="Z")
 cam = px.mat_cam("kapi_cam", "#DDE6E4")
-dis = px.mat_emisyon("dis_mekan", "#FFE7C4", 7.0)
+dis = px.mat_emisyon("dis_mekan", "#FFE7C4", A["dis_guc"])
 # dış mekân gökyüzü: yukarı doğru açılan gradyan (düz beyaz dikdörtgen CG gibi durur)
 _m, _nt = dis, dis.node_tree
 _e = [n for n in _nt.nodes if n.type == "EMISSION"][0]
@@ -41,10 +43,10 @@ _tc = px.D(_nt, "ShaderNodeTexCoord", -800, 0)
 _sep = px.D(_nt, "ShaderNodeSeparateXYZ", -600, 0)
 px.B(_nt, (_tc, "UV"), (_sep, "Vector"))
 _cr = px.D(_nt, "ShaderNodeValToRGB", -400, 0)
-_cr.color_ramp.elements[0].position = 0.25
-_cr.color_ramp.elements[0].color = px.hex_lin("#C9B9A0")
-_cr.color_ramp.elements[1].position = 0.75
-_cr.color_ramp.elements[1].color = px.hex_lin("#FFF1DC")
+_cr.color_ramp.elements[0].position = 0.27 if A["safak"] == 2 else 0.25
+_cr.color_ramp.elements[0].color = px.hex_lin({0: "#C9B9A0", 1: "#3A5A8C", 2: "#F0A860"}[A["safak"]])
+_cr.color_ramp.elements[1].position = 0.42 if A["safak"] == 2 else 0.75
+_cr.color_ramp.elements[1].color = px.hex_lin({0: "#FFF1DC", 1: "#9DB8DE", 2: "#6F93C8"}[A["safak"]])
 px.B(_nt, (_sep, "Y"), (_cr, "Fac"))
 px.B(_nt, (_cr, "Color"), (_e, "Color"))
 paspas = px.mat_basit("paspas", "#151515", 0.95)
@@ -88,8 +90,9 @@ for _i in range(40):
     px.kutu(f"korkuluk_{_i}", (0.016, 0.016, 0.95), (-1.4 + _i * 0.15, Y_ARKA + 1.6, 0.12), mat=_kor,
             pah=0, taban=True)
 # uzak tepe silueti (bulanık, pus)
-_tepe = px.mat_emisyon("tepe", "#B8AE9E", 3.2)
-px.duzlem("tepe", 30, 2.2, (-1.0, Y_ARKA + 7.5, 1.0), (90, 0, -4), _tepe).visible_shadow = False
+_tepe = px.mat_emisyon("tepe", {0: "#C9BBA6", 1: "#2E4A72", 2: "#1A2438"}[A["safak"]],
+                       A["dis_guc"] * (0.12 if A["safak"] == 2 else 0.45))
+px.duzlem("tepe", 30, 2.2, (-1.0, Y_ARKA + 7.5, 1.0 - (0.75 if A["safak"] == 2 else 0.0)), (90, 0, -4), _tepe).visible_shadow = False
 px.kutu("dis_zemin", (30, 8, 0.1), (1.0, Y_ARKA + 4.2, -0.05),
         mat=px.mat_basit("dis_zemin_m", "#8A8070", 0.8), pah=0)
 
@@ -99,7 +102,11 @@ px.led_totem("totem", (A["tx"], A["ty"], 0), don_z=A["totem_don"], icerik=icerik
              guc=A["ekran"], maske=A["maske"])
 
 # --- Işık ---------------------------------------------------------------------------------------
-px.gunes("gunes", (-0.2, -1.0, -0.50), guc=A["gunes"], aci=1.0, k=4300)
+if A["safak"] == 1:
+    A["gunes"] = 0.0
+if A["gunes"] > 0:
+    px.gunes("gunes", (-0.2, -1.0, -0.50), guc=A["gunes"], aci=1.0,
+             k=(2600 if A["safak"] == 2 else 4300))
 if A["sis"] > 0:
     px.sis("sis", (8.0, 10.0, 3.4), (0.5, 3.0, 1.7), yogunluk=A["sis"], anizotropi=0.7,
            gurultu=0.6, gurultu_olcek=0.6)
@@ -107,7 +114,7 @@ if A["sis"] > 0:
 # kapı açıklığından içeri yumuşak gökyüzü dolgusu (pencere portalı gibi): duvarlara düşük kontrastlı geçiş
 if A["portal"] > 0:
     px.alan_isigi("kapi_dolgu", (1.6, Y_ARKA - 0.05, 1.25), (1.6, 0.0, 1.0), guc=A["portal"],
-                  boyut=(2.0, 2.5), k=5600)
+                  boyut=(2.0, 2.5), k={0: 5600, 1: 11000, 2: 9000}[A["safak"]])
 # pratik: sol ceviz duvarı ve arka duvarı yalayan sönük sıcak tavan kovesi (2700 K)
 if A["kove"] > 0:
     px.alan_isigi("kove_sol", (-2.95, 2.5, 3.35), (-3.05, 2.5, 0.0), guc=A["kove"],
@@ -120,4 +127,5 @@ px.kamera_duz((A["cam_x"], A["cam_y"], A["cam_z"]), 0.0, A["tilt"], mm=A["mm"], 
               odak=(A["tx"], A["ty"], 1.2))
 
 blend = A["blend"] or None
-px.render(A["cikti"], blend=blend)
+BOLGE = tuple(float(v) for v in A["bolge"].split(",")) if A["bolge"] else None
+px.render(A["cikti"], blend=blend, bolge=BOLGE)
