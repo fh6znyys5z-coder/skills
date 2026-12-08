@@ -13,8 +13,8 @@ Son güncelleme: 2026-12-08. Oturum kesilirse yeni oturum buradan devam eder.
 | 01 | ONAY 86 (kilitli) | — |
 | 03 | inceleme-11: 74 REVİZYON (mermer ≤170 luma, AO, bazalt kenar/ışık) | 3D tasarımcı #1 malzeme+ışık turu; 85 altı kalırsa seriden çıkar, PX yeniden numaralanır |
 | 04 | inceleme-11: 82 REVİZYON (gökyüzü ≤70, ekran zemini ≥60, panel ≥40 luma) | 3D tasarımcı #1 tek kısa render turu |
-| 05 | 3D tasarımcı #2 revizyonda | Bitince müdür tam seri incelemesi (inceleme-12) |
-| 02 | 3D tasarımcı #2 revizyonda (sahne_02_salon.blend) | aynı |
+| 05 | Revize edildi (bakış 20°, maket ~%91, rezervler temiz) | Müdür tam seri incelemesi (inceleme-12) |
+| 02 | Revize edildi; açık: f/1.4 (bokeh ~15 px), truss detayı seçilmiyor, salon camgöbeğine yakın | aynı |
 
 Finaller: final/pixel-v5-0N.png (uret.py --arka-plan ile tipografi bindirilir), son/ plakalar, son/eski/ eski sürümler.
 
@@ -40,3 +40,6 @@ Finaller: final/pixel-v5-0N.png (uret.py --arka-plan ile tipografi bindirilir), 
 - Türkçe TTS yok (Reels seslendirmesiz).
 - Teslimde müşteri puanı istenecek; metrikler.csv'ye işlenecek.
 - Fiyat listesine 3D/CGI kalemleri için rakam istenecek.
+
+## Uyarı — Reels render bütçesi
+3D #2 eski sahne_reels.py ile animatik aldı (reels/animatik/, reels/3d-notu.md): 1080×1920/128 örnek tek kare 1100 sn → tam render ~110 sa; 64 örnek+%75 çözünürlük ile ~24 sa. Yönetmenin hibrit plan tahmini (~15,5 sa) ölçülmemişti. Müdür V2'de bütçeyi bu ölçüme göre karara bağlamalı; geçerli betik sahne_reels_v2.py.

@@ -161,3 +161,18 @@ Eski plakalar `son/eski/` altında (`*-inceleme8.png`).
   - üst ray p99 %3,5 (#3D8EFF 3,8:1)
   - başlık p99 %22 (beyaz 3,9:1; masa uçları). **Başlıkta mavi kullanılmasın.**
 - **Hâlâ zayıf:** salon tonu camgöbeği ağırlıklı. Truss yalnız pus içindeki 3 ışık noktası olarak okunuyor, boru detayı seçilmiyor.
+
+**02 son (1080)**
+- Render: 4 parça × 144 örnek. İlk turun 1080 kontrolünde iki sorun çıktı:
+  - Mum alevi ekrandan parlaktı.
+  - Başlığın 2. satırında kontrast 2,1:1 kaldı.
+- Düzeltmeler (yalnız alt parçalar yeniden alındı, 2×415 + 389 sn):
+  - Alev gücü 9.
+  - Şaftlar hiçbir masa ve sandalyeye düşmüyor.
+  - Takviye ışığı en yakın 3 sırayı aydınlatmıyor.
+  - Örtü rengi #2E2F34.
+- KK:
+  - en parlak nokta ekranda · siyah #06080D
+  - başlık p99 %2,7, #3D8EFF 4,2:1
+  - final uret.py: 02-A TEMİZ (baslik2 5,16:1), seri TEMİZ
+- Kove kodu düzeltildi (`serit_yonu`): 28 m'lik şerit artık düşeye dönmüyor. Düzeltme sahne_reels.py'de de yapıldı.

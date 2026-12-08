@@ -129,7 +129,7 @@ def hali(ad="hali"):
 
 
 m_hali = hali()
-m_ortu = kadife("masa_ortusu", "#45464C", 0.8, 0.35)   # inceleme-9: düşük sheen (ekranı ayna gibi yansıtmasın)
+m_ortu = kadife("masa_ortusu", "#2E2F34", 0.8, 0.3)   # inceleme-9: düşük sheen (ekranı ayna gibi yansıtmasın)
 m_perde = kadife("siyah_kadife", "#08080A", 0.9, 0.5)
 m_dosem = kadife("doseme", "#6B6259", 0.85, 0.6)
 m_cerceve = px.mat_basit("sandalye_cerceve", "#141416", 0.35, metal=0.9)
@@ -397,14 +397,16 @@ ly.gizle_kaynak(kol_m)
 # sınıf düzeni: ortada 3 masalık blok, iki yanda koridor ve yan bloklar; kamera orta bloğun
 # arkasında (ön planda sandalye sırtları siluet olarak okunur)
 say = 0
-on_sira, on_r = [], None
+on_sira, on_r, sira_nesne = [], None, []
 xs = [-1.9, 0.0, 1.9] + [sx * (4.75 + t * 1.9) for sx in (-1, 1) for t in range(5)]
 for r_ in range(13):
     y = Y_SAHNE - 6.0 - r_ * 1.35   # sahne önünde boş pist: platform sandalyelerin üstünden okunur
     if y - 0.8 < Y_KAM:          # kameranın arkasındaki sıralar kurulmaz
         continue
     if on_r is None or r_ > on_r:
-        on_r, on_sira = r_, []
+        on_r = r_
+        sira_nesne.append([])
+        on_sira = sira_nesne[-1]
     for x in xs:
         if abs(x) + 0.95 > GEN / 2 - 0.6:
             continue
@@ -417,9 +419,15 @@ for r_ in range(13):
 print(f"[02] sandalye {say}")
 # inceleme-9: kameraya en yakın sıra ekran takviyesini ve şaftları almaz -> yalnız mum ışığı ve
 # kontur; f/1.4'te bokeh siluet olur (ön masada parlayan örtü kalmaz, başlık rezervi sakin)
-for ad_ in ["ekran_takviye", "saft_0", "saft_1", "saft_2"]:
+# inceleme-9 (KK: başlık 2. satırı 2,1:1): şaftlar masa/sandalyeye hiç düşmez (yalnız pusta
+# görünür); takviye en yakın 3 sırayı aydınlatmaz -> başlık bölgesindeki örtüler koyu kalır
+yakin = [o for sira in sira_nesne[-3:] for o in sira]
+hepsi = [o for sira in sira_nesne for o in sira]
+if "ekran_takviye" in bpy.data.objects:
+    px.isik_haric(bpy.data.objects["ekran_takviye"], yakin)
+for ad_ in ["saft_0", "saft_1", "saft_2"]:
     if ad_ in bpy.data.objects:
-        px.isik_haric(bpy.data.objects[ad_], on_sira)
+        px.isik_haric(bpy.data.objects[ad_], hepsi)
 
 # --- Pus -----------------------------------------------------------------------------------------
 if A["sis"] > 0:

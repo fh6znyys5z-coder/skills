@@ -19,7 +19,7 @@ import bpy  # noqa: E402
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = px.arg({"x": 540, "y": 675, "ornek": 64, "cikti": f"{KOK}/deneme/03r3_deneme.png",
             "blend": "", "poz": 0.0, "bakis": "AgX - Medium High Contrast",
-            "modul": 1.6, "takviye": 22.0, "sicak": 0.0, "notr": 0.3, "m_cam": 0.0, "b_isik": 0.6, "kontur": 2.0, "fon": 0.8, "sis": 0.0025,
+            "modul": 1.6, "takviye": 22.0, "sicak": 0.0, "notr": 0.3, "m_cam": 0.0, "b_isik": 2.0, "kontur": 2.0, "fon": 0.8, "sis": 0.0025,
             "mm": 100.0, "f": 4.0, "yuks": 20.0, "az": -6.0, "mesafe": 1.8, "sx": -0.19,
             "sy": 0.13, "mod_z": -8.0, "yaslanma": 45.0, "mermer_egim": 0.0, "havuz": 2.0, "bolge": "", "cekirdek": 0,
             "m_tohum": 7.3, "m_olcek": 1.0, "m_y": -0.09, "b_p0": 0.6, "b_spec": 0.15})
@@ -137,6 +137,7 @@ px.isik_haric(bpy.data.objects["modul_takviye"], [_mer, _baz])
 if A["b_isik"] > 0:
     px.alan_isigi("bazalt_tarama", (-0.06, 0.10, H + 0.16), (-0.30, 0.20, H + 0.10), guc=A["b_isik"],
                   boyut=(0.03, 0.22), renk_="#22C6E6", yayilma=40)
+    bpy.data.objects["bazalt_tarama"].visible_glossy = False  # yalnız yayınık gradyan, metal parlaması değil
     px.isik_haric(bpy.data.objects["bazalt_tarama"], _mod_hepsi + [bpy.data.objects["plinth"], _mer])
 # mermer: nötr tepe softbox (gri ton) + modül yönünden sönük camgöbeği
 if A["notr"] > 0:
