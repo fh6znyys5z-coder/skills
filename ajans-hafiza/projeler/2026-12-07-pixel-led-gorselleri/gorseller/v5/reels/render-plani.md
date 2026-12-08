@@ -1,6 +1,6 @@
 # Render planı — PiXeL Reels PX-06 · son render 1080×1920 · 2026-12-08 · Video Yönetmeni
 
-> Durum: **ÖLÇÜLDÜ 2026-12-08 (§7) — toplam ≈ 29 sa > 20 sa tavan → son render BAŞLATILMADI.** Eski not: Bu dosyadaki sn/kare değerleri tek ölçümden (f150, 1100 sn,
+> Durum: **v2.3 (§8, 2026-12-08 22:20): tahmin ≈ 19,1 sa ≤ 20 sa → son render BAŞLATILDI (`render/zincir-v23.sh`).** §5 komutları ve §7 tarih kaydıdır; geçerli ayar §8. Önceki durum: ölçüldü (§7) ≈ 29 sa, başlatılmadı. Eski not: Bu dosyadaki sn/kare değerleri tek ölçümden (f150, 1100 sn,
 > 128 örnek + pus + MB, CPU iki render'la paylaşımlı) ölçeklenmiş tahmindir. Ders 17 gereği ölçülmemiş süreyle
 > son render başlamaz: §3'teki ölçüm, seri renderları (02/03/04/05) bitip CPU boşaldığında yapılır ve "Ölçülen"
 > sütunu doldurulmadan V2'ye gidilmez. Yöntem: `video-produksiyon/references/render-planlama.md`.
@@ -106,3 +106,32 @@ Komut: §3 zinciri (`S=sahne_reels_v2.py`, ek `--arg kontrol=0`), her bölgenin 
 | R5 taşmalı | f270 | 1242×2208, 128 örnek, pus | 596,8 (603 toplam) | 1 | 0,17 sa |
 | **Toplam** | | | ort. ≈ 336 | 271 | **25,3 sa × 1,15 ≈ 29,1 sa** |
 Sonuç: §4 kuralına göre **> 24 sa → V2'ye gitmez, son render başlatılmadı.** Tahmin ≈ 15,5 sa'nin ~1,9 katı; R1 makro tahminin 3,5 katı (90 → 320; pus yok, maliyet yüzeyde: epoksi kubbe kaplaması, bump, die/tel geometrisi — varsayım, profillenmedi). Bölge başına tek (en pahalı) kare ölçüldüğü için gerçek süre büyük olasılıkla daha düşük (R1'de f1–30 daha ucuz olabilir), ama alt sınır ölçülmedi. Seçenekler `durum.md` "Reels render bütçesi — ölçüm sonrası".
+
+## 8. v2.3 bütçe ayarı (2026-12-08 · 3D/Hareket · müdür talimatı: 20 sa altına in) — GEÇERLİ
+Ölçüm: CPU boş, tek Blender, `nice 10`, 1080×1920 %100 (R5 1242×2208), her bölgede en pahalı 2 kare tam çözünürlükte + tüm bölgelerde 270×480 tarama (aynı ayar; tarama süreleri tam çözünürlük çapalarıyla ölçeklendi). Kareler `lookdev/b1–b4/`, profil notları aşağıda. **Makine hızı oturum içinde ±%10 oynadı** (aynı kare f160: 128,7 → 140,9 sn); tahmin yavaş döneme göredir.
+
+| Adım | Değişiklik | Sonuç (en pahalı kareler, sn/kare) |
+|---|---|---|
+| 1 | Örnek R2/R3 32, R4/R5 48; adaptif eşik 0,02; OIDN accurate (zaten açık) | R2 311→211/204 · R3 215→129/126 · R4 420→335/335 · R5 597→465 · tahmin ≈ 22,9 sa |
+| 2 | Işık yolu 4/2/2/2/1 (`sekme=`), kostik kapalı, light tree açık (ikisi zaten öyleydi) | **Kazanç yok** (A/B f160: 140,9 ↔ 141,2 sn; RMSE %0,02). Sahne ışığı doğrudan; yine de uygulandı. Hacim sekmesi R4/R5'te 0 kaldı (≤ 1) |
+| 3 | R5/R4 sorunu = **pus** (270×480 profil: pussuz −%41 R5, −%38 f205; kalabalık gizle %0–5 → instance sadeleştirme gereksiz; moving-head −%10–15). `hacim_adim` 2→4 etkisiz (Blender 5.3). Pus kutusu Y ≥ −11 m (`pus_y0=-11`: huzmeler −10,5'te biter, kamera f187'den sonra kutunun dışında) ve f187–195 pus yok (`pus_bas=196`: karanlık nefeste katkısı RMSE %0,26, maliyeti ~%45; ışıklar f196'da 0'dan açıldığı için sıçrama yok). En pahalı R4 kareleri f195/f187 idi (karanlık + pus), artık f196–205 | R4 f205 338 · f198 338 · f250 257 · f195 220 · R5 319 |
+| 4 | R1: **odak dışı maliyeti yok** (DOF kapalı −%0, kaplama −%0, bump %19; f/8'de kare neredeyse tümüyle odakta). Ucuzlatma örnek/eşikle: 48 örnek, eşik 0,03 (R1'in eski değeri) | R1 382→255/262 |
+| + | R2a f61–120 `salon=0`: salon kadraja ~f130'da giriyor; f75/f121 salonlu-salonsuz RMSE %0,7/%0,6 (yalnız kaplamadaki yansıma). Sınır f120/121 hızlı hareket + MB içinde | f61 188 · f75 152 (−%16…−%31) |
+| — | Denendi, alınmadı: eşik 0,03 R2/R3/R4'te kazanç yok; MB kapatma (basamak 6) kazanç yok; OIDN hızlı ön filtre ~1 sn | — |
+
+| Bölge | Kareler | Ayar | Ölçülen sn/kare (kare) | Tarama ort. | Süre |
+|---|---|---|---|---|---|
+| R1 | f1–60 | 48 örnek, eşik 0,03, `salon=0` | 262 (f35) · 255 (f60) | 248 | 4,13 sa |
+| R2a | f61–120 | 32, 0,02, MB, `salon=0` | 188 (f61) · 152 (f75) | 156 | 2,59 sa |
+| R2b | f121–155 | 32, 0,02, MB | 237 (f121) · 186 (f128) | 175 | 1,70 sa |
+| R3 | f156–186 | 32, 0,02 | 145 (f160) · 138 (f186) | 136 | 1,17 sa |
+| R4 | f187–270 | 48, 0,02, pus 0,003 `pus_y0=-11 pus_bas=196` | 339 (f205) · 338 (f198) · 257 (f250) · 220 (f195) | 294 | 6,86 sa |
+| R5 | taşmalı tek kare | 48, 0,02, pus, `pus_y0=-11` | 319 | — | 0,09 sa |
+| **Toplam** | 271 + 1 | + 29 parça kurulumu × ~8 sn | | | **16,6 sa × 1,15 ≈ 19,1 sa ✓** |
+Üst sınır (her bölgeye en pahalı 2 karenin ortalaması yayılırsa): 18,45 × 1,15 ≈ 21,2 sa. Pay dar (~0,9 sa) → kural: R4 bitince `durum` ortalaması 294 sn/kare'yi %10'dan fazla aşarsa koordinatöre yeni bitiş saatiyle bildirim.
+Kalite: `animatik-v2/kalite-kiyas-f60.png` (R1 64→48), `-f121.png` (R2 48→32), `-f205.png` (R4 64→48 + pus kutusu); RMSE %0,77 / %0,61 / %0,85. 2× kırpımda gürültü, ateş böceği ve denoise lekesi yok; huzme kenarı ve kalabalık konturu aynı. Not: müdürün inceleme-12 "örnek < 48 yok" kuralı R2/R3'te bu talimatla 32'ye indi.
+Yeni betik argümanları (`sahne_reels_v2.py`, varsayılanlar eski davranış): `sekme`, `pus_y0`, `pus_z1` (denendi, kazanç yok, kullanılmıyor), `pus_bas`.
+
+### Çalıştırma (başladı 2026-12-08 22:20, tahmini bitiş ≈ 2026-12-09 17:30)
+`render/zincir-v23.sh` (sıra R4 → R2a → R2b → R1 → R3 → R5; `parca_render.py calistir --parca 10 --nice 10`, klasör `render/ana`, günlük `render/zincir.log` + `render/ana/render-gunlugu.csv`). Yarıda kalırsa aynı betik: `nohup setsid render/zincir-v23.sh >> render/zincir.log 2>&1 &` (var olan kare atlanır).
+İzleme: `python3 /home/user/skills/plugins/sanal-reklam-ajansi/skills/video-produksiyon/scripts/parca_render.py durum --kareler <R>/render/ana --aralik 1-270` · `tail -3 <R>/render/zincir.log`.

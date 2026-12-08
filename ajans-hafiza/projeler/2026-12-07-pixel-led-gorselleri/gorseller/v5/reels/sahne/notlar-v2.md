@@ -42,3 +42,6 @@ R1 (f1–60) `salon=0` ile render edilecek. Makrodaki paketlerin sıcak tonu sal
 - Animatik V2: 270×480 / 8 örnek, f1–270, 737,6 sn (2,73 sn/kare) + kontrol tabloları; günlük `animatik-v2/animatik-v2.log`. Taşmalı kare 310×552 `animatik-v2/tasma_f270_270x480.png`; f271–360 tabanı bundan push-in (%7, f276–345 smoothstep).
 - Düşük çözünürlük gözlemi: f150/166'da ev ışığı kalabalığı bronz gösteriyordu (2500 W) → 700 W'a indirildi; f186–195 alt yarı neredeyse siyah, yalnız telefon ekranları (ölçüt ort. ≥ 8: 540×960 ölçümü yapılmadı).
 - Ölçüm 1080×1920: render-plani.md §7 (≈ 29 sa, başlatılmadı).
+
+## v2.3 — bütçe argümanları (2026-12-08 · 3D/Hareket)
+`sekme=t,d,g,tr,v` (ışık yolu), `pus_y0` (pus kutusu kamera tarafı, dünya Y), `pus_z1` (üst sınır; kullanılmıyor), `pus_bas` (bu kareden önce pus gizli). Varsayılanlar eski davranıştır. Değerler ve gerekçe: render-plani.md §8.

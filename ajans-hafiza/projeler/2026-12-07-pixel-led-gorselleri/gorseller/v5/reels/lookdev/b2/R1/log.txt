@@ -7,3 +7,7 @@
 [G] cycles: 64 örnek, eşik 0.019999999552965164, sekme 4/2/2/2/1, kostik False, ışık ağacı True, OIDN OPENIMAGEDENOISE
 [reels] P0 piksel (1115,652) yerel (91,12)  x=-0.1711 z=4.3186  kabin (8,5)
 [E] kamera yolu altında 2 kalkık el/telefon kollar-aşağıya çevrildi
+06:27.079  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/lookdev/b2/R1/0060.png'
+[pxlib] /home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/lookdev/b2/R1/0060.png  1080x1920 64 örnek  382.4 sn
+12:29.594  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/lookdev/b2/R1/0035.png'
+[pxlib] /home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/lookdev/b2/R1/0035.png  1080x1920 64 örnek  362.5 sn

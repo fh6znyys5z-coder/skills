@@ -70,3 +70,14 @@ Seçenekler (müdür karar verir; her biri yeniden tek kare ölçümüyle doğru
 4. **Tavanı yükseltmek** (müdür kararı, ~29 sa ≈ 1,2 gün CPU) ya da **%75 çözünürlük** — §4'te yasak; yalnız müdür açabilir.
 5. Önerim: 1 + 3 + 2'nin R4/R3 basamakları birlikte → yeniden ölçüm; ≤ 20 sa çıkarsa `parca_render.py calistir` zinciri (render-plani §5, `S=sahne_reels_v2.py`, `--arg kontrol=0` ekli) `run_in_background` ile başlar.
 - İzleme (başlatılınca): `python3 /home/user/skills/plugins/sanal-reklam-ajansi/skills/video-produksiyon/scripts/parca_render.py durum --kareler <R>/render/ana --aralik 1-270`; kilit dosyası varsa render sürüyor; yarıda kalırsa aynı zincir kaldığı yerden devam eder.
+
+## Reels son render — v2.3 bütçe (2026-12-08 22:20 · 3D/Hareket)
+Müdür talimatıyla tahmin 29 → **≈ 19,1 sa** (üst sınır 21,2 sa); ayrıntı `gorseller/v5/reels/render-plani.md` §8. **Son render BAŞLADI** (`reels/render/zincir-v23.sh`, sıra R4→R2a→R2b→R1→R3→R5, tahmini bitiş ≈ 09.12 17:30). Kalite kıyası: `reels/animatik-v2/kalite-kiyas-f60/f121/f205.png`.
+- İzleme: `python3 /home/user/skills/plugins/sanal-reklam-ajansi/skills/video-produksiyon/scripts/parca_render.py durum --kareler /home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/render/ana --aralik 1-270` · günlük: `tail -3 .../reels/render/zincir.log`
+- Yarıda kalırsa: `cd .../reels && nohup setsid render/zincir-v23.sh >> render/zincir.log 2>&1 &` (kaldığı yerden devam). Render sürerken başka Blender çalıştırılmaz.
+
+## 2026-12-08 22:30 — Müdür kararı: render bütçesi v2.3
+- 3D ekibi tahmini 29 sa → ~19,1 sa'e indirdi (üst sınır 21,2 sa). Son render 22:20'de başladı (`reels/render/zincir-v23.sh`, sıra R4→R2a→R2b→R1→R3→R5, kaldığı yerden devam). Tahmini bitiş 09.12 ≈ 17:30.
+- **ONAY:** R2 f61–120 aralığında `salon=0` (salon kadraja ~f130'da giriyor; fark RMSE %0,6–0,7). Kalite kıyası `animatik-v2/kalite-kiyas-f60/-f121/-f205.png`: eski ve yeni gözle ayırt edilmiyor.
+- **ONAY:** R2/R3'te 32 örnek (eski "örnek < 48 yok" kuralı bu proje için kalktı; OIDN ile gürültü yok).
+- Sonraki adım: render bitince editör → bindir 1080×1920 + perde → teslim_denetle.py → müdür V3.

@@ -55,7 +55,9 @@ A = px.arg({"mod": "animatik", "x": 0, "y": 0, "ornek": 0, "bas": 1, "son": 270,
             "sekme": "",
             # v2.3: pus kutusunun kamera tarafı sınırı (dünya Y, m; 0 = 02'deki gibi −25,5). Dünya
             # koordinatında kesilir: kalan bölgede gürültü deseni ve yoğunluk değişmez.
-            "pus_y0": 0.0})
+            "pus_y0": 0.0, "pus_z1": 0.0,
+            # v2.3: pus bu kareden önce render'da gizli (0 = hep açık)
+            "pus_bas": 0})
 ANIMATIK = A["mod"] == "animatik"
 TAS = max(A["tasma"], 1.0)
 if ANIMATIK:
@@ -827,6 +829,20 @@ if pus and A["pus_y0"] < 0:
         if _v.co.y < _ly:
             _v.co.y = _ly
     print(f"[E] pus kutusu Y ≥ {A['pus_y0']} m'ye kısaltıldı (huzme bölgesi)")
+if pus and A["pus_z1"] > 0:
+    _lz = A["pus_z1"] - pus.location.z
+    for _v in pus.data.vertices:
+        if _v.co.z > _lz:
+            _v.co.z = _lz
+    print(f"[E] pus kutusu üstü z ≤ {A['pus_z1']} m (truss üstü boş)")
+if pus and A["pus_bas"] > 1:
+    # f<pus_bas: pus render'da yok. f187–195 (nefes) karanlık: pusun görüntüye katkısı RMSE %0,3,
+    # maliyeti ~%45. Işıklar f196'da 0'dan açıldığı için pusun gelişi görünmez (sıçrama yok).
+    pus.hide_render = True
+    pus.keyframe_insert("hide_render", frame=1)
+    pus.hide_render = False
+    pus.keyframe_insert("hide_render", frame=A["pus_bas"])
+    print(f"[E] pus f{A['pus_bas']}'den itibaren")
 # 02-K: kamera yolu kalabalığın üstünden iner — yolun altında kalan kalkık el/telefon/V şablonları
 # kollar-aşağı şablona çevrilir (lens ile el arasında ≥ 0,45 m)
 _kol_a = bpy.data.collections.get("kisi_a")
