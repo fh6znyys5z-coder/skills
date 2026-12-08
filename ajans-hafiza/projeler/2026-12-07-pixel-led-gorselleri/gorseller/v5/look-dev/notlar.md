@@ -176,3 +176,28 @@ Eski plakalar `son/eski/` altında (`*-inceleme8.png`).
   - başlık p99 %2,7, #3D8EFF 4,2:1
   - final uret.py: 02-A TEMİZ (baslik2 5,16:1), seri TEMİZ
 - Kove kodu düzeltildi (`serit_yonu`): 28 m'lik şerit artık düşeye dönmüyor. Düzeltme sahne_reels.py'de de yapıldı.
+
+---
+## inceleme-12 revizyonu (05, 02) — 2026-12-08
+Eski plakalar, hamlar, finaller, karşılaştırma/telefon/qa ve kırpımlar `son/eski/` altında (`*-inceleme12*`). 03 finali ve plakası `*-seridisi` adıyla arşivde. Görseller 3D görselleştirmedir.
+
+**05 (PX-04)** — `sahne_05_maket.py`, yeni parametreler `patlak=0 bakis_y=760`
+- Sağ üstteki patlatılmış kabin bloğu ve kılavuz çizgileri **tamamen kaldırıldı** (`patlak=0`; ekran 12×7 tam). `patlak=1` eski hâli verir.
+- Bakış çizgileri ekranın alt kenarında biter: uç noktası alt kenar boyunca, kamerada y ≤ 760 olan ve figüre yakın noktadan seçilir (betik kamera projeksiyonuyla hesaplar ve yazdırır). Ölçülen uçlar: (768, 760) ve (704, 750). Çizgiler ekran yüzüne girmiyor.
+- Komut: `$PY sahne_05_maket.py -- x=1080 y=1350 ornek=192 isik=A aci=20 azimut=25 mesafe=2.2 hx=-0.18 kaydir=0.11 patlak=0 cikti=../../son/ham/pixel-v5-05-ham16.png blend=../../son/sahne/sahne_05_maket.blend`. Render: tek parça, **209 sn**.
+
+**02 (PX-02)** — `sahne_02_salon.py`. **Reels salonu (P3–P4) bu değerleri aynen almalı:**
+| Parametre | Eski | Yeni | Neden |
+|---|---|---|---|
+| `dolgu` / `dolgu_k` | yok | 320 W / 5000 K | Salonun arka tavanından sahneye doğru nötr dolgu (18×3 m alan ışığı, yayılma 90°). En yakın 3 sıra ve etek bu ışıktan hariç |
+| `saft_renk` | mavi/camgöbeği/mor | #D6DCE4 (nötr) | Pus nötr, renk yalnız ekrandan |
+| `saft` | 90 | 30 | Ekranın alt kenarında gri perde olmasın |
+| `sis` / `pus_aniz` / `pus_on` | 0.0028 / 0.55 / tüm salon | 0.0028 / 0.22 / y ≤ −5 m | Pus yalnız seyirci alanında. Düşük anizotropi ekrana bakarken oluşan peçeyi kaldırır, etek siyah okunur |
+| `hali_b` | #34475E | #4A4B4F | Halı nötr gri |
+| `plat_gen` / `plat_on` | 12 m / −2,6 m | 9,2 m / −1,5 m | Platform ekran genişliğinde |
+| `kenar` / `kenar_renk` | 3 / #3D8EFF (kesikli) | 8 / #DCE6F5 | Eteğin önünde kesintisiz sahne kenarı ışığı. Yalnız kameraya görünür, eteği yıkamaz |
+| etek malzemesi | kadife #08080A, sheen 0,5 | `etek_kadife` #040405, sheen 0 | Bütün ışıklardan hariç (bayrak karşılığı) |
+| `truss_yan` / `truss_kontur` / `kontur` | yalnız kiriş, mat siyah / – / 400 | goal post: iki 40 cm kule + kiriş, alüminyum / 450 W ×6 / 300 W ×3 | Kulelere arka-yandan 3'er kontur, kirişe önden-üstten 3 dar kontur. Kiriş 0,3 m indirildi (TZ +0,6) |
+| `votive` / `votive_em` / `mum_isik` | tealight, alev 9 | buzlu kehribar votive Ø6×7 cm, 0,7 / 1,2 W, 1900 K | Masa başına 6 votive, sandalye sırtları arasında |
+| `on_sira` / `on_kaydir` | 6 sıra | 5 sıra, en yakın sıra 0,5 m öne | Votive dizisi başlık bandının (y 852–1052) altına düşer |
+- Komut: `$PY sahne_02_salon.py -- x=1080 y=1350 ornek=144 cikti=../../son/ham/pixel-v5-02-ham16.png blend=../../son/sahne/sahne_02_salon.blend`. Eski betik: `sahne_02_salon.py` git geçmişinde.

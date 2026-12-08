@@ -24,13 +24,13 @@ KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = px.arg({"x": 540, "y": 675, "ornek": 48, "cikti": f"{KOK}/deneme/02.png", "blend": "",
             "isik": "A", "poz": 0.0, "sis": 0.0028, "ekran": 2.2, "takviye": 130.0,
             "kove": 0.0, "aplik": 1.2, "mm": 28.0, "cam_z": 1.8, "cam_y": -13.9, "fstop": 1.4, "ust_tan": 0.54,
-            "kontur": 400.0, "mum_adet": 3,
+            "kontur": 300.0, "mum_adet": 3,
             "saft": 30.0, "mum": 1, "avize": 0, "bolge": "", "tohum": 3,
             # inceleme-12 (Reels salonu da bu değerleri kullanır; notlar.md):
-            "dolgu": 90.0, "dolgu_k": 5000, "saft_renk": "#D6DCE4", "hali_b": "#4A4B4F",
-            "plat_gen": 9.2, "plat_on": -1.5, "kenar": 12.0, "kenar_renk": "#DCE6F5",
-            "truss_yan": 1, "truss_kontur": 250.0, "mum_isik": 1.2, "votive": 1, "votive_em": 0.7,
-            "on_sira": 4, "on_kaydir": -0.5, "pus_on": -5.0})
+            "dolgu": 320.0, "dolgu_k": 5000, "saft_renk": "#D6DCE4", "hali_b": "#4A4B4F",
+            "plat_gen": 9.2, "plat_on": -1.5, "kenar": 8.0, "kenar_renk": "#DCE6F5",
+            "truss_yan": 1, "truss_kontur": 450.0, "mum_isik": 1.2, "votive": 1, "votive_em": 0.7,
+            "on_sira": 4, "on_kaydir": -0.5, "pus_on": -5.0, "pus_aniz": 0.22})
 # inceleme-8 revizyonu: kamera 4,5 m ileri (ön iki sıra kadraj dışı), f/2.8 odak ekranda; yere değen
 # örtü etekleri, banket sandalye silueti, masada tealight; pus 0.0035 + ekran yönünden alçak şaft
 # ışıkları; avize = 3 kısa kristal küme; ekran 70 cm'lik etekli platformda, yan perde + truss; kove 0.
@@ -259,7 +259,7 @@ EW = SUT * HG
 for sx in (-1, 1):
     etek(f"masking_{sx}", 2.4, TAVAN, (sx * (EW / 2 + 1.25), Y_SAHNE - 0.35, 0.0),
          m_perde, 0.05, 0.3)
-TZ = EKRAN_ALT + SAT * HG + 0.9
+TZ = EKRAN_ALT + SAT * HG + (0.6 if A["truss_yan"] else 0.9)   # inceleme-12: kiriş tavana gömülmesin
 # inceleme-12: truss alüminyum (ışığı yakalasın); iki yanda yerden yükselen 40 cm kare kule (goal post)
 m_truss = px.mat_basit("truss_al", "#AEB3BA", 0.32, metal=1.0) if A["truss_yan"] else m_sahne
 TX = EW / 2 + 0.35                                   # kule ekseni (kordlar 4,65–5,05 m)
@@ -309,8 +309,12 @@ o_serit = px.kutu("sahne_serit", (PG, 0.01, 0.012), (0, PON - 0.032, PLATFORM - 
 o_serit.visible_diffuse = o_serit.visible_glossy = False   # yönlü kenar ışığı: eteği yıkamaz
 if A["kontur"] > 0:
     for n_, sx in enumerate((-EW / 2 + 0.6, 0.0, EW / 2 - 0.6)):
-        o = px.spot(f"truss_kontur_{n_}", (sx, Y_SAHNE - 0.05, TAVAN - 0.08), (sx, Y_SAHNE - 1.6, TZ - 0.4),
-                    guc=A["kontur"], aci=28, yumusak=0.6, r=0.1, k=7000)
+        if A["truss_yan"]:   # inceleme-12: önden-üstten dar kontur: alüminyum kordlarda parlak çizgi
+            o = px.spot(f"truss_kontur_{n_}", (sx, Y_SAHNE - 3.0, TAVAN - 0.1), (sx, Y_SAHNE - 0.8, TZ + 0.2),
+                        guc=A["kontur"], aci=18, yumusak=0.5, r=0.05, k=7000)
+        else:
+            o = px.spot(f"truss_kontur_{n_}", (sx, Y_SAHNE - 0.05, TAVAN - 0.08), (sx, Y_SAHNE - 1.6, TZ - 0.4),
+                        guc=A["kontur"], aci=28, yumusak=0.6, r=0.1, k=7000)
         o.visible_glossy = True
 if A["truss_yan"] and A["truss_kontur"] > 0:
     # kulelere arka-yandan 3 kontur (alt/orta/üst): alüminyum kordların dış-ön kenarı parlar
@@ -499,9 +503,11 @@ for ad_ in ["saft_0", "saft_1", "saft_2"]:
 
 # inceleme-12: salon dolgusu nötr (house light %5): pus ve mobilya nötr griye otursun, renk ekrandan
 if A["dolgu"] > 0:
-    _d = px.alan_isigi("salon_dolgu", (0, -9.5, TAVAN - 0.3), (0, -9.5, 0), guc=A["dolgu"], boyut=(20.0, 12.0),
-                  k=A["dolgu_k"])
-    px.isik_haric(_d, [o_etek])
+    # salonun arka tavanından sahneye doğru yumuşak dolgu: sandalye sırtları ve örtü önleri nötr gri okunur,
+    # siyah etek (ışıktan hariç) bunlardan ayrışır
+    _d = px.alan_isigi("salon_dolgu", (0, -15.5, TAVAN - 0.3), (0, -6.0, 0.0), guc=A["dolgu"], boyut=(18.0, 3.0),
+                       k=A["dolgu_k"], yayilma=90)
+    px.isik_haric(_d, [o_etek] + yakin)   # en yakın 3 sıra (başlık bandı) siluet kalır
 
 # --- Pus -----------------------------------------------------------------------------------------
 if A["sis"] > 0:
@@ -509,7 +515,7 @@ if A["sis"] > 0:
     # ekranın alt kenarı gri perdeye gömülmez
     _py0, _py1 = -25.5, A["pus_on"]
     px.sis("pus", (GEN - 0.5, _py1 - _py0, TAVAN - 0.1), (0, (_py0 + _py1) / 2, TAVAN / 2), yogunluk=A["sis"],
-           anizotropi=0.55, gurultu=0.45, gurultu_olcek=0.25)
+           anizotropi=A["pus_aniz"], gurultu=0.45, gurultu_olcek=0.25)
 
 # --- Kamera: 28 mm, salonun arka-orta noktası, 1,8 m; dikeyler düz, ekran üst üçte birde ---------
 # inceleme-9: kamera 3 m ileri, 0,4 m aşağı; ekran kadrajda aynı yerde kalsın diye üst kenar tanjantı
