@@ -223,3 +223,4 @@ Müşteri: "konser alanı vs belli değil". Gala salonu (masa, votive) kaldırı
 | kamera | 28 mm, y −13,9, z 1,8, ust_tan 0,54, f/1,4 | 28 mm, y −14,5, z 3,0 (FOH yükseltisi), ust_tan 0,50, f/2,0 | Seyircinin arkasından, kalabalık alt üçte birde |
 - Komut: `$PY sahne_02_salon.py -- x=1080 y=1350 ornek=128 cikti=../../son/ham/pixel-v5-02-ham16.png blend=../../son/sahne/sahne_02_salon.blend` → `post.py --bloom 0.3 --vinyet 0.2 --gren 0.012` → `ld_siyah.py`.
 - Önizleme: 540×675 / 32 örnek 41 sn (`deneme/02k/t3.png`, 390 px karşılaştırma `deneme/02k/t3_kars.png`).
+- Son render 1080×1350 / 128 örnek: 599,6 sn (tek parça). qa.json 02-A TEMİZ (başlık 2. satır 6,10:1), seri TEMİZ.

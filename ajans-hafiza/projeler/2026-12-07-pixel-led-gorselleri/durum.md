@@ -52,3 +52,5 @@ Seri ONAY 86 (01 86, 02 85, 04 86, 05 86). Kullanıcı raporu: teslim-raporu.md.
 
 ## Müşteri geri bildirimi (2026-12-08)
 01 "çok güzel", 04 (PX-03) ve 05 (PX-04) iyi. 02 (PX-02) kötü: "konser alanı vs belli değil". → 02 konser/etkinlik alanı ilk bakışta okunacak şekilde yeniden kurulacak (revizyon 02-K). Reels salonu 02'den aldığı için Reels de bundan etkilenir.
+- 02-K yapıldı (3D, 2026-12-08): konser sahnesi, kalabalık, moving-head; plaka/final/telefon-390/karşılaştırma güncel, qa TEMİZ; eskiler son/eski/*-musteri1. Müdür incelemesi bekleniyor. Reels P3–P4 salonu notlar.md "02-K" tablosuna göre güncellenmeli.
+- 02-K (müşteri revizyonu): konser sahnesi kuruldu. Müdür kontrolü: 390 px'te konser ilk bakışta okunuyor → ONAY, müşteriye gönderildi. Bilinen zayıflıklar: kalabalık silüetleri stilize, telefon ışıkları düz beyaz dikdörtgen, sahne kenar ışığı kesik. Reels P3–P4 salonu look-dev/notlar.md "02-K" tablosuna göre güncellenecek.
