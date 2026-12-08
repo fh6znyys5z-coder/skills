@@ -1,6 +1,6 @@
 # Trendler ve Platform Kuralları
 
-**Son güncelleme: 2026-12-07** (strateji-arastirmaci, gelişim döngüsü #1)
+**Son güncelleme: 2026-12-08** (strateji-arastirmaci, PiXeL referans araştırması ekleri)
 
 Biçim: `- [tarih] Bulgu → ajans için anlamı. (kaynak)`
 
@@ -25,6 +25,7 @@ sayfadan teyit et.
 ## Tasarım trendleri
 - [2026] Sesi kapalı izleme yaygın (Mosseri: videoların ~yarısı sessiz izleniyor). → Büyük, kalın, yüksek kontrastlı ekran yazısı + altyazı zorunlu (ders #3 ile uyumlu). [teyitli: ikincil] (https://blog.hootsuite.com/instagram-reels/)
 - [2026] Kapak/ilk kare: 3:4 merkez + 9:16 tam kadraj için ikili güvenli tasarım. → Grafik şablonlarına 3:4 kılavuz çizgisi eklenmeli. [teyitli] (https://tesselith.com/blog/instagram-reels-dimensions)
+- [Şub 2026] LED üreticileri (LG MAGNIT ISE 2026, ROE Obsidian/showroom) "derin siyah" kaplamayı ve piksel aralığının yakın plan karşılaştırmasını öne çıkarıyor. → LED/ekran müşterilerinde premium görsel dili: karanlık ortam, ışığı ekranın kendisi veriyor, makro piksel çekimi, mat siyah kabin. Ayrıntı: projeler/2026-12-07-pixel-led-gorselleri/referans-arastirma.md. [teyitli: üretici basın metinleri] (https://www.lg.com/global/newsroom/b2b/product-and-solutions/lg-electronics-unveils-new-lg-magnit-micro-led-display-at-ise-2026/, https://www.sportsvideo.org/2025/06/10/a-versatile-journey-begins-inside-roe-visuals-transformed-showrooms/)
 
 ## Video trendleri
 - [2026] İlk 1–2 saniyede görsel kanca (sessiz de çalışmalı); "1,7 sn" gibi kesin rakamlar doğrulanmadı. → Senaryo şablonunda 0–2 sn ayrı satır: görsel + ekran yazısı. [teyitli: ilke · doğrulanmadı: rakam] (https://blog.hootsuite.com/instagram-reels/)
