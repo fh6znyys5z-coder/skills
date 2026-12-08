@@ -50,7 +50,12 @@ A = px.arg({"mod": "animatik", "x": 0, "y": 0, "ornek": 0, "bas": 1, "son": 270,
             "salon_kaynak": f"{SAHNE02}/sahne_02_salon.py", "salon_arg": "", "varis": "kurgu",
             "nefes": 0.3, "kontur": 1500.0, "doruk": 1.25, "mum_guc": 1.0,
             # 02-K + v2.1 (kurgu-v2 §8)
-            "pus_alt": 1.2, "pus_ust": 2.0, "pus_k": 0.3, "ev": 700.0, "mh_ac": 1})
+            "pus_alt": 1.2, "pus_ust": 2.0, "pus_k": 0.3, "ev": 700.0, "mh_ac": 1,
+            # v2.3 bütçe (render-plani §8): ışık yolu sınırları "toplam,yayınık,parlak,geçirgen,hacim"
+            "sekme": "",
+            # v2.3: pus kutusunun kamera tarafı sınırı (dünya Y, m; 0 = 02'deki gibi −25,5). Dünya
+            # koordinatında kesilir: kalan bölgede gürültü deseni ve yoğunluk değişmez.
+            "pus_y0": 0.0})
 ANIMATIK = A["mod"] == "animatik"
 TAS = max(A["tasma"], 1.0)
 if ANIMATIK:
@@ -120,6 +125,14 @@ else:
     c.adaptive_threshold = A["esik"] if A["esik"] > 0 else 0.03
     c.volume_step_rate = A["hacim_adim"] if A["hacim_adim"] > 0 else 2.0
     c.volume_bounces = A["hacim_sekme"] if A["hacim_sekme"] >= 0 else 0
+    if A["sekme"]:                       # v2.3: ör. sekme=4,2,2,2,1 (hacim_sekme verilirse o geçerli)
+        _sk = [int(v) for v in A["sekme"].split(",")]
+        c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces = _sk[:4]
+        c.volume_bounces = A["hacim_sekme"] if A["hacim_sekme"] >= 0 else _sk[4]
+    print(f"[G] cycles: {c.samples} örnek, eşik {c.adaptive_threshold}, sekme {c.max_bounces}/"
+          f"{c.diffuse_bounces}/{c.glossy_bounces}/{c.transmission_bounces}/{c.volume_bounces}, "
+          f"kostik {c.caustics_reflective or c.caustics_refractive}, ışık ağacı {c.use_light_tree}, "
+          f"OIDN {c.denoiser if c.use_denoising else 'kapalı'}")
     sc.render.image_settings.color_depth = "16"
 if ANIMATIK and A["esik"] > 0:
     c.adaptive_threshold = A["esik"]
@@ -808,6 +821,12 @@ if pus and A["pus_alt"] > 0:
     ntp.links.new(_mr.outputs["Result"], _ml.inputs[1])
     ntp.links.new(_ml.outputs[0], pv.inputs["Density"])
     print(f"[E] pus_alt: z<{A['pus_alt']} ×{A['pus_k']}, {A['pus_alt']}–{A['pus_ust']} m geçiş")
+if pus and A["pus_y0"] < 0:
+    _ly = A["pus_y0"] - pus.location.y
+    for _v in pus.data.vertices:
+        if _v.co.y < _ly:
+            _v.co.y = _ly
+    print(f"[E] pus kutusu Y ≥ {A['pus_y0']} m'ye kısaltıldı (huzme bölgesi)")
 # 02-K: kamera yolu kalabalığın üstünden iner — yolun altında kalan kalkık el/telefon/V şablonları
 # kollar-aşağı şablona çevrilir (lens ile el arasında ≥ 0,45 m)
 _kol_a = bpy.data.collections.get("kisi_a")

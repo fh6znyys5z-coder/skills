@@ -1,4 +1,4 @@
-# Video Editörü notu: Reels PX-06, ses V2 ve yazı katmanı V2 · 2026-12-08
+# Video Editörü notu: Reels PX-05, ses V2 ve yazı katmanı V2 · 2026-12-08
 
 > Girdi: `inceleme-10-reels-animatik.md` (not 5 ses, not 6 yazı), **`kurgu-v2.md` (§2d, §3, §4; bu dosya kurgu.md'nin yerine geçer)**, inceleme-7 (beyan, T2 bandı, CTA), karar.md, markalar/pixel.md, v5 final tipografi (`gorseller/v5/final/kaynak/html`).
 > Durum: ses ve yazı katmanları hazır. **Animatik V2 bindirmesi 3D animatik V2 kareleri gelince yapılacak** (koordinatör kararı). Komut aşağıda.
@@ -48,9 +48,9 @@ Yeniden üretim: `python3 <hareket-tasarimi>/scripts/ses_tasarla.py ses/pixel-re
 | `katman/`, `katman-yazisiz/`, `perde/` | 1080×1920 şeffaf PNG, 0001–0360 |
 
 **Metinler** kilitli kaynaklardan alındı, yeni metin yazılmadı:
-- T1 "Işık da bir / **malzemedir.**" ve T2 "Salon kararır, / **ekran başlar.**" (karar.md)
+- T1 "Işık da bir / **malzemedir.**" ve T2 "Son sırayı / **ekran öne alır.**" (müşteri revizyonu 2026-12-08; eskisi "Salon kararır, / ekran başlar.")
 - beyan `Temsilî 3D görselleştirmedir.` (inceleme-7)
-- kart: logo SVG `logo-pixel-acik.svg`, "Görünürlük **Gelecektir.**", "WhatsApp'tan PX-06 yazın." ve CTA'nın yanında camgöbeği ok (v5 CTA dili), resmî WhatsApp glifi `#CFD6E6` + 0532 696 72 99
+- kart: logo SVG `logo-pixel-acik.svg`, "Görünürlük **Gelecektir.**", "WhatsApp'tan PX-05 yazın." ve CTA'nın yanında camgöbeği ok (v5 CTA dili), resmî WhatsApp glifi `#CFD6E6` + 0532 696 72 99
 
 **Tipografi:** v5 final diliyle aynı. Poppins Bold, satır aralığı 1.0, harf aralığı −0.025em; 1. satır beyaz, 2. satır `#3D8EFF`. Gölge %25, 24 px bulanıklık; kutu ya da bant yok.
 - T1 ve T2: 88 px, x 96. T1 y 300–476, T2 y 960–1136 (bant 960–1170 ✓)
@@ -90,3 +90,13 @@ Bindirmeden sonra yapılacaklar:
 - Yumuşak kırpıcı eklendi. Sınırlayıcıya `latency=1` verildi: 2 ms'lik ses gecikmesi giderildi. Bu düzeltme `kare_birlestir.py --ses` yolunu da etkiler.
 - Geri uyum: `motor` alanı olmayan eski JSON'lar aynı ffmpeg motoruyla çalışır. Tek fark, gecikme düzeltmesinin sınırlayıcı çıktısını da değiştirmesi; eski iz bu yüzden bit düzeyinde aynı çıkmaz. Düzeltme eklenmeden önce yapılan testte iz birebir aynıydı.
 - `references/ses-tasarimi.md`: motor karşılaştırması, reçete tablosu, ölçüm ve kabul ölçütleri, kanca↔doruk dengesi dersleri. `SKILL.md`'ye bir satır eklendi.
+
+## 5. Revizyon: T2 metni, CTA PX-05, LOGO_BAS · 2026-12-08
+- Kaynak değişiklikleri (yazi/kaynak/*.html): T2 "Son sırayı / **ekran öne alır.**", CTA "WhatsApp'tan PX-05 yazın.", `LOGO_BAS {cx:540, cy:508, w:398}` (3D, sahne_reels_v2 [F] f270).
+- Katmanlar yeniden üretildi (8 dk, `--is 2`; perde f246'da Chrome 180 sn zaman aşımı → aynı komutla `--is 1` devam):
+  `python3 <video-produksiyon>/scripts/html_kareler.py kaynak/pixel-reels-yazi.html katman --sure 12 --fps 30 --boyut 1080x1920 --seffaf --is 2` (aynısı imza-yazisiz → katman-yazisiz, perde → perde)
+- **T2 ölçümü** (alfa > 8, gölge dahil, f166–263 birleşik kutu): x 88–715, y 961–1140. Sağ kenar payı 365 px (≥ 65 ✓), T2 bandı 960–1170 içinde ✓, alt UI (y > 1580) ile 440 px aralık ✓. Punto/izleme değişmedi (88 px, −0.025em, stil kilidiyle aynı). CTA f300: x 260–815 ✓.
+- Taban: 3D'nin `taban/` dizisi (f1–270 = animatik-v2/kareler bit düzeyinde aynı; f271–360 tasma_f270 push-in, %7 smoothstep f276–345) → `kare_birlestir.py taban -o taban2.mp4 --boyut 540x960 --ses ses/pixel-reels-ses-v2.wav --ses-ham`.
+- Bindirme: §3'teki üç `bindir.py` komutu (`--kilavuz`, temiz, `--yazisiz`). Üçü de 540×960, 360 kare, 12,000 sn, H.264 + AAC; ebur128 I −13,6 LUFS, tepe −2,0 dBFS (AAC sonrası).
+- `animatik-v2/temas-v2-bindirme.png`: temiz sürümden f106, 230, 270, 271, 275, 280, 300, 358, 360 (`select … tile=9x1`). f270→f271 logo oturuşu Read ile kontrol edildi, kayma görünmüyor.
+- `ses/*.json`: yalnız `_not` etiketi PX-06 → PX-05 (olaylar-v2, ses-v2.tarif). Ses yeniden sentezlenmedi.

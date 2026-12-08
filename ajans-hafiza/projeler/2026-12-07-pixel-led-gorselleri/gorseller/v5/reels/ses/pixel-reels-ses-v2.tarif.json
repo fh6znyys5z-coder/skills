@@ -3,7 +3,7 @@
  "surum": 2,
  "sr": 48000,
  "tanim": {
-  "_not": "PiXeL Reels PX-06 ses olayları V2 — kurgu-v2.md §4'e göre (kilitli kareler: f10, f31/39/47/55, f79, f106/121/136, f193, f196, f256–270, f271). Katmanlı motor (inceleme-10 not 5): gürültü transient + kısa modal doku + gövde + doyurulmuş 120–400 Hz + sentetik oda. Örnek/kütüphane sesi yok. Döngü: uğultu dairesel/periyodik, giriş 3 ms, çıkış 0.",
+  "_not": "PiXeL Reels PX-05 ses olayları V2 — kurgu-v2.md §4'e göre (kilitli kareler: f10, f31/39/47/55, f79, f106/121/136, f193, f196, f256–270, f271). Katmanlı motor (inceleme-10 not 5): gürültü transient + kısa modal doku + gövde + doyurulmuş 120–400 Hz + sentetik oda. Örnek/kütüphane sesi yok. Döngü: uğultu dairesel/periyodik, giriş 3 ms, çıkış 0.",
   "motor": "katmanli",
   "tohum": 6,
   "sure": 12.0,
