@@ -109,15 +109,15 @@ px.kutu("masa", (6, 6, 0.05), (0, 0.8, -0.025), mat=m_masa, pah=0)
 px.kutu("fon", (6, 0.05, 3), (0, 2.2, 0), mat=m_fon, pah=0, taban=True)
 
 # --- Maket tabanı --------------------------------------------------------------------------------
-TB = (0.64, 0.38, 0.018)
-levha("taban", TB, (0, 0.08, 0), 2, mat=m_k)
+TB = (0.74, 0.355, 0.018)          # inceleme-9: sokak 3 cm; taban sola uzadı (maket ≥%82, alt ray temiz)
+levha("taban", TB, (-0.05, 0.0925, 0), 2, mat=m_k)
 Z = TB[2]
 # sokak (bir ton koyu) ve kaldırım (yükseltili)
-px.kutu("sokak", (0.64, 0.055, 0.0015), (0, -0.0825, Z), mat=m_k2, pah=0.0004, taban=True)
-levha("kaldirim", (0.64, 0.085, 0.006), (0, -0.0125, Z), 2, mat=m_k)
+px.kutu("sokak", (0.74, 0.03, 0.0015), (-0.05, -0.07, Z), mat=m_k2, pah=0.0004, taban=True)
+levha("kaldirim", (0.74, 0.085, 0.006), (-0.05, -0.0125, Z), 2, mat=m_k)
 # yaya geçidi çizgileri (gravür: hafif gri)
 for k in range(6):
-    px.kutu(f"gecit_{k}", (0.01, 0.05, 0.0004), (0.17 + k * 0.02, -0.0825, Z + 0.0015), mat=m_k,
+    px.kutu(f"gecit_{k}", (0.01, 0.026, 0.0004), (0.17 + k * 0.02, -0.07, Z + 0.0015), mat=m_k,
             pah=0, taban=True)
 
 # --- Bina: vitrinli cephe (ön yüz -Y, y = -0.02), sağda iç mekân kesiti ----------------------------
@@ -192,7 +192,7 @@ def sunger(ad, r, konum):
 
 
 m_sunger = px.mat_basit("sunger", "#E2E2DE", 0.95)
-for k, (tx, ty, h) in enumerate([(-0.25, -0.01, 0.08), (-0.215, 0.07, 0.065), (0.24, 0.2, 0.075)]):
+for k, (tx, ty, h) in enumerate([(-0.25, -0.01, 0.08), (-0.33, 0.03, 0.07), (-0.385, -0.02, 0.06), (-0.36, 0.13, 0.075)]):
     z0 = Z + 0.006
     px.silindir(f"agac_govde_{k}", 0.0011, h, (tx, ty, z0 + h / 2), mat=m_tel, seg=8)
     for d in range(4):

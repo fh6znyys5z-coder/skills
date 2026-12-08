@@ -23,7 +23,8 @@ px = ly.px
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = px.arg({"x": 540, "y": 675, "ornek": 48, "cikti": f"{KOK}/deneme/02.png", "blend": "",
             "isik": "A", "poz": 0.0, "sis": 0.0035, "ekran": 2.2, "takviye": 600.0,
-            "kove": 0.0, "aplik": 0.6, "mm": 28.0, "cam_z": 2.2, "cam_y": -17.5, "fstop": 2.8,
+            "kove": 0.0, "aplik": 0.6, "mm": 28.0, "cam_z": 1.8, "cam_y": -14.5, "fstop": 2.0, "ust_tan": 0.53,
+            "kontur": 60.0, "mum_adet": 3,
             "saft": 120.0, "mum": 1, "avize": 0, "bolge": "", "tohum": 3})
 # inceleme-8 revizyonu: kamera 4,5 m ileri (ön iki sıra kadraj dışı), f/2.8 odak ekranda; yere değen
 # örtü etekleri, banket sandalye silueti, masada tealight; pus 0.0035 + ekran yönünden alçak şaft
@@ -248,18 +249,31 @@ for k in range(int((EW + 5.0) / 0.4)):
 for sx in (-1, 1):
     px.silindir(f"truss_zincir_{sx}", 0.008, TAVAN - TZ, (sx * EW / 2, Y_SAHNE - 0.8,
                 (TAVAN + TZ) / 2), mat=m_sahne, seg=6)
+# inceleme-9: salonun rengi ekrandan gelsin — takviye ışığı içeriğin ortalama rengi (düz mavi değil)
+EKRAN_RENK = px.ortalama_renk(icerik)[0]
+print(f"[02] ekran ortalama renk {EKRAN_RENK}")
+# inceleme-9 not 3: sahne okunur olsun — platformun ön kenarında ekran ışığını yakalayan fırçalı
+# alüminyum burun profili (ince ışık çizgisi) + truss'a arkadan/üstten 3 kontur ışığı
+px.kutu("sahne_burun", (12.0, 0.035, 0.03), (0, Y_SAHNE - 2.6, PLATFORM - 0.03),
+        mat=px.mat_basit("burun_al", "#C9CDD3", 0.18, metal=1.0), pah=0.008, seg=4, taban=True)
+if A["kontur"] > 0:
+    for n_, sx in enumerate((-EW / 2 - 1.2, 0.0, EW / 2 + 1.2)):
+        o = px.spot(f"truss_kontur_{n_}", (sx, Y_SAHNE + 0.1, TZ + 1.6), (sx, Y_SAHNE - 1.6, TZ),
+                    guc=A["kontur"], aci=28, yumusak=0.6, r=0.1, k=7000)
+        o.visible_glossy = True
 if A["takviye"] > 0:
     ob = px.alan_isigi("ekran_takviye", (0, Y_SAHNE - 0.25, EKRAN_ALT + SAT * HG / 2),
                        (0, -20, EKRAN_ALT + SAT * HG / 2 - 1.0), guc=A["takviye"],
-                       boyut=(SUT * HG, SAT * HG), renk_="#3E7BF0", yayilma=150)
+                       boyut=(SUT * HG, SAT * HG), renk_=EKRAN_RENK, yayilma=150)
     ob.visible_glossy = False
 # açılış anı: ekran yönünden alçak, dar açılı, görünmez alan ışıkları -> sandalye sırtlarında mavi
 # kontur ve sıralar arasında pusta görünür şaftlar
 if A["saft"] > 0:
-    for n_, sx in enumerate((-3.2, 0.0, 3.2)):
+    # şaftlar ekranın o bölgesindeki renkte: solda mavi, ortada camgöbeği, sağda mor
+    for n_, (sx, rk) in enumerate(((-3.2, "#2F6FF0"), (0.0, "#22C6E6"), (3.2, "#8457EA"))):
         ob = px.alan_isigi(f"saft_{n_}", (sx, Y_SAHNE - 0.4, EKRAN_ALT + 0.5),
                            (sx * 1.6, -20.0, 0.7), guc=A["saft"], boyut=(2.4, 0.5),
-                           renk_="#3A72F0", yayilma=22)
+                           renk_=rk, yayilma=22)
         ob.visible_glossy = False
 
 # --- Masa ve sandalye (örnekleme) -----------------------------------------------------------------
@@ -351,9 +365,9 @@ def ortu(ad, w, d, h, mat, dalga=0.015, adet=7):
 
 mp = [ortu("m_ortu", 1.82, 0.5, 0.75, m_ortu)]
 m_mum_cam = px.mat_cam("mum_cam", "#F4F1EA", puruz=0.15)
-m_alev = px.mat_emisyon("alev", "#FF9A3C", 10.0)   # en parlak nokta ekran kalsın
+m_alev = px.mat_emisyon("alev", "#FF9A3C", 14.0)   # en parlak nokta ekran kalsın
 for k, x in enumerate((-0.55, 0.15, 0.62)):   # tealight: masa başına 1–3 (burada 3 yuva, 2 dolu)
-    if k == 1 or not A["mum"]:
+    if not A["mum"] or (A["mum_adet"] < 3 and k == 1):
         continue
     mp.append(px.silindir(f"m_mum_{k}", 0.022, 0.035, (x, 0.08, 0.768), mat=m_mum_cam, seg=20,
                           pah=0.002))
@@ -389,7 +403,8 @@ if A["sis"] > 0:
            anizotropi=0.55, gurultu=0.45, gurultu_olcek=0.25)
 
 # --- Kamera: 28 mm, salonun arka-orta noktası, 1,8 m; dikeyler düz, ekran üst üçte birde ---------
-ust_tan = 0.459
+# inceleme-9: kamera 3 m ileri, 0,4 m aşağı; ekran kadrajda aynı yerde kalsın diye üst kenar tanjantı
+ust_tan = A["ust_tan"]
 kaydir = (ust_tan - 18 / A["mm"]) / (36 / A["mm"])
 px.kamera_duz((0.0, Y_KAM, A["cam_z"]), 0.0, 0.0, mm=A["mm"], kaydirma_y=kaydir,
               fstop=A["fstop"], odak=abs(Y_KAM - (Y_SAHNE - 0.2)))   # odak ekranda
