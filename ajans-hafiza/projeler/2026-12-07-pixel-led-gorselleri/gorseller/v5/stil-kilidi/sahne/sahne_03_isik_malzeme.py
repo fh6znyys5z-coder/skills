@@ -19,7 +19,7 @@ KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = px.arg({"x": 540, "y": 675, "ornek": 64, "cikti": f"{KOK}/deneme/03r_deneme.png",
             "blend": "", "poz": 0.0, "bakis": "AgX - Medium High Contrast",
             "modul": 1.0, "takviye": 150.0, "sicak": 9.0, "sicak_k": 3100, "ust": 0.25,
-            "fon": 1.5, "on": 1.6, "kontur": 2.5, "sis": 0.0025,
+            "fon": 1.5, "on": 0.8, "kontur": 2.5, "sis": 0.0025,
             "mm": 100.0, "f": 5.6, "yuks": 21.0, "az": 3.0, "mesafe": 3.95, "shift": 0.1,
             "sx": -0.045, "mod_z": -18.0, "yaslanma": 45.0, "bolge": "", "cekirdek": 0})
 
@@ -34,8 +34,8 @@ T = 0.02          # numune kalınlığı
 S = 0.20          # numune kenarı
 
 # --- Malzemeler --------------------------------------------------------------------------------
-plinth_m = px.mat_bazalt("plinth_tas", taban="#24262A", acik="#2C2E33", puruz=0.42, tohum=7.0,
-                         olcek=0.6, parilti=0.0)
+plinth_m = px.mat_bazalt("plinth_tas", taban="#24262A", acik="#2C2E33", puruz=0.45, tohum=7.0,
+                         olcek=0.8, parilti=0.25)
 duvar_m = px.mat_siva("arka_siva", renk1="#0F1114", renk2="#181A1E", olcek=1.0, puruz=0.85)
 trav = px.mat_traverten("traverten", tohum=3.0, yon="X")
 mese = px.mat_mese("mese", acik="#C98B62", koyu="#87533A", tohum=2.0, yon="X")

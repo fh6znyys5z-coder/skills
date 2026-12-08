@@ -1360,29 +1360,32 @@ def mat_mermer(ad="mermer", taban="#F1EEE9", bulut="#D8D3CB", damar="#76726D", h
 
 def mat_bazalt(ad="bazalt", taban="#45474C", acik="#5A5C62", olcek=1.0, puruz=0.5,
                firca="X", tohum=0.0, rastgele=0.0, parilti=1.0):
-    """Fırçalanmış/alevli bazalt: koyu, hafif soğuk ton; 0.3–0.5 mm kristal hücreleri (hücre
-    başına ton ve pürüz farkı -> ince speküler pırıltı), seyrek açık mineral; fırça yönünde
-    mikro çizgi tümseği ve alevli yüzey dokusu."""
+    """Alevli/fırçalı bazalt: koyu-soğuk gri taban üstünde iki ölçekli benek (cm ve mm),
+    0.8–1.5 mm kristal hücreleri (hücre başına ton ve pürüz farkı -> ince speküler pırıltı),
+    seyrek açık mineral, alevli yüzeyin mikro çukurları (tümsek) ve fırça yönünde ince çizgi."""
     m, nt = _yeni_malzeme(ad)
     v = _vk(nt, (olcek,) * 3, rastgele, -1900, 0, (tohum, tohum * 2.3, tohum * 0.9))
-    bk = _gur(nt, v, 12.0, 5, 0.55, 0, -1100, 400)
-    c = _karis(nt, _mr(nt, bk.outputs["Fac"], 0.35, 0.7, 0.0, 1.0), taban, acik, -800, 400)
-    kr = D(nt, "ShaderNodeTexVoronoi", -1100, 0, Scale=2600.0, Randomness=1.0)
+    bk = _gur(nt, v, 14.0, 5, 0.55, 0, -1100, 500)
+    bk2 = _gur(nt, v, 160.0, 4, 0.6, 0, -1100, 300)
+    c = _karis(nt, _mr(nt, bk.outputs["Fac"], 0.35, 0.68, 0.0, 1.0), taban, acik, -800, 500)
+    c = _karis(nt, _mr(nt, bk2.outputs["Fac"], 0.3, 0.7, 0.0, 0.55), c, "#2A2C30", -650, 500)
+    kr = D(nt, "ShaderNodeTexVoronoi", -1100, 0, Scale=800.0, Randomness=1.0)
     nt.links.new(v, kr.inputs["Vector"])
     ks = D(nt, "ShaderNodeSeparateColor", -900, 0)
     B(nt, (kr, "Color"), (ks, "Color"))
-    c = _karis(nt, _mr(nt, ks.outputs[1], 0.0, 1.0, 0.0, 0.35), c, "#18191B", -600, 400)
-    par = _mr(nt, ks.outputs[0], 0.93, 1.0, 0.0, 1.0, -700, 0)
+    c = _karis(nt, _mr(nt, ks.outputs[1], 0.0, 1.0, 0.0, 0.45), c, "#1C1D20", -500, 450)
+    par = _mr(nt, ks.outputs[0], 0.9, 1.0, 0.0, 1.0, -700, 0)
     par = _math(nt, "MULTIPLY", par, parilti)
-    c = _karis(nt, _math(nt, "MULTIPLY", par, 0.6), c, "#6B6E74", -450, 400)
+    c = _karis(nt, _math(nt, "MULTIPLY", par, 0.55), c, "#7A7D84", -350, 400)
     vf = _vk(nt, tuple(k * olcek for k in _eks(firca, 0.02)), 0, -1900, -600)
     fc = _gur(nt, vf, 2500.0, 2, 0.5, 0, -1100, -600)
-    al = _gur(nt, v, 600.0, 4, 0.6, 0, -1100, -850)
+    al = _gur(nt, v, 350.0, 5, 0.65, 0, -1100, -850)
     pr = _math(nt, "ADD", puruz, _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", fc.outputs["Fac"], 0.5), 0.2))
     pr = _math(nt, "SUBTRACT", pr, _math(nt, "MULTIPLY", par, 0.3), -300, -200)
-    pr = _math(nt, "ADD", pr, _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", ks.outputs[2], 0.5), 0.2), -200, -200)
-    h = _math(nt, "ADD", _math(nt, "MULTIPLY", fc.outputs["Fac"], 0.35), al.outputs["Fac"], -300, -500)
-    n = _tumsek(nt, h, 0.45, 0.0003, None, 0, -500)
+    pr = _math(nt, "ADD", pr, _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", ks.outputs[2], 0.5), 0.25), -200, -200)
+    h = _math(nt, "ADD", _math(nt, "MULTIPLY", fc.outputs["Fac"], 0.3), al.outputs["Fac"], -300, -500)
+    h = _math(nt, "ADD", h, _math(nt, "MULTIPLY", ks.outputs[1], 0.3), -200, -500)
+    n = _tumsek(nt, h, 0.7, 0.0005, None, 0, -500)
     _bsdf(nt, c, pr, n, x=300, Specular_IOR_Level=0.55)
     return m
 
@@ -1410,7 +1413,7 @@ def mat_ceviz(ad="ceviz", acik="#5A3B26", koyu="#2A190F", olcek=1.0, puruz=0.42,
 
 
 def mat_led_smd(ad, goruntu, px_x, px_y, guc=2.0, paket=0.56, nokta=0.12, hale=0.12,
-                maske="#030304", maske_puruz=0.72, paket_renk="#141519", paket_puruz=0.32,
+                maske="#020203", maske_puruz=0.72, paket_renk="#0D0E10", paket_puruz=0.32,
                 ek=None, ek_kalinlik=0.04):
     """Yakın çekim SMD LED yüzeyi: kesintisiz eşit adımlı ızgara; her hücrede koyu, hafif parlak
     SMD paketi ve içinde R/G/B yayıcı üçlüsü (kanal başına ayrı nokta). Kapalı alan kadife mat
