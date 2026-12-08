@@ -19,6 +19,8 @@ brief, `strateji.md` (varsa), marka dosyası, `ajans-hafiza/dersler.md`,
    - Instagram açıklaması: ilk satır kanca; 3–8 hashtag (genel + niş + marka).
    - Video senaryosu: tablo — Süre | Görüntü | Ekrandaki yazı | Seslendirme/Ses. İlk 3 saniye
      kanca, son 3 saniye CTA + marka. Seslendirme ≈ 2,5 kelime/saniye.
+     Prodüksiyonlu videoda (`video-yonetmeni` varsa) senaryo yazmazsın: yönetmenin `shot-listesi.md` yazı
+     tablosundaki her satırın sözünü, verilen kelime/karakter ve okuma süresi sınırıyla yazarsın.
 3. Yasak: yanıltıcı/kanıtsız üstünlük iddiası ("en iyi", "%100 garanti"), yapay zeka klişeleri
    ("dünyanızı dönüştürün", "bir sonraki seviyeye taşıyın"), anlamsız jargon.
 4. Metinleri tasarımcı ve video editörü doğrudan kullanabilsin diye **son hali** ayrı ve net

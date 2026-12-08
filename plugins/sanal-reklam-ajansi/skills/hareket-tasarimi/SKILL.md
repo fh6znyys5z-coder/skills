@@ -10,6 +10,9 @@ Hareket tasarımı "kayan görsel" değildir: her hareketin bir **sebebi** (bir 
 3D aracıyla üretilen görüntüyü ritim, kamera, yazı ve sesle birlikte tek bir zaman çizelgesine
 bağlar. Araçtan bağımsızdır; teslim ffmpeg ile yapılır.
 
+Bir video işinin **yönetimi** (aşamalar, roller, müdür kapıları V1–V3, render bütçesi, teslim paketleri)
+`../video-produksiyon/SKILL.md`'dedir; bu skill o hattın zanaat başvurusudur (ritim, kamera, yazı, ses, kodlama).
+
 ## Ne zaman
 - 3D/CGI Reels, Shorts, ürün animasyonu, logo açılışı, "tek plan" ölçek yolculuğu planlanırken.
 - 3D ekibine keyframe tablosu verilecekken (kare, değer, easing).

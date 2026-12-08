@@ -14,8 +14,9 @@ geri bildirim verir ve her projeden öğrendiklerini ajansın bilgi bankasına y
 | **metin-yazari** | Ses kılavuzuna uyarak slogan varyantı, başlık, gönderi metni, CTA, hashtag, video senaryosu, seslendirme metni |
 | **3d-hareket-tasarimcisi** | CGI/3D ve hareket: müşteri medyasını referans alıp Blender (bpy, Cycles) ile ürün/mekân modelleme, ana görsel render, patlatılmış gösterim, kamera hareketli Reels (kare kare → ffmpeg); "fark testi" |
 | **grafik-tasarimci** | Tipografi, yerleşim, seri sistemi; afiş, gönderi, carousel, story, banner, kapak, logo taslağı (HTML/SVG → PNG/PDF) |
-| **video-editoru** | ffmpeg ile kurgu, kesme, altyazı, ses normalizasyonu, platform formatları, slayt-video |
-| **ai-video-uretmeni** | Stil rehberi, storyboard, Sora/Veo/Kling/Runway vb. için prompt paketleri; API anahtarı varsa üretim, yoksa animatik |
+| **video-yonetmeni** | Düz istemden filme: tretman, kare numaralı shot listesi, üretim yolu (CGI / hareket grafiği / müşteri çekimi / yapay zekâ), ölçülmüş render planı, render takibi, kurgu kararları, teslim paketi tanımı |
+| **video-editoru** | Post-prodüksiyon: sentetik ses tasarımı ve miksaj, animatik, conform, yazı katmanı, renk düzeltme, ana kopya, 9:16/1:1/16:9 paketleri ve teknik denetim; tek üreticili kurgu, altyazı, slayt-video |
+| **ai-video-uretmeni** | Her videoda "düz istem kıyası" (hazır bir yapay zekâ aracının aynı istemle vereceği; müdürün fark testi için), istenirse Veo/Kling/Runway vb. prompt paketi; API anahtarı varsa üretim, yoksa üretmez |
 | **finans-muduru** | Teklif fiyatı, maliyet ve kâr marjı, gelir-gider ve tahsilat takibi, geciken alacak uyarıları, aylık finans raporu |
 
 ## Kurulum
@@ -37,7 +38,8 @@ Ya da yerel klasörden: `/plugin marketplace add ./` (bu deponun kökünde).
 proje düzeyinde de kuruludur — `.claude/skills/reklam-ajansi` ve `.claude/agents/*` eklentiye
 bağlantıdır (symlink), `.claude/commands/*` ise eklenti komutlarının proje yoluna uyarlanmış
 kopyalarıdır (komut dosyası değişirse oraya da yansıtın). Bu depoda açılan yeni bir oturumda
-`/ajans`, `/ajans-rapor`, `/ajans-finans`, `/ajans-gelistir` komutları ve 9 ajan yüklü gelir.
+`/ajans`, `/ajans-video`, `/ajans-rapor`, `/ajans-finans`, `/ajans-gelistir` komutları, 10 ajan ve
+`.claude/skills/` altındaki skill'ler (reklam-ajansi, video-produksiyon, hareket-tasarimi, cgi-render, art-direction) yüklü gelir.
 
 Gereksinimler: Python 3.10+, `ffmpeg`, Chrome/Chromium (veya Python Playwright). 3D/hareket işleri için
 Blender Python modülü: `python3 -m venv .venv-blender && .venv-blender/bin/pip install bpy` (~1 GB; CPU Cycles yeterli, `.gitignore`'da).
@@ -47,6 +49,7 @@ Blender Python modülü: `python3 -m venv .venv-blender && .venv-blender/bin/pip
 | Komut | Ne yapar |
 |---|---|
 | `/ajans <iş tarifi>` | Yeni iş: brief → plan → üretim → müdür kontrolü → teslim + Müdür Raporu → öğrenme |
+| `/ajans-video <istem>` | Düz istemden video: brief + marka kapısı → konsept → shot listesi → animatik (müdür V1) → look-dev + render planı (V2) → parça render → post → 9:16/1:1/16:9 + kapak paketi (V3) |
 | `/ajans-rapor` | Müdürden yönetim raporu: metrikler, trend, açık işler, öneriler |
 | `/ajans-finans [istek]` | Finans: ödeme/gider/tahsilat kaydı, teklif fiyatı, aylık finans raporu |
 | `/ajans-gelistir [odak]` | Gelişim döngüsü: trend/araç araştırması, metrik analizi, dersleri ve ajan talimatlarını güncelleme |
@@ -58,6 +61,7 @@ Komut kullanmadan da olur: "Kafem için 3 Instagram gönderisi hazırla" gibi bi
 - `/ajans Diş kliniğim için kış kampanyası: 2 gönderi, 1 story, 15 sn Reels`
 - `/ajans Ürün fotoğraflarım ./urunler klasöründe; bunlardan 20 sn'lik bir TikTok videosu yap`
 - `/ajans Yeni enerji içeceğimiz için 30 sn'lik yapay zeka reklam filmi`
+- `/ajans-video PiXeL LED için 15 sn Reels`
 - `/ajans-gelistir yapay zeka video araçları`
 
 ## Bilgi bankası ve kendini geliştirme
@@ -94,9 +98,13 @@ içine yazar.
 
 ## Sınırlar (dürüstçe)
 
-- Yapay zeka video modelleri (Sora, Veo, Kling, Runway ...) için ortamda API anahtarı ve
-  ağ erişimi yoksa ajans video üretmiş gibi yapmaz: prompt paketi + storyboard + animatik
-  teslim eder, promptları hangi araçta nasıl çalıştıracağınızı yazar.
+- Video, ajansın kendi hattıyla (Blender/Cycles CGI ve HTML/three.js hareket grafiği, ffmpeg post) üretilir.
+  Yapay zeka video modelleri (Veo, Kling, Runway ...) için API anahtarı yoksa yapay zekâ klibi üretilmiş gibi
+  yapılmaz; istenirse prompt paketi yazılır. CPU'da CGI render'ı yavaştır (1080×1920'de kare başı dakikalar):
+  süre look-dev'de ölçülür, render arka planda parça parça ve kaldığı yerden devam ederek yürür; teslim saati
+  bu ölçüme göre verilir.
+- Lisanslı müzik ve Türkçe seslendirme (TTS) ortamda yok: ses izi tamamen sentetik "orijinal ses"tir;
+  seslendirme için kendi kaydınızı ya da lisanslı bir TTS'i vermeniz gerekir.
 - Fotoğraf gerçekçiliğinde görseller için kendi fotoğraflarınızı veya bir görsel üretim
   servisini bağlamanız sonucu belirgin şekilde iyileştirir.
 - Telifli müzik, başka markaların logo/karakterleri ve gerçek kişi taklidi kullanılmaz.
@@ -109,8 +117,8 @@ içine yazar.
 ```
 plugins/sanal-reklam-ajansi/
   .claude-plugin/plugin.json
-  agents/        9 ajan
-  commands/      /ajans, /ajans-rapor, /ajans-finans, /ajans-gelistir
+  agents/        10 ajan
+  commands/      /ajans, /ajans-video, /ajans-rapor, /ajans-finans, /ajans-gelistir
   skills/reklam-ajansi/
     SKILL.md     koordinatör iş akışı
     references/  iş akışları, gelişim döngüsü
@@ -119,4 +127,10 @@ plugins/sanal-reklam-ajansi/
   skills/art-direction/
     SKILL.md     kompozisyon, render üzerine tipografi, seri sistemi, premium/amatör denetimi
     references/  kompozisyon, tipografi, seri, kontrol listesi, kaçınılacak şablonlar, PiXeL örneği
+  skills/cgi-render/        Blender/Cycles ürün ve mekân hattı (pxlib.py, post.py, ışık tarifleri)
+  skills/hareket-tasarimi/  ritim, kamera, kinetik tipografi, sentetik ses (ses_tasarla.py), kare_birlestir.py
+  skills/video-produksiyon/
+    SKILL.md     düz istemden teslime video hattı, roller, üretim yolları, müdür kapıları V1–V3
+    references/  asama-kapilari, shot-listesi-sablonu, render-planlama, teslim-ozellikleri
+    scripts/     parca_render.py (tahmin/calistir/durum), html_kareler.py, teslim_denetle.py
 ```

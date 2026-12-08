@@ -70,7 +70,7 @@
     },
     {
       "name": "sanal-reklam-ajansi",
-      "description": "Sanal reklam ajansı: müdür, strateji araştırmacısı, marka sesi direktörü, metin yazarı, 3D/hareket tasarımcısı (Blender), grafik tasarımcı, video editörü, yapay zeka video üreticisi ve finans müdürü ajanları; kalite kontrol, geri bildirim ve kendini geliştiren bilgi bankası",
+      "description": "Sanal reklam ajansı: müdür, strateji araştırmacısı, marka sesi direktörü, metin yazarı, 3D/hareket tasarımcısı (Blender), grafik tasarımcı, video yönetmeni, video editörü, yapay zeka video üreticisi ve finans müdürü ajanları; düz istemden video prodüksiyonu (animatik, look-dev, parça render, 9:16/1:1/16:9 teslim paketleri), kalite kontrol, geri bildirim ve kendini geliştiren bilgi bankası",
       "source": "./plugins/sanal-reklam-ajansi"
     }
   ]

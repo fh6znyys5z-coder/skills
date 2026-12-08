@@ -89,6 +89,11 @@ sonra seri üretilir. (Gereksiz varyasyon üretme: amaç karar, seçenek listesi
   **Süre bütçesi:** 1080×1920 kare ~40–60 sn → 360 kare ≈ 4–6 saat. Önce 270×480 / 16 örnek animatik
   render et, müdüre göster; onaylanınca son kaliteyi `run_in_background` ile çalıştır, ara kareleri
   diske yaz (yarıda kalırsa kaldığı yerden devam: var olan kareyi atla). Ses ve yazı `video-editoru`'nün işidir.
+- **Video prodüksiyonunda** (`video-produksiyon` skill'i) zaman çizelgesi `video-yonetmeni`'nin `shot-listesi.md`'sidir;
+  kare numaralarına birebir uy, sapmayı `3d-notu`'na yaz. Süreyi `parca_render.py tahmin` ile look-dev karelerinde
+  ölç (CPU boşken), son render'ı `parca_render.py calistir` ile yürüt (kilitli, parça parça, devam edebilir);
+  sahne betiğin `bas= son=` argümanlarını almalı. Hızlı yol gereken planlar (yazı, son kart, stilize 3D) için
+  `html_kareler.py` (three.js/WebGL dahil) — `video-produksiyon/references/render-planlama.md`.
 
 ### 6. Render kalite kontrolü (teslimden önce, `3d-kk.md`)
 Her son kareyi Read ile aç; 2× büyütülmüş kırpımlara da bak (`convert -crop`).
@@ -112,6 +117,7 @@ Biri tutmazsa teslim etme; art direction'a dön.
 - **Sen:** ana görsel (temiz plaka: yazısız render) + Reels görüntü katmanı + ekran içerikleri.
 - **grafik-tasarimci:** senin render'ın üstüne tipografi, logo, CTA, seri sistemi ve ızgara.
   Tipografi için ayrılan negatif alanı art direction'da onunla birlikte belirle.
+- **video-yonetmeni:** videoda tretman, shot listesi, render planı ve kurgu kararları; sen onun karelerini üretirsin.
 - **video-editoru:** Reels'e ses, ekran yazısı/altyazı, son format ve güvenli alan.
 - **marka-sesi-direktoru / metin-yazari:** fikir cümlesi ve başlıklar; görüntü fikri ses kararıyla aynı fikri taşımalı.
 

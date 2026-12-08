@@ -7,6 +7,7 @@ t anına "dondurulur", bu yüzden takılma/atlanan kare olmaz ve render kaldığ
 
   python3 html_kareler.py animasyon.html kareler/ --sure 15 --fps 30 --boyut 1080x1920 [--is 2] [--webgl]
   python3 html_kareler.py animasyon.html kareler/ --kareler 1,90,450      # yalnız seçili kareler (look-dev)
+  python3 html_kareler.py yazilar.html yazi/ --sure 15 --seffaf            # saydam yazı katmanı (overlay için)
   python3 html_kareler.py --ornek > son-kart.html                          # sözleşmeye uyan örnek sayfa
 
 Sayfa sözleşmesi (betik bunu sayfaya kendisi enjekte eder):
@@ -90,13 +91,15 @@ def png_tamam(yol):
         return False
 
 
-def kare_al(chrome, sayfa, cikti, t, n, gen, yuk, webgl, butce):
+def kare_al(chrome, sayfa, cikti, t, n, gen, yuk, webgl, butce, seffaf=False):
     with tempfile.TemporaryDirectory() as profil:
         k = [chrome, "--headless=new", "--no-sandbox", "--hide-scrollbars", "--mute-audio",
              "--allow-file-access-from-files", f"--user-data-dir={profil}",
              "--force-device-scale-factor=1", f"--window-size={gen},{yuk}",
              f"--virtual-time-budget={butce}", "--run-all-compositor-stages-before-draw",
              f"--screenshot={cikti}.tmp.png"]
+        if seffaf:
+            k.append("--default-background-color=00000000")
         k += (["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
               if webgl else ["--disable-gpu"])
         k.append(f"{sayfa.as_uri()}#t={t:.6f}&k={n}")
@@ -118,6 +121,8 @@ def main():
     ap.add_argument("--kareler", help="yalnız bu kareler, ör. 1,90,450 ya da 1-30")
     ap.add_argument("--is", dest="isci", type=int, default=2, help="paralel Chrome sayısı (CPU'yu render ile paylaşıyorsanız 1)")
     ap.add_argument("--webgl", action="store_true", help="three.js/WebGL için SwiftShader")
+    ap.add_argument("--seffaf", action="store_true",
+                    help="saydam arka planlı PNG (yazı/son kart katmanı; sayfada html,body background: transparent olmalı)")
     ap.add_argument("--butce", type=int, default=3000, help="sayfa başına sanal zaman bütçesi (ms)")
     ap.add_argument("--desen", default="{:04d}.png")
     ap.add_argument("--ornek", action="store_true")
@@ -157,7 +162,7 @@ def main():
     try:
         with ThreadPoolExecutor(max_workers=max(1, a.isci)) as ex:
             isler = [ex.submit(kare_al, chrome, sayfa, hedef / a.desen.format(n), (n - 1) / a.fps, n,
-                               gen, yuk, a.webgl, a.butce) for n in yapilacak]
+                               gen, yuk, a.webgl, a.butce, a.seffaf) for n in yapilacak]
             for i, s in enumerate(isler, 1):
                 h = s.result()
                 if h:

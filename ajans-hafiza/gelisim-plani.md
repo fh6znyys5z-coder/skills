@@ -21,6 +21,10 @@ Dönem: 2026-12-07 → 2027-01-31 (gelişim döngüsü #1). Başlangıç verisi:
    kayıtlı; ortalama ≥ 4,0.
 
 Destekleyici (hedef değil, iş listesi): araştırma döngüsü #2'de [doğrulanmadı] kritik maddelerin
-resmi kaynaktan teyidi; Türkçe TTS araştırması.
+resmi kaynaktan teyidi; Türkçe TTS araştırması (video hattında seslendirme açığı).
+**Video yeteneği (2026-12-08, kullanıcı talebi):** `video-produksiyon` hattı ve `video-yonetmeni` kuruldu (eklenti v1.4.0).
+İlk uygulama: PiXeL v5 Reels V2 kapısından yeni hatla devam eder — `kiyas.md` geriye dönük yazılır, render planı
+ölçülmüş sürelerle ≤ 24 saate indirilir (hibrit/merdiven), teslim 9:16 + 1:1 + 16:9 + kapak paketiyle ve
+`teslim_denetle.py` GEÇTİ ile yapılır. Video işleri hedef 1'in kalibrasyon ölçümüne dahildir (`metrik_kaydet.py --tur video`).
 
 ## Geçmiş dönemler

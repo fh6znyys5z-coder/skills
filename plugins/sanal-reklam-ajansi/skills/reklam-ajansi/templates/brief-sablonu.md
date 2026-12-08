@@ -24,6 +24,14 @@ Tek cümle.
 ## Platform ve format
 Platform(lar), ölçüler, süre.
 
+### Video ise (video-produksiyon A0; istemde yoksa varsayılan → "Varsayımlar"a yaz)
+- **Özgün istem:** (kullanıcının yazdığı cümle aynen — `kiyas.md` bununla yazılır)
+- **Süre:** __ sn (±0,5) · **Ana oran:** 1080×1920, 30 fps
+- **Kullanım:** reklam/boost (güvenli alan alt 670 px, varsayılan) / yalnız organik
+- **Ses:** sentetik orijinal ses / müşterinin lisanslı müziği / seslendirme (kaynak: müşteri kaydı / lisanslı TTS)
+- **Paket:** 9:16 ana · 1:1 · 16:9 · kapaklar · yazısız sürüm (· 4:5 · SRT yalnız konuşma varsa)
+- **Teslim saati:** render planı (V2) ölçümünden sonra kesinleşir
+
 ## Ton
 (samimi / premium / esprili / kurumsal / enerjik ...)
 

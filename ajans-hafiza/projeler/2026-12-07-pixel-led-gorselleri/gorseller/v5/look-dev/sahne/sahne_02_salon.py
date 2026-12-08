@@ -22,8 +22,8 @@ px = ly.px
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = px.arg({"x": 540, "y": 675, "ornek": 48, "cikti": f"{KOK}/deneme/02.png", "blend": "",
-            "isik": "A", "poz": 0.0, "sis": 0.0035, "ekran": 2.2, "takviye": 600.0,
-            "kove": 0.0, "aplik": 0.6, "mm": 28.0, "cam_z": 1.8, "cam_y": -14.5, "fstop": 2.0, "ust_tan": 0.53,
+            "isik": "A", "poz": 0.0, "sis": 0.0035, "ekran": 2.2, "takviye": 250.0,
+            "kove": 0.0, "aplik": 0.6, "mm": 28.0, "cam_z": 1.8, "cam_y": -13.9, "fstop": 1.4, "ust_tan": 0.54,
             "kontur": 60.0, "mum_adet": 3,
             "saft": 120.0, "mum": 1, "avize": 0, "bolge": "", "tohum": 3})
 # inceleme-8 revizyonu: kamera 4,5 m ileri (ön iki sıra kadraj dışı), f/2.8 odak ekranda; yere değen
@@ -47,7 +47,7 @@ GEN, TAVAN = 26.0, 7.0          # salon genişliği, tavan yüksekliği
 Y_SAHNE = 0.0                   # sahne arka duvarı
 Y_KAM = A["cam_y"]
 SUT, SAT, HG = 18, 10, 0.5      # LED duvar: 9 x 5 m
-PLATFORM = 0.7
+PLATFORM = 0.8                  # inceleme-9: platform okunsun (60–80 cm üst sınır)
 EKRAN_ALT = PLATFORM + 0.06
 
 # --- Malzemeler ---------------------------------------------------------------------------------
@@ -250,7 +250,7 @@ for sx in (-1, 1):
     px.silindir(f"truss_zincir_{sx}", 0.008, TAVAN - TZ, (sx * EW / 2, Y_SAHNE - 0.8,
                 (TAVAN + TZ) / 2), mat=m_sahne, seg=6)
 # inceleme-9: salonun rengi ekrandan gelsin — takviye ışığı içeriğin ortalama rengi (düz mavi değil)
-EKRAN_RENK = px.ortalama_renk(icerik)[0]
+EKRAN_RENK = tuple(0.55 * c + 0.45 for c in px.ortalama_renk(icerik)[0])   # yarı doygun: filtre hissi olmasın
 print(f"[02] ekran ortalama renk {EKRAN_RENK}")
 # inceleme-9 not 3: sahne okunur olsun — platformun ön kenarında ekran ışığını yakalayan fırçalı
 # alüminyum burun profili (ince ışık çizgisi) + truss'a arkadan/üstten 3 kontur ışığı
@@ -371,7 +371,7 @@ for k, x in enumerate((-0.55, 0.15, 0.62)):   # tealight: masa başına 1–3 (b
         continue
     mp.append(px.silindir(f"m_mum_{k}", 0.022, 0.035, (x, 0.08, 0.768), mat=m_mum_cam, seg=20,
                           pah=0.002))
-    mp.append(px.silindir(f"m_alev_{k}", 0.0035, 0.012, (x, 0.08, 0.79), mat=m_alev, seg=8, pah=0))
+    mp.append(px.silindir(f"m_alev_{k}", 0.005, 0.016, (x, 0.08, 0.79), mat=m_alev, seg=8, pah=0))
 for k in range(3):
     mp.append(px.silindir(f"m_sise_{k}", 0.032, 0.21, (-0.45 + k * 0.6, 0.15, 0.855),
                           mat=px.mat_cam(f"sise_cam_{k}", "#EEF3F6"), seg=20, pah=0.004))
@@ -383,7 +383,7 @@ ly.gizle_kaynak(kol_m)
 say = 0
 xs = [-1.9, 0.0, 1.9] + [sx * (4.75 + t * 1.9) for sx in (-1, 1) for t in range(5)]
 for r_ in range(13):
-    y = Y_SAHNE - 4.2 - r_ * 1.35
+    y = Y_SAHNE - 6.0 - r_ * 1.35   # sahne önünde boş pist: platform sandalyelerin üstünden okunur
     if y - 0.8 < Y_KAM:          # kameranın arkasındaki sıralar kurulmaz
         continue
     for x in xs:

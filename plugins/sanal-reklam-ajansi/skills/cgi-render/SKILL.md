@@ -8,6 +8,10 @@ description: Ajansın 3D/CGI üretim hattı (Blender bpy + Cycles, CPU). Bir mar
 Bu skill, müşteri medyasını **referans** alıp ana görseli sıfırdan üretmek içindir
 (`kalite-standartlari.md` §0 fark testi). Her kare tek bir Python betiğiyle tekrar üretilebilir.
 
+Animasyon (Reels/film) render'ında süre tahmini, parça parça arka plan render'ı ve kaldığı yerden devam:
+`../video-produksiyon/references/render-planlama.md` ve `../video-produksiyon/scripts/parca_render.py`
+(sahne betiği `bas= son=` argümanlarını almalı).
+
 ## Kurulum
 ```bash
 bash <skill>/scripts/kurulum.sh          # .venv-blender + bpy (yaklaşık 1 GB, ağ gerekir)

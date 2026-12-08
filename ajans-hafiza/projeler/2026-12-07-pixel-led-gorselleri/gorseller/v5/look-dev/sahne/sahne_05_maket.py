@@ -234,7 +234,7 @@ m_led = px.mat_led("cephe_led", icerik, SUT * 64, SAT * 64, guc=A["ekran"], mask
 # patlatılmış kabinler: yakın bakışta modül dokusu (maske açık, seri piksel geometrisi, modül eki)
 m_led_p = px.mat_led("cephe_led_patlak", icerik, SUT * 64, SAT * 64, guc=A["ekran"], maske=1.0,
                      dolu_oran=0.8, kose=0.36, kaplama=0.15, maske_puruz=0.7, ek=(SUT * 2, SAT * 2),
-                     modul_sapma=0.03)
+                     modul_sapma=0.05, ek_gen=3.0)
 PATLAK = {(11, 6): 1, (11, 5): 2, (10, 6): 3, (11, 4): 4}   # (sütun, satır alttan): sıra
 X0E = -EW / 2
 

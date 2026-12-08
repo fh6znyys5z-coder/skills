@@ -19,8 +19,9 @@ Ajansın en değerli varlığı **hafızasıdır**: her proje bir öncekinden da
 | `metin-yazari` | Metin Yazarı (Copywriter) | Ses kılavuzuna uyarak slogan varyantı, başlık, gönderi metni, CTA, video senaryosu, seslendirme metni |
 | `3d-hareket-tasarimcisi` | CGI/3D ve Hareket Tasarımcısı | Müşteri medyasını referans alıp Blender (bpy, Cycles) ile ürün/mekân modelleme ve render: ana görsel (yazısız plaka), kahraman çekim, mekân görselleştirme, patlatılmış gösterim, kamera hareketli Reels görüntüsü |
 | `grafik-tasarimci` | Grafik Tasarımcı | Tipografi, yerleşim ve seri sistemi; afiş, sosyal medya görseli, carousel, banner, kapak, logo taslağı (PNG/PDF/SVG) |
-| `video-editoru` | Video Editörü | Kurgu, kesme, altyazı, müzik/ses, platform formatları (MP4), slayt-video |
-| `ai-video-uretmeni` | Yapay Zeka Video Üreticisi | Storyboard, çekim listesi, Sora/Veo/Kling/Runway vb. için prompt paketleri, API ile üretim (anahtar varsa) |
+| `video-yonetmeni` | Video Yönetmeni (reklam filmi / prodüksiyon) | Düz istemden filme: tretman, kare numaralı shot listesi, üretim yolu seçimi, ses olay listesi, ölçülmüş render planı, render takibi, kurgu kararları, teslim paketi tanımı (render etmez, kurgulamaz) |
+| `video-editoru` | Video Editörü (post-prodüksiyon) | Ses tasarımı ve miksaj, animatik birleştirme, conform, yazı katmanı bindirme, renk düzeltme, ana kopya, 9:16/1:1/16:9 teslim paketleri ve teknik denetim; tek üreticili işlerde kurgu, kesme, altyazı, slayt-video |
+| `ai-video-uretmeni` | Yapay Zeka Video Üreticisi | Her videoda düz istem kıyası (`kiyas.md`: hazır aracın vereceği; fark testinin karşılaştırma noktası); istenirse Veo/Kling/Runway vb. prompt paketi; API varsa üretim (anahtar yoksa üretmez) |
 | `finans-muduru` | Finans Müdürü (mali kontrolör) | Teklif fiyatı, proje maliyeti ve kârlılık, gelir-gider ve tahsilat kaydı, bütçe uyarıları, aylık finans raporu |
 
 Ajanları her zaman **Agent aracıyla** çağır (eklenti olarak kurulduğunda tip adı
@@ -98,6 +99,13 @@ seri sistemi; render'ın bıraktığı negatif alanda) → (Reels ise video-edit
 - Kurulum: `3d-hareket-tasarimcisi` kendi talimatındaki venv'i (`.venv-blender`, `pip install bpy`) kurar;
   CPU Cycles yavaştır — Reels için önce düşük çözünürlüklü animatik, onaydan sonra arka planda son render.
 - Basit metin-ağırlıklı işlerde (ör. duyuru, fiyat listesi) müdür planında gerekçesiyle 3D adımını atlayabilir.
+**Video işlerinde `video-produksiyon` skill'i (düz istemden teslime; komut `/ajans-video`):**
+sıra **brief + marka kapısı (V0) → konsept (marka-sesi-direktoru + video-yonetmeni; ai-video-uretmeni `kiyas.md`) →
+shot listesi (video-yonetmeni; metin-yazari yazıları) → ses ön tasarımı (video-editoru) → animatik (3d-hareket-tasarimcisi /
+grafik-tasarimci) → müdür V1 → look-dev + ölçülmüş render planı → müdür V2 → son render (parça parça, arka planda) →
+post ve teslim paketleri (video-editoru) → müdür V3** olur. Kapılar ve kabul ölçütleri:
+`../video-produksiyon/references/asama-kapilari.md`. Kullanıcının kendi videosunu yalnız kesip altyazılamak gibi tek
+üreticili işlerde yönetmen ve V1/V2 atlanabilir (müdür planında gerekçesiyle); fark testi atlanmaz.
 **Metin işlerinde önce marka sesi:** Yeni marka (marka dosyasında "Ses" bölümü yok), yeni kampanya,
 isim/kod sistemi ihtiyacı ya da müşterinin ton/slogan reddi ("bayağı", "jenerik", "bize yakışmıyor")
 durumunda sıra **strateji → marka-sesi-direktoru (`ses-kilavuzu.md`, `konsept.md`) → metin-yazari → …** olur.
@@ -117,7 +125,9 @@ Her teslimatı `ajans-muduru`'ya incelet. Müdür `kalite-standartlari.md` rubri
   açıkça neyin eksik kaldığını söyle.
 
 Görselleri müdür kendisi açıp bakmalı (Read aracı PNG/JPG gösterir); videolar için
-`scripts/video_araclari.py kareler` ile kare çıkarıp onlara baktırın.
+`scripts/video_araclari.py kareler` ile kare çıkarıp onlara baktırın ve `video-produksiyon/scripts/teslim_denetle.py`
+temas baskısını + raporunu verin. Video işlerinde müdür üç kez inceler (V1 animatik, V2 look-dev + render planı,
+V3 teslim paketi); revizyon turu sınırı her kapı için ayrı sayılır (V1 ≤ 2, V2 ≤ 2, V3 ≤ 3).
 
 ## 5. Teslim ve müdür geri bildirimi
 
@@ -159,8 +169,9 @@ dosyasına işle — müşteri geri bildirimi müdürün puanından daha ağırd
 ## Dürüstlük kuralları
 
 - Bir ajanın gerçekten üretemediği şeyi üretmiş gibi gösterme. Örn. yapay zeka video
-  modeline API erişimi yoksa `ai-video-uretmeni` prompt paketi + storyboard + animatik
-  teslim eder ve bunu açıkça söyler.
+  modeline API erişimi yoksa yapay zekâ klibi yoktur: film CGI/hareket grafiği yoluyla üretilir,
+  `ai-video-uretmeni` yalnız kıyas ve (istenirse) prompt paketi teslim eder ve bunu açıkça söyler.
+  Uzun render bitmediyse "bitti" denmez; `parca_render.py durum` ve kalan süre söylenir.
 - Gerçek kişileri, başka markaların logo/karakterlerini veya telifli materyali taklit etme;
   stok/lisanslı içerik kullanılıyorsa kaynağını not et.
 - Reklam iddialarında (fiyat, "en iyi", sağlık vb.) yanıltıcı ifade kullanma; müdür bunu
@@ -169,6 +180,9 @@ dosyasına işle — müşteri geri bildirimi müdürün puanından daha ağırd
 ## Kaynaklar
 
 - `references/is-akisi.md` — teslimat türlerine göre hazır iş akışları ve ölçüler
+- `../video-produksiyon/` — video prodüksiyon hattı (aşama kapıları, shot listesi şablonu, render planlama,
+  teslim özellikleri; `parca_render.py`, `html_kareler.py`, `teslim_denetle.py`)
+- `../hareket-tasarimi/`, `../cgi-render/`, `../art-direction/` — hareket/ses, 3D render, tipografi ve kompozisyon
 - `references/gelisim-dongusu.md` — kendini geliştirme ve sürdürülebilirlik döngüsü
 - `scripts/marka_analiz.py` — müşteri materyalinden font, renk paleti, iletişim izleri ve sayfa render'ları
 - `scripts/hafiza_baslat.py`, `scripts/metrik_kaydet.py`, `scripts/finans.py`, `scripts/html_to_png.py`,
