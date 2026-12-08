@@ -33,3 +33,12 @@ Sahne kurulumu ≈ 55 sn. 135×240/4 örnekte render ≈ 1 sn/kare.
 4. f250 / 64 örnek mum lekesi testi.
 
 R1 (f1–60) `salon=0` ile render edilecek. Makrodaki paketlerin sıcak tonu salon ışığının yansıması; `salon=0` ile kalkması bekleniyor, ölçülmedi.
+
+## v2.2 — 02-K konser salonu + v2.1 kararları (2026-12-08 · 3D/Hareket)
+- Salon: 02 betiği `konser=1` varsayılanıyla modül olarak çağrılıyor (kara kutu, ekran 18×10 × 0,6 m = 10,8×6 m, sahne 1,2 m, sanatçı, 6 moving-head). Reels `cam_y=-17.5` verdiği için kalabalık 958 kişi (02'de ~740). Masa/mum/kove/aplik yok → `mum_leke`/`mum_guc` etkisiz kaldı.
+- Reels ekleri: `ev` (house light, 700 W, 4000 K, tavan arkası; f1–166 açık → f186 0; LED yüzleri ve sanatçı hariç), `mh_ac=1` (moving-head ışık + lens emisyonu f196 0 → f205 1,25× → f212 1×), kamera yolu altındaki kalkık el/telefon/V şablonları kollar-aşağıya çevrilir (2 kişi; lens–el ≥ 0,45 m).
+- v2.1: `nefes=0.3` varsayılan · `pus_alt=1.2 pus_ust=2.0 pus_k=0.3` (pus malzemesinde dünya z'ye smoothstep çarpanı; `pus_alt=0` kapatır) · `varis=kurgu` varsayılan.
+- **[F] f270 logo değişti** (ekran büyüdü): x 340,9 · y 457,5 · w 398,2 · h 100,2 · merkez (540; 507,6). İki HTML'de `LOGO_BAS = {cx:540, cy:508, w:398}` yapıldı (585/332 eski 9×5 m ekranın ölçüsüydü). SVG oran farkı %1,2 (< %2 ✓). Bindirmede f270→f271 logo oturuyor (`animatik-v2/temas-v2-bindirme.png`).
+- Animatik V2: 270×480 / 8 örnek, f1–270, 737,6 sn (2,73 sn/kare) + kontrol tabloları; günlük `animatik-v2/animatik-v2.log`. Taşmalı kare 310×552 `animatik-v2/tasma_f270_270x480.png`; f271–360 tabanı bundan push-in (%7, f276–345 smoothstep).
+- Düşük çözünürlük gözlemi: f150/166'da ev ışığı kalabalığı bronz gösteriyordu (2500 W) → 700 W'a indirildi; f186–195 alt yarı neredeyse siyah, yalnız telefon ekranları (ölçüt ort. ≥ 8: 540×960 ölçümü yapılmadı).
+- Ölçüm 1080×1920: render-plani.md §7 (≈ 29 sa, başlatılmadı).

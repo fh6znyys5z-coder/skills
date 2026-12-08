@@ -1,0 +1,363 @@
+00:00.380  cycles           | WARNING CUEW initialization failed: Error opening the library
+[02] ekran ortalama renk (0.6858371777175054, 0.7922309637396878, 1.0)
+[02] sandalye 0
+[02-K] ön plan 2 rezervde, atlandı
+[02-K] kalabalık 958 kişi {'b': 174, 't': 108, 'k': 82, 'a': 510, 'v': 84} + ön plan
+[reels] salon: /home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/look-dev/sahne/sahne_02_salon.py  plaka_arg={}  EKRAN_ALT=1.260  nesne=1370
+[reels] P0 piksel (1115,652) yerel (91,12)  x=-0.1711 z=4.3186  kabin (8,5)
+[A] kare  d(m)    lens  H(m)   Δln d
+[A] f1      0.050 100.0  0.010  0.0000
+[A] f6      0.054 100.0  0.011  0.0162
+[A] f11     0.059 100.0  0.012  0.0162
+[A] f16     0.064 100.0  0.013  0.0162
+[A] f21     0.069 100.0  0.014  0.0162
+[A] f26     0.075 100.0  0.015  0.0162
+[A] f31     0.081 100.0  0.016  0.0162
+[A] f36     0.088 100.0  0.018  0.0162
+[A] f41     0.096 100.0  0.019  0.0162
+[A] f46     0.104 100.0  0.021  0.0162
+[A] f51     0.112 100.0  0.023  0.0162
+[A] f56     0.122 100.0  0.025  0.0162
+[A] f61     0.133  99.9  0.027  0.0222
+[A] f66     0.171  96.0  0.036  0.0652
+[A] f71     0.255  88.0  0.059  0.0876
+[A] f76     0.408  78.1  0.106  0.0968
+[A] f81     0.659  68.1  0.196  0.0943
+[A] f86     1.031  59.5  0.351  0.0860
+[A] f91     1.542  52.5  0.595  0.0767
+[A] f96     2.195  46.9  0.947  0.0664
+[A] f101    2.957  42.8  1.399  0.0549
+[A] f106    3.750  40.0  1.898  0.0425
+[A] f111    4.475  38.4  2.357  0.0311
+[A] f116    5.108  37.6  2.749  0.0240
+[A] f121    5.700  37.0  3.120  0.0211
+[A] f126    6.323  36.2  3.541  0.0204
+[A] f131    6.970  35.4  3.992  0.0188
+[A] f136    7.600  35.0  4.397  0.0162
+[A] f141    8.167  35.0  4.725  0.0132
+[A] f146    8.659  35.0  5.010  0.0107
+[A] f151    9.078  35.0  5.254  0.0087
+[A] f156    9.434  34.7  5.508  0.0071
+[A] f161    9.736  34.2  5.759  0.0059
+[A] f166   10.000  34.0  5.956  0.0051
+[A] f171   10.242  34.0  6.100  0.0046
+[A] f176   10.472  34.0  6.237  0.0044
+[A] f181   10.701  34.0  6.373  0.0043
+[A] f186   10.940  34.0  6.516  0.0045
+[A] f191   11.202  34.0  6.672  0.0049
+[A] f196   11.500  34.0  6.849  0.0055
+[A] f201   11.845  33.9  7.071  0.0062
+[A] f206   12.236  33.7  7.353  0.0067
+[A] f211   12.668  33.4  7.689  0.0071
+[A] f216   13.133  32.9  8.078  0.0073
+[A] f221   13.624  32.4  8.513  0.0074
+[A] f226   14.132  31.8  8.987  0.0073
+[A] f231   14.646  31.2  9.493  0.0071
+[A] f236   15.156  30.6 10.018  0.0067
+[A] f241   15.646  30.0 10.546  0.0061
+[A] f246   16.103  29.5 11.060  0.0055
+[A] f251   16.510  29.0 11.535  0.0046
+[A] f256   16.850  28.6 11.946  0.0037
+[A] f261   17.105  28.2 12.264  0.0025
+[A] f266   17.260  28.1 12.460  0.0013
+[A] hız tepesi f77 (Δln d 0.0972/kare); kurgu: f80 civarı (whoosh f79)
+[E] kamera yolu altında 2 kalkık el/telefon kollar-aşağıya çevrildi
+[C] izdüşüm f100: hareketli ve kadraj içinde (%5 pay) 5 kabin  OK
+[C] izdüşüm f106: hareketli ve kadraj içinde (%5 pay) 9 kabin  OK
+[C] izdüşüm f118: hareketli ve kadraj içinde (%5 pay) 13 kabin  OK
+[C] izdüşüm f121: hareketli ve kadraj içinde (%5 pay) 21 kabin  OK
+[C] izdüşüm f133: hareketli ve kadraj içinde (%5 pay) 35 kabin  OK
+[C] izdüşüm f136: hareketli ve kadraj içinde (%5 pay) 45 kabin  OK
+[C] f96 karanlık vekil %78.0 (boş yuva %11.8, sönük yüz %66.2)
+[C] f97 karanlık vekil %80.9 (boş yuva %10.5, sönük yüz %70.4)
+[C] f98 karanlık vekil %84.3 (boş yuva %11.7, sönük yüz %72.6)
+[C] f99 karanlık vekil %86.2 (boş yuva % 9.1, sönük yüz %77.1)
+[C] f100 karanlık vekil %88.2 (boş yuva % 8.0, sönük yüz %80.2)
+[C] f101 karanlık vekil %90.2 (boş yuva % 7.2, sönük yüz %83.1)
+[C] f102 karanlık vekil %91.5 (boş yuva % 8.3, sönük yüz %83.2)
+[C] f103 karanlık vekil %92.3 (boş yuva %11.2, sönük yüz %81.1)
+[C] f104 karanlık vekil %93.3 (boş yuva %10.8, sönük yüz %82.6)
+[C] f105 karanlık vekil %94.3 (boş yuva %12.2, sönük yüz %82.1)
+[C] f106 karanlık vekil %94.7 (boş yuva % 8.8, sönük yüz %86.0)
+[C] f107 karanlık vekil %84.2 (boş yuva % 9.2, sönük yüz %75.0) HATA(>%10 düşüş)
+[C] f108 karanlık vekil %86.5 (boş yuva % 8.6, sönük yüz %77.9)
+[C] f109 karanlık vekil %69.6 (boş yuva % 7.0, sönük yüz %62.6) HATA(>%10 düşüş)
+[C] f110 karanlık vekil %73.4 (boş yuva % 8.1, sönük yüz %65.3)
+[C] f111 karanlık vekil %67.2 (boş yuva % 8.3, sönük yüz %58.9)
+[C] f112 karanlık vekil %69.5 (boş yuva % 6.9, sönük yüz %62.7)
+[D] f160 ışıklar: ekran_takviye=60 ev_isigi=700 kabin_kontur=750 kule_kontur_-1_0=450 kule_kontur_-1_1=450 kule_kontur_-1_2=450 kule_kontur_1_0=450 kule_kontur_1_1=450 kule_kontur_1_2=450 makro_cizgi=0 makro_dolgu=0 mh_-1_1.6=0 mh_-1_3.2=0 mh_-1_4.8=0 mh_1_1.6=0 mh_1_3.2=0 mh_1_4.8=0 saft_0=0 saft_1=0 saft_2=0 truss_kontur_0=300 truss_kontur_1=300 truss_kontur_2=300
+[D] f191 ışıklar: ekran_takviye=7 ev_isigi=0 kabin_kontur=0 kule_kontur_-1_0=450 kule_kontur_-1_1=450 kule_kontur_-1_2=450 kule_kontur_1_0=450 kule_kontur_1_1=450 kule_kontur_1_2=450 makro_cizgi=0 makro_dolgu=0 mh_-1_1.6=0 mh_-1_3.2=0 mh_-1_4.8=0 mh_1_1.6=0 mh_1_3.2=0 mh_1_4.8=0 saft_0=0 saft_1=0 saft_2=0 truss_kontur_0=300 truss_kontur_1=300 truss_kontur_2=300
+[D] f205 ışıklar: ekran_takviye=625 ev_isigi=0 kabin_kontur=0 kule_kontur_-1_0=450 kule_kontur_-1_1=450 kule_kontur_-1_2=450 kule_kontur_1_0=450 kule_kontur_1_1=450 kule_kontur_1_2=450 makro_cizgi=0 makro_dolgu=0 mh_-1_1.6=150000 mh_-1_3.2=150000 mh_-1_4.8=120000 mh_1_1.6=150000 mh_1_3.2=150000 mh_1_4.8=120000 saft_0=56 saft_1=56 saft_2=56 truss_kontur_0=300 truss_kontur_1=300 truss_kontur_2=300
+[F] f270 logo dikdörtgeni (1080×1920): x=340.9 y=457.5 w=398.2 h=100.2  merkez (540.0, 507.6)
+Info: Saved as "sahne_reels_v2.blend"
+02:08.056  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0001.png'
+02:10.845  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0002.png'
+02:13.649  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0003.png'
+02:16.423  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0004.png'
+02:19.260  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0005.png'
+02:21.996  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0006.png'
+02:24.766  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0007.png'
+02:27.637  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0008.png'
+02:30.654  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0009.png'
+02:33.874  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0010.png'
+02:36.919  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0011.png'
+02:39.996  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0012.png'
+02:42.996  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0013.png'
+02:46.048  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0014.png'
+02:49.181  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0015.png'
+02:52.455  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0016.png'
+02:55.298  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0017.png'
+02:58.327  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0018.png'
+03:01.300  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0019.png'
+03:04.324  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0020.png'
+03:07.806  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0021.png'
+03:10.754  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0022.png'
+03:13.905  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0023.png'
+03:16.810  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0024.png'
+03:20.256  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0025.png'
+03:23.303  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0026.png'
+03:26.176  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0027.png'
+03:29.279  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0028.png'
+03:32.357  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0029.png'
+03:35.449  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0030.png'
+03:38.679  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0031.png'
+03:42.031  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0032.png'
+03:45.007  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0033.png'
+03:48.269  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0034.png'
+03:51.829  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0035.png'
+03:55.368  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0036.png'
+03:58.547  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0037.png'
+04:01.554  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0038.png'
+04:04.465  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0039.png'
+04:07.480  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0040.png'
+04:10.580  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0041.png'
+04:13.766  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0042.png'
+04:16.838  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0043.png'
+04:19.861  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0044.png'
+04:22.940  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0045.png'
+04:26.086  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0046.png'
+04:29.206  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0047.png'
+04:32.466  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0048.png'
+04:35.643  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0049.png'
+04:39.070  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0050.png'
+04:42.217  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0051.png'
+04:45.334  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0052.png'
+04:48.411  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0053.png'
+04:51.494  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0054.png'
+04:54.654  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0055.png'
+04:57.810  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0056.png'
+05:00.880  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0057.png'
+05:03.932  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0058.png'
+05:07.020  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0059.png'
+05:10.234  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0060.png'
+05:13.351  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0061.png'
+05:16.606  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0062.png'
+05:19.688  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0063.png'
+05:22.940  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0064.png'
+05:25.859  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0065.png'
+05:28.982  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0066.png'
+05:32.034  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0067.png'
+05:35.047  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0068.png'
+05:37.790  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0069.png'
+05:40.595  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0070.png'
+05:43.733  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0071.png'
+05:46.761  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0072.png'
+05:49.845  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0073.png'
+05:52.889  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0074.png'
+05:55.640  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0075.png'
+05:58.487  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0076.png'
+06:01.579  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0077.png'
+06:04.436  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0078.png'
+06:07.448  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0079.png'
+06:10.324  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0080.png'
+06:13.576  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0081.png'
+06:16.020  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0082.png'
+06:18.454  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0083.png'
+06:21.170  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0084.png'
+06:24.302  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0085.png'
+06:27.598  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0086.png'
+06:31.588  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0087.png'
+06:34.964  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0088.png'
+06:38.598  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0089.png'
+06:42.240  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0090.png'
+06:45.836  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0091.png'
+06:49.349  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0092.png'
+06:52.876  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0093.png'
+06:56.669  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0094.png'
+07:00.213  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0095.png'
+07:03.479  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0096.png'
+07:06.495  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0097.png'
+07:09.864  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0098.png'
+07:13.306  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0099.png'
+07:16.966  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0100.png'
+07:21.149  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0101.png'
+07:24.912  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0102.png'
+07:28.540  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0103.png'
+07:31.886  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0104.png'
+07:35.300  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0105.png'
+07:38.522  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0106.png'
+07:42.233  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0107.png'
+07:46.014  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0108.png'
+07:49.466  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0109.png'
+07:52.629  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0110.png'
+07:55.948  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0111.png'
+07:59.066  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0112.png'
+08:02.205  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0113.png'
+08:05.508  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0114.png'
+08:08.863  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0115.png'
+08:12.109  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0116.png'
+08:15.433  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0117.png'
+08:18.839  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0118.png'
+08:22.072  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0119.png'
+08:25.154  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0120.png'
+08:28.432  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0121.png'
+08:31.851  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0122.png'
+08:35.591  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0123.png'
+08:39.132  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0124.png'
+08:42.224  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0125.png'
+08:45.069  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0126.png'
+08:48.104  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0127.png'
+08:51.231  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0128.png'
+08:54.228  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0129.png'
+08:57.120  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0130.png'
+08:59.691  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0131.png'
+09:02.572  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0132.png'
+09:05.409  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0133.png'
+09:08.650  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0134.png'
+09:11.742  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0135.png'
+09:14.368  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0136.png'
+09:16.814  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0137.png'
+09:19.352  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0138.png'
+09:21.882  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0139.png'
+09:24.359  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0140.png'
+09:26.780  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0141.png'
+09:29.478  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0142.png'
+09:31.768  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0143.png'
+09:34.053  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0144.png'
+09:36.401  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0145.png'
+09:38.771  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0146.png'
+09:41.214  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0147.png'
+09:43.396  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0148.png'
+09:45.709  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0149.png'
+09:47.944  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0150.png'
+09:50.523  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0151.png'
+09:53.251  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0152.png'
+09:55.527  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0153.png'
+09:57.689  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0154.png'
+09:59.859  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0155.png'
+10:02.120  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0156.png'
+10:04.320  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0157.png'
+10:06.603  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0158.png'
+10:08.908  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0159.png'
+10:11.039  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0160.png'
+10:13.332  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0161.png'
+10:15.627  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0162.png'
+10:17.844  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0163.png'
+10:19.875  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0164.png'
+10:22.113  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0165.png'
+10:24.189  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0166.png'
+10:26.332  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0167.png'
+10:28.376  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0168.png'
+10:30.812  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0169.png'
+10:33.109  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0170.png'
+10:35.410  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0171.png'
+10:37.669  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0172.png'
+10:39.902  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0173.png'
+10:42.049  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0174.png'
+10:44.173  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0175.png'
+10:46.619  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0176.png'
+10:48.891  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0177.png'
+10:51.091  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0178.png'
+10:53.485  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0179.png'
+10:55.670  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0180.png'
+10:57.793  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0181.png'
+10:59.865  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0182.png'
+11:02.083  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0183.png'
+11:04.202  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0184.png'
+11:06.336  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0185.png'
+11:08.625  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0186.png'
+11:10.888  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0187.png'
+11:13.353  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0188.png'
+11:15.783  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0189.png'
+11:18.152  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0190.png'
+11:20.409  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0191.png'
+11:22.748  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0192.png'
+11:25.155  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0193.png'
+11:27.700  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0194.png'
+11:30.228  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0195.png'
+11:32.776  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0196.png'
+11:35.218  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0197.png'
+11:37.852  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0198.png'
+11:40.240  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0199.png'
+11:42.687  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0200.png'
+11:45.105  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0201.png'
+11:47.575  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0202.png'
+11:50.074  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0203.png'
+11:52.390  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0204.png'
+11:54.801  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0205.png'
+11:57.109  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0206.png'
+11:59.464  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0207.png'
+12:01.869  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0208.png'
+12:04.444  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0209.png'
+12:06.809  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0210.png'
+12:09.135  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0211.png'
+12:11.802  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0212.png'
+12:14.361  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0213.png'
+12:16.647  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0214.png'
+12:19.107  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0215.png'
+12:21.672  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0216.png'
+12:24.513  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0217.png'
+12:26.888  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0218.png'
+12:29.161  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0219.png'
+12:31.455  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0220.png'
+12:33.924  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0221.png'
+12:36.343  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0222.png'
+12:38.717  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0223.png'
+12:41.126  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0224.png'
+12:43.353  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0225.png'
+12:45.631  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0226.png'
+12:47.824  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0227.png'
+12:50.004  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0228.png'
+12:52.355  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0229.png'
+12:54.571  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0230.png'
+12:56.853  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0231.png'
+12:59.231  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0232.png'
+13:01.809  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0233.png'
+13:04.451  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0234.png'
+13:06.810  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0235.png'
+13:09.171  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0236.png'
+13:11.522  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0237.png'
+13:13.916  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0238.png'
+13:16.325  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0239.png'
+13:18.961  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0240.png'
+13:21.140  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0241.png'
+13:23.457  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0242.png'
+13:25.527  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0243.png'
+13:27.575  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0244.png'
+13:29.652  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0245.png'
+13:31.780  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0246.png'
+13:34.007  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0247.png'
+13:36.230  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0248.png'
+13:38.445  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0249.png'
+13:40.621  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0250.png'
+13:42.756  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0251.png'
+13:44.767  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0252.png'
+13:46.805  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0253.png'
+13:48.847  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0254.png'
+13:50.859  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0255.png'
+13:52.984  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0256.png'
+13:55.200  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0257.png'
+13:57.331  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0258.png'
+13:59.322  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0259.png'
+14:01.513  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0260.png'
+14:03.630  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0261.png'
+14:05.751  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0262.png'
+14:07.847  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0263.png'
+14:09.900  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0264.png'
+14:11.974  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0265.png'
+14:14.013  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0266.png'
+14:16.118  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0267.png'
+14:18.176  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0268.png'
+14:20.218  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0269.png'
+14:22.327  render           | Saved: '/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/animatik-v2/kareler/0270.png'
+[reels] 1-270 (270 kare) 270x480 8 örnek  737.6 sn  (2.73 sn/kare)

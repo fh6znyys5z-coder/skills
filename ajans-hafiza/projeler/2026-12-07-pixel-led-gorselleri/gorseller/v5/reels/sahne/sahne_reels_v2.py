@@ -2,7 +2,15 @@
 
 Fikir (yazısız): logodaki X'in orta pikseli (P0) yanar, X'in 13 noktası sesle yanar, kamera log-mesafe
 ile geri çekilir; kabinler kendi yuvalarının görüş ışınında gelip duvarı kurar; aydınlık salon görülür,
-kararır, mumlar ve bekleme ızgarası nefes alır; ekran salonu aydınlatır; içerik logoya döner.
+kararır, bekleme ızgarası ve seyircinin telefonları nefes alır; ekran ve moving-head'ler konser salonunu
+aydınlatır; içerik logoya döner.
+
+02-K (müşteri revizyonu, look-dev/notlar.md "02-K"): salon artık konser salonudur. 02 betiği `konser=1`
+varsayılanıyla modül olarak çağrılır: kara kutu, 10,8×6 m ekran, 1,2 m sahne, ayakta kalabalık,
+sanatçı, truss altında 6 moving-head. Masa/mum/kove/aplik yok. Reels ekleri: ev ışığı (house light,
+f1–166 açık → f186 kapalı), moving-head'ler f196–205 açılışla yanar, kamera yolunun altında kalan
+kalkık el/telefon şablonları kollar-aşağı şablonla değiştirilir (çarpma yok). v2.1: nefes 0,3 ·
+pus_alt yükseklik gradyanı (z < pus_alt ×pus_k, pus_alt–pus_ust yumuşak) · varis=kurgu.
 
 Salon TEK KAYNAK: 02 plaka betiği (`salon_kaynak=`, vars. look-dev/sahne/sahne_02_salon.py) modül
 olarak çalıştırılır (render ve kamera hariç). 02 ONAY'ı gelince yalnız `salon_kaynak=` / `salon_arg=`
@@ -40,7 +48,9 @@ A = px.arg({"mod": "animatik", "x": 0, "y": 0, "ornek": 0, "bas": 1, "son": 270,
             "bulanik": -1, "tohum": 3, "salon": 1, "esik": -1.0, "hacim_adim": -1.0,
             "hacim_sekme": -1, "logo": 1, "tasma": 1.0, "kontrol": 1, "mum_leke": 1,
             "salon_kaynak": f"{SAHNE02}/sahne_02_salon.py", "salon_arg": "", "varis": "kurgu",
-            "nefes": 0.2, "kontur": 1500.0, "doruk": 1.25, "mum_guc": 1.0})
+            "nefes": 0.3, "kontur": 1500.0, "doruk": 1.25, "mum_guc": 1.0,
+            # 02-K + v2.1 (kurgu-v2 §8)
+            "pus_alt": 1.2, "pus_ust": 2.0, "pus_k": 0.3, "ev": 700.0, "mh_ac": 1})
 ANIMATIK = A["mod"] == "animatik"
 TAS = max(A["tasma"], 1.0)
 if ANIMATIK:
@@ -757,6 +767,64 @@ for n_ in range(3):
         S = o.data.energy
         anahtar(o.data, "energy", [(1, 0.0, "C"), (196, 0.0, "GO"), (205, 1.25 * S, "SO"),
                                    (212, S, "C")])
+# 02-K: ev ışığı (house light). Konser salonunda kove/aplik yok; f1–166 "aydınlık salon" bunu taşır.
+EV = px.alan_isigi("ev_isigi", (0, -15.5, TAVAN - 0.3), (0, -6.0, 0.0), guc=A["ev"], boyut=(18.0, 3.0),
+                   k=4000, yayilma=90)
+# sanatçı ışık almaz (sahnede silüet kalır); kalabalık yalnız tepeden ince kontur alır
+px.isik_haric(EV, [yz for _, yz, _, _ in KABIN] + [P0_YUZ] +
+              [o for o in bpy.data.objects if o.name.startswith(("sanatci", "mik_"))])
+anahtar(EV.data, "energy", [(1, A["ev"], "C"), (166, A["ev"], "SIO"), (186, 0.0, "C")])
+SALON_NESNE.append(EV)
+# 02-K: moving-head'ler gösteri açılışında yanar (f196 → f205), öncesinde sönük gövde
+for o in [o for o in bpy.data.objects if o.type == "LIGHT" and o.name.startswith("mh_")]:
+    E_ = o.data.energy if A["mh_ac"] else 0.0
+    anahtar(o.data, "energy", [(1, 0.0, "C"), (196, 0.0, "GO"), (205, 1.25 * E_, "SO"), (212, E_, "C")])
+for mt in [m for m in bpy.data.materials if m.name.startswith("mh_lens_m_")]:
+    e = mt.node_tree.nodes.get("Emission")
+    if e:
+        e_pl = e.inputs["Strength"].default_value if A["mh_ac"] else 0.0
+        anahtar(e.inputs["Strength"], "default_value", [(1, 0.0, "C"), (196, 0.0, "GO"), (205, e_pl, "C")],
+                idb=mt.node_tree)
+# v2.1 (b): pus yükseklik gradyanı — z < pus_alt yoğunluk ×pus_k, pus_alt–pus_ust yumuşak geçiş
+pus = bpy.data.objects.get("pus")
+if pus and A["pus_alt"] > 0:
+    ntp = pus.active_material.node_tree
+    pv = [n for n in ntp.nodes if n.type == "PRINCIPLED_VOLUME"][0]
+    _yk = pv.inputs["Density"].links[0].from_socket if pv.inputs["Density"].is_linked else None
+    _geo = ntp.nodes.new("ShaderNodeNewGeometry")
+    _sep = ntp.nodes.new("ShaderNodeSeparateXYZ")
+    ntp.links.new(_geo.outputs["Position"], _sep.inputs[0])
+    _mr = ntp.nodes.new("ShaderNodeMapRange")
+    _mr.interpolation_type, _mr.clamp = "SMOOTHSTEP", True
+    _mr.inputs["From Min"].default_value, _mr.inputs["From Max"].default_value = A["pus_alt"], A["pus_ust"]
+    _mr.inputs["To Min"].default_value, _mr.inputs["To Max"].default_value = A["pus_k"], 1.0
+    ntp.links.new(_sep.outputs["Z"], _mr.inputs["Value"])
+    _ml = ntp.nodes.new("ShaderNodeMath")
+    _ml.operation = "MULTIPLY"
+    if _yk is not None:
+        ntp.links.new(_yk, _ml.inputs[0])
+    else:
+        _ml.inputs[0].default_value = pv.inputs["Density"].default_value
+    ntp.links.new(_mr.outputs["Result"], _ml.inputs[1])
+    ntp.links.new(_ml.outputs[0], pv.inputs["Density"])
+    print(f"[E] pus_alt: z<{A['pus_alt']} ×{A['pus_k']}, {A['pus_alt']}–{A['pus_ust']} m geçiş")
+# 02-K: kamera yolu kalabalığın üstünden iner — yolun altında kalan kalkık el/telefon/V şablonları
+# kollar-aşağı şablona çevrilir (lens ile el arasında ≥ 0,45 m)
+_kol_a = bpy.data.collections.get("kisi_a")
+if _kol_a:
+    _yol = []
+    for f in range(140, 271, 2):
+        sc.frame_set(f)
+        _yol.append(tuple(cam.matrix_world.translation))
+    _deg = 0
+    for o in [o for o in bpy.data.objects if o.instance_type == "COLLECTION" and o.instance_collection
+              and o.instance_collection.name in ("kisi_k", "kisi_v", "kisi_t")]:
+        cx_, cy_, cz_ = min(_yol, key=lambda p: abs(p[1] - o.location.y))
+        if abs(cy_ - o.location.y) < 1.0 and abs(cx_ - o.location.x) < 0.9 and \
+                cz_ - 2.3 * o.scale[2] < 0.45:
+            o.instance_collection = _kol_a
+            _deg += 1
+    print(f"[E] kamera yolu altında {_deg} kalkık el/telefon kollar-aşağıya çevrildi")
 # mumlar sabit (kararmaz). mum_leke=1: alev yalnız kamerada; ışığı yarıçaplı nokta ışık (denoise lekesi)
 if A["mum_leke"]:
     kol_m = bpy.data.collections.get("masa")

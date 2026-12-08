@@ -1,6 +1,6 @@
 # Devir / durum dosyası — PiXeL LED v5 serisi + Reels PX-06
 
-Son güncelleme: 2026-12-08. Oturum kesilirse yeni oturum buradan devam eder.
+Son güncelleme: 2026-12-08 (Reels animatik V2 + ölçüm). Oturum kesilirse yeni oturum buradan devam eder.
 
 ## Kilitli kararlar
 - Başlıklar: karar.md (01–05). Beyan: "Temsilî 3D görselleştirmedir." PX-01 (01), PX-02 (02), PX-03 (04), PX-04 (05), PX-05 Reels — inceleme-12 ile yeniden numaralandı; 03 çıktı.
@@ -54,3 +54,19 @@ Seri ONAY 86 (01 86, 02 85, 04 86, 05 86). Kullanıcı raporu: teslim-raporu.md.
 01 "çok güzel", 04 (PX-03) ve 05 (PX-04) iyi. 02 (PX-02) kötü: "konser alanı vs belli değil". → 02 konser/etkinlik alanı ilk bakışta okunacak şekilde yeniden kurulacak (revizyon 02-K). Reels salonu 02'den aldığı için Reels de bundan etkilenir.
 - 02-K yapıldı (3D, 2026-12-08): konser sahnesi, kalabalık, moving-head; plaka/final/telefon-390/karşılaştırma güncel, qa TEMİZ; eskiler son/eski/*-musteri1. Müdür incelemesi bekleniyor. Reels P3–P4 salonu notlar.md "02-K" tablosuna göre güncellenmeli.
 - 02-K (müşteri revizyonu): konser sahnesi kuruldu. Müdür kontrolü: 390 px'te konser ilk bakışta okunuyor → ONAY, müşteriye gönderildi. Bilinen zayıflıklar: kalabalık silüetleri stilize, telefon ışıkları düz beyaz dikdörtgen, sahne kenar ışığı kesik. Reels P3–P4 salonu look-dev/notlar.md "02-K" tablosuna göre güncellenecek.
+
+## Reels animatik V2 + ölçüm (2026-12-08 · 3D/Hareket)
+- Betik `reels/sahne/sahne_reels_v2.py` 02-K konser salonuna göre güncellendi (notlar-v2.md "v2.2"); render-plani S= v2. nefes 0,3 · pus_alt 1,2 · varis=kurgu.
+- **LOGO_BAS 585 değil 508:** 02-K ekranı 10,8×6 m olduğu için f270 logo ölçüsü değişti ([F]: w 398, merkez 540/507,6). İki HTML `{cx:540, cy:508, w:398}`; yazı katmanları (katman, katman-yazisiz) yeniden üretildi.
+- Animatik V2: `reels/animatik/pixel-reels-animatik-v2.mp4` (kılavuzlu), `-temiz.mp4`, `-yazisiz.mp4` (540×960, 12 sn, ses v2). Temas: `reels/animatik-v2/temas-v2.png`, `temas-v2-bindirme.png`. Sıradaki: yönetmen öz-denetimi → müdür V1 tur 2.
+- Dikkat (metin, 3D'nin işi değil): son kart CTA'sı hâlâ "WhatsApp'tan PX-06 yazın" — inceleme-12 ile Reels PX-05 oldu; metin yazarı/editör kontrol etmeli.
+
+## Reels render bütçesi — ölçüm sonrası (2026-12-08)
+Ölçüm (render-plani.md §7, 1080×1920, CPU boş, en pahalı kare/bölge): R1 320 · R2 311 · R3 215 · R4 420 sn/kare · R5 597 sn → **≈ 25,3 sa × 1,15 ≈ 29 sa > 20 sa tavan. Son render BAŞLATILMADI.**
+Seçenekler (müdür karar verir; her biri yeniden tek kare ölçümüyle doğrulanır):
+1. **Ölçümü inceltmek (ucuz, önce bu):** bölge başına 2–3 kare (R1 f13/f30, R2 f90, R4 f250) — tek en pahalı kare üst sınır; gerçek toplam düşük çıkabilir (tahmin ±%20, ~30 dk CPU).
+2. **render-plani §4 basamakları:** pus kutusu yalnız ilk 14 m + `hacim_adim=4` (R4), R3 48 örnek, R4 48 örnek (flicker çifti kontrolüyle), R2'de Cycles MB kapalı + vektör bulanıklığı. Kaba beklenti −5…−7 sa → ~22–24 sa; tek başına tavanın altına inmesi belirsiz.
+3. **R1 makroyu ucuzlatmak:** 320 sn/kare tahminin 3,5 katı; adaptif eşik 0,05, 48 örnek ya da makro yüzey (kubbe kaplaması/bump) sadeleştirmesi. 60 kare × ~150 sn olursa −2,8 sa.
+4. **Tavanı yükseltmek** (müdür kararı, ~29 sa ≈ 1,2 gün CPU) ya da **%75 çözünürlük** — §4'te yasak; yalnız müdür açabilir.
+5. Önerim: 1 + 3 + 2'nin R4/R3 basamakları birlikte → yeniden ölçüm; ≤ 20 sa çıkarsa `parca_render.py calistir` zinciri (render-plani §5, `S=sahne_reels_v2.py`, `--arg kontrol=0` ekli) `run_in_background` ile başlar.
+- İzleme (başlatılınca): `python3 /home/user/skills/plugins/sanal-reklam-ajansi/skills/video-produksiyon/scripts/parca_render.py durum --kareler <R>/render/ana --aralik 1-270`; kilit dosyası varsa render sürüyor; yarıda kalırsa aynı zincir kaldığı yerden devam eder.

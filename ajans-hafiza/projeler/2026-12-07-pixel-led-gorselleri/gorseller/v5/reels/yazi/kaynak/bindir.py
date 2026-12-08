@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PiXeL Reels PX-06 — yazı katmanı + son kart perdesini videoya bindirir, sesi değiştirir.
+"""PiXeL Reels PX-05 — yazı katmanı + son kart perdesini videoya bindirir, sesi değiştirir.
 
   python3 bindir.py TABAN.mp4 CIKTI.mp4 [--boyut 540x960] [--ses SES.wav] [--perdesiz] [--yazisiz] [--kilavuz]
 

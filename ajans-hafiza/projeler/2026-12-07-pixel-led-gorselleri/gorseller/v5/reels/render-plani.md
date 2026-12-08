@@ -1,6 +1,6 @@
 # Render planı — PiXeL Reels PX-06 · son render 1080×1920 · 2026-12-08 · Video Yönetmeni
 
-> Durum: **PLAN — süreler henüz ÖLÇÜLMEDİ.** Bu dosyadaki sn/kare değerleri tek ölçümden (f150, 1100 sn,
+> Durum: **ÖLÇÜLDÜ 2026-12-08 (§7) — toplam ≈ 29 sa > 20 sa tavan → son render BAŞLATILMADI.** Eski not: Bu dosyadaki sn/kare değerleri tek ölçümden (f150, 1100 sn,
 > 128 örnek + pus + MB, CPU iki render'la paylaşımlı) ölçeklenmiş tahmindir. Ders 17 gereği ölçülmemiş süreyle
 > son render başlamaz: §3'teki ölçüm, seri renderları (02/03/04/05) bitip CPU boşaldığında yapılır ve "Ölçülen"
 > sütunu doldurulmadan V2'ye gidilmez. Yöntem: `video-produksiyon/references/render-planlama.md`.
@@ -17,10 +17,10 @@ Ana görüntü %100 ajans (Y1 + Y2); müşteri medyası yok.
 ## 2. Bölge tablosu (ayarlar sabit: 1080×1920 %100, OIDN accurate, adaptif eşik 0,03, `clamp_indirect` 5, ışık yolları 6/3/3/4/0, Persistent Data, 16 bit PNG, sabit tohum 3)
 | Bölge | Kareler | Ayar | Tahmini sn/kare* | Ölçülen sn/kare (kare no) | Kare | Tahmini süre |
 |---|---|---|---|---|---|---|
-| R1 makro | f1–60 | 64 örnek · pus yok · MB yok · `salon=0` (salon geometri + ışıkları gizli; makroda görünmez) | ~90 | ___ (f1, f13, f20, f60) | 60 | 1,50 sa |
-| R2 birleşme | f61–155 | **48 örnek** (MB gürültüyü örter) · pus yok · MB 0,5 | ~165 | ___ (f121) | 95 | 4,35 sa |
-| R3 salon + kararma | f156–186 | 64 örnek · pus yok · MB yok | ~160 | ___ (f160) | 31 | 1,38 sa |
-| R4 nefes + doruk + varış | f187–270 | 64 örnek · **pus 0,0030 yalnız burada** (`hacim_adim=2`, hacim sekmesi 0) · MB yok · mum 64 örnek | ~260 | ___ (f191, f205, f250) | 84 | 6,07 sa |
+| R1 makro | f1–60 | 64 örnek · pus yok · MB yok · `salon=0` (salon geometri + ışıkları gizli; makroda görünmez) | ~90 | **320 (f60)** | 60 | 1,50 sa |
+| R2 birleşme | f61–155 | **48 örnek** (MB gürültüyü örter) · pus yok · MB 0,5 | ~165 | **311 (f121)** | 95 | 4,35 sa |
+| R3 salon + kararma | f156–186 | 64 örnek · pus yok · MB yok | ~160 | **215 (f160)** | 31 | 1,38 sa |
+| R4 nefes + doruk + varış | f187–270 | 64 örnek · **pus 0,0030 yalnız burada** (`hacim_adim=2`, hacim sekmesi 0) · MB yok · mum 64 örnek | ~260 | **420 (f205)** | 84 | 6,07 sa |
 | R5 imza arka planı | tek kare | 1242×2208, lens 24,35 mm, `logo=0`, pus açık, 128 örnek (tek kare, ucuz) | ~450 | ___ | 1 | 0,13 sa |
 | Y2 | f100–360 katmanları | `html_kareler.py`, 2 Chrome | ~1,2 | — | ~260 | 0,09 sa |
 | **Toplam** | | | | | **271 Y1 + 1** | **13,5 sa × 1,15 = ≈ 15,5 sa** |
@@ -37,7 +37,7 @@ Disk: 16 bit PNG ~7–9 MB × 271 ≈ 2,4 GB; `df`: 56 GB boş ✓ (ilk parçada
 PY=/home/user/skills/.venv-blender/bin/python
 VP=/home/user/skills/plugins/sanal-reklam-ajansi/skills/video-produksiyon/scripts
 R=/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels
-S=$R/sahne/sahne_reels.py
+S=$R/sahne/sahne_reels_v2.py
 O="--arg mod=son --arg esik=0.03 --arg tohum=3"
 python3 $VP/parca_render.py tahmin --python $PY --sahne $S --kareler $R/lookdev/R1 --aralik 1-60    --ornekler 1,13,20,60 \
   $O --arg klasor=$R/lookdev/R1 --arg ornek=64 --arg sis=0 --arg bulanik=0 --arg salon=0
@@ -94,3 +94,15 @@ $PY $S -- mod=son kare=270 tasma=1.15 logo=0 ornek=128 sis=0.0030 hacim_adim=2 h
 | Son render R4→R5 | **≈ 15,5 sa (ölçümle kesinleşir)** | T0 + 18,4 sa |
 | Post (yazı, ses, ana kopya, 1:1) + `teslim_denetle.py` → V3 | ~1,5 sa | **T0 + ≈ 20 sa** |
 Bağımlılık: 02 ONAY'ı (salon tek kaynak) look-dev'den önce gelmezse R4 ölçümü 02'nin o anki revize modülüyle yapılır, son render 02 ONAY'ını bekler.
+
+## 7. Ölçüm sonucu (2026-12-08 · 3D/Hareket · CPU boş, tek Blender, `nice 10`, 02-K konser salonu, `sahne_reels_v2.py`)
+Komut: §3 zinciri (`S=sahne_reels_v2.py`, ek `--arg kontrol=0`), her bölgenin en pahalı tek karesi (`parca_render.py tahmin`). Sahne kurulumu ölçüme dahil (~5–10 sn, ihmal edilebilir). Kareler `lookdev/R1–R5/`.
+| Bölge | Kare | Ayar | Ölçülen sn/kare | Kare sayısı | Süre (üst sınır: bölgeye en pahalı kare yayıldı) |
+|---|---|---|---|---|---|
+| R1 makro | f60 | 64 örnek, salon=0 | 320,0 | 60 | 5,33 sa |
+| R2 birleşme | f121 | 48 örnek, MB | 310,6 | 95 | 8,18 sa |
+| R3 salon | f160 | 64 örnek | 215,1 | 31 | 1,85 sa |
+| R4 doruk+varış | f205 | 64 örnek, pus 0,003, hacim_adim 2, pus_alt 1,2 | 419,8 | 84 | 9,80 sa |
+| R5 taşmalı | f270 | 1242×2208, 128 örnek, pus | 596,8 (603 toplam) | 1 | 0,17 sa |
+| **Toplam** | | | ort. ≈ 336 | 271 | **25,3 sa × 1,15 ≈ 29,1 sa** |
+Sonuç: §4 kuralına göre **> 24 sa → V2'ye gitmez, son render başlatılmadı.** Tahmin ≈ 15,5 sa'nin ~1,9 katı; R1 makro tahminin 3,5 katı (90 → 320; pus yok, maliyet yüzeyde: epoksi kubbe kaplaması, bump, die/tel geometrisi — varsayım, profillenmedi). Bölge başına tek (en pahalı) kare ölçüldüğü için gerçek süre büyük olasılıkla daha düşük (R1'de f1–30 daha ucuz olabilir), ama alt sınır ölçülmedi. Seçenekler `durum.md` "Reels render bütçesi — ölçüm sonrası".
