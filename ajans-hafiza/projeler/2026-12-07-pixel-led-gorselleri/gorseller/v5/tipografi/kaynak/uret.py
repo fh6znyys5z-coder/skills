@@ -316,7 +316,8 @@ def main():
     a = ap.parse_args()
 
     seri = json.loads((KAYNAK / "seri.json").read_text())
-    kareler = [k for k in seri["kareler"] if not a.kare or k["no"] in a.kare]
+    kareler = [k for k in seri["kareler"]
+               if (k["no"] in a.kare if a.kare else not k.get("seri_disi"))]   # inceleme-12: 03 seri dışı
     bg_klasor = Path(a.arka_plan).resolve()
     htmld, bind, maket = KAYNAK / "html", KOK / "bindirme", Path(a.maket).resolve()
     neg = KOK / "negatif-alan"

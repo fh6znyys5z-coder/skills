@@ -25,7 +25,12 @@ A = px.arg({"x": 540, "y": 675, "ornek": 48, "cikti": f"{KOK}/deneme/02.png", "b
             "isik": "A", "poz": 0.0, "sis": 0.0028, "ekran": 2.2, "takviye": 130.0,
             "kove": 0.0, "aplik": 1.2, "mm": 28.0, "cam_z": 1.8, "cam_y": -13.9, "fstop": 1.4, "ust_tan": 0.54,
             "kontur": 400.0, "mum_adet": 3,
-            "saft": 90.0, "mum": 1, "avize": 0, "bolge": "", "tohum": 3})
+            "saft": 30.0, "mum": 1, "avize": 0, "bolge": "", "tohum": 3,
+            # inceleme-12 (Reels salonu da bu değerleri kullanır; notlar.md):
+            "dolgu": 90.0, "dolgu_k": 5000, "saft_renk": "#D6DCE4", "hali_b": "#4A4B4F",
+            "plat_gen": 9.2, "plat_on": -1.5, "kenar": 12.0, "kenar_renk": "#DCE6F5",
+            "truss_yan": 1, "truss_kontur": 250.0, "mum_isik": 1.2, "votive": 1, "votive_em": 0.7,
+            "on_sira": 4, "on_kaydir": -0.5, "pus_on": -5.0})
 # inceleme-8 revizyonu: kamera 4,5 m ileri (ön iki sıra kadraj dışı), f/2.8 odak ekranda; yere değen
 # örtü etekleri, banket sandalye silueti, masada tealight; pus 0.0035 + ekran yönünden alçak şaft
 # ışıkları; avize = 3 kısa kristal küme; ekran 70 cm'lik etekli platformda, yan perde + truss; kove 0.
@@ -109,7 +114,7 @@ def hali(ad="hali"):
     mr = t2.node.inputs[1].links[0].from_node
     px.B(nt, (n, "Fac"), (mr, "Value"))
     mx = px.D(nt, "ShaderNodeMix", -300, 100, data_type="RGBA", A=px.renk("#6E6758"),
-              B=px.renk("#34475E"))
+              B=px.renk(A["hali_b"]))   # inceleme-12: nötr gri (eski #34475E mavi-gri)
     nt.links.new(t2, mx.inputs["Factor"])
     tuy = px.D(nt, "ShaderNodeTexNoise", -800, -400, Scale=900.0, Detail=1.0)
     px.B(nt, (g, "Position"), (tuy, "Vector"))
@@ -152,7 +157,10 @@ px.kutu("tavan", (GEN, 40, 0.2), (0, -16, TAVAN + 0.1), mat=m_tavan, pah=0)
 px.kutu("sahne_duvar", (GEN, 0.2, TAVAN), (0, Y_SAHNE + 0.3, 0), mat=m_siyah, pah=0, taban=True)
 px.kutu("arka_duvar", (GEN, 0.2, TAVAN), (0, -25.0, 0), mat=m_ceviz, pah=0, taban=True)
 # sahne platformu (70 cm) + önünde yere değen siyah kumaş etek (dikey yumuşak kıvrımlar)
-px.kutu("sahne", (12.0, 2.6, PLATFORM), (0, Y_SAHNE - 1.3, 0), mat=m_sahne, pah=0.01, taban=True)
+# inceleme-12: platform ekran genişliğinde (9,2 m), ön kenar y=-1,5 -> karede yalnız platform boyunca kenar ışığı
+PG, PON = A["plat_gen"], Y_SAHNE + A["plat_on"]
+px.kutu("sahne", (PG, -A["plat_on"], PLATFORM), (0, Y_SAHNE + A["plat_on"] / 2, 0), mat=m_sahne, pah=0.01,
+        taban=True)
 
 
 
@@ -194,7 +202,7 @@ def etek(ad, w, h, konum, mat, dalga=0.025, adim=0.22, don_z=0.0):
 
 
 import bpy  # noqa: E402
-etek("sahne_etek", 12.0, PLATFORM, (0, Y_SAHNE - 2.63, 0), m_perde, 0.02, 0.18)
+etek("sahne_etek", PG, PLATFORM - 0.03, (0, PON + 0.005, 0), m_perde, 0.015, 0.18)
 # yan duvarlar: ceviz dikey paneller + açık taş pilasterler (referans), aplikler
 for sx in (-1, 1):
     px.kutu(f"yan_{sx}", (0.2, 40, TAVAN), (sx * GEN / 2, -16, 0), mat=m_ceviz, pah=0, taban=True)
@@ -247,18 +255,41 @@ px.kutu("ekran_alt_profil", (SUT * HG + 0.04, 0.16, EKRAN_ALT - PLATFORM),
         (0, Y_SAHNE - 0.17, PLATFORM), mat=m_sahne, pah=0.003, taban=True)
 EW = SUT * HG
 for sx in (-1, 1):
-    etek(f"masking_{sx}", 2.4, TAVAN - PLATFORM, (sx * (EW / 2 + 1.25), Y_SAHNE - 0.35, PLATFORM),
+    etek(f"masking_{sx}", 2.4, TAVAN, (sx * (EW / 2 + 1.25), Y_SAHNE - 0.35, 0.0),
          m_perde, 0.05, 0.3)
 TZ = EKRAN_ALT + SAT * HG + 0.9
+# inceleme-12: truss alüminyum (ışığı yakalasın); iki yanda yerden yükselen 40 cm kare kule (goal post)
+m_truss = px.mat_basit("truss_al", "#AEB3BA", 0.32, metal=1.0) if A["truss_yan"] else m_sahne
+TX = EW / 2 + 0.35                                   # kule ekseni (kordlar 4,65–5,05 m)
+KL = 2 * TX + 0.4 if A["truss_yan"] else EW + 5.0     # kiriş boyu
 for dz in (0.0, 0.4):
     for dy in (0.0, 0.4):
-        px.silindir(f"truss_k_{dz}_{dy}", 0.024, EW + 5.0, (0, Y_SAHNE - 0.6 - dy, TZ + dz),
-                    (0, 90, 0), mat=m_sahne, seg=12)
-for k in range(int((EW + 5.0) / 0.4)):
-    x = -(EW + 5.0) / 2 + k * 0.4
+        px.silindir(f"truss_k_{dz}_{dy}", 0.024, KL, (0, Y_SAHNE - 0.6 - dy, TZ + dz),
+                    (0, 90, 0), mat=m_truss, seg=12)
+for k in range(int(KL / 0.4)):
+    x = -KL / 2 + k * 0.4
     for dy in (0.0, 0.4):
         o = px.silindir(f"truss_d_{k}_{dy}", 0.01, 0.57, (x + 0.2, Y_SAHNE - 0.6 - dy, TZ + 0.2),
-                        (0, 45 if k % 2 else -45, 0), mat=m_sahne, seg=8)
+                        (0, 45 if k % 2 else -45, 0), mat=m_truss, seg=8)
+if A["truss_yan"]:
+    KH = TZ + 0.4                                    # kule boyu: yerden kirişin üstüne
+    for sx in (-1, 1):
+        cx = sx * TX
+        for ox in (-0.2, 0.2):
+            for dy in (0.0, 0.4):
+                px.silindir(f"kule_k_{sx}_{ox}_{dy}", 0.024, KH, (cx + ox, Y_SAHNE - 0.6 - dy, KH / 2),
+                            mat=m_truss, seg=12)
+        px.kutu(f"kule_taban_{sx}", (0.6, 0.6, 0.012), (cx, Y_SAHNE - 0.8, 0), mat=m_sahne, pah=0.002,
+                taban=True)
+        for k in range(int(KH / 0.4)):
+            z = k * 0.4 + 0.2
+            ang = 45 if k % 2 else -45
+            for dy in (0.0, 0.4):        # ön ve arka yüz çaprazları (X yönünde)
+                px.silindir(f"kule_d_{sx}_{k}_{dy}", 0.01, 0.57, (cx, Y_SAHNE - 0.6 - dy, z),
+                            (0, ang, 0), mat=m_truss, seg=8)
+            for ox in (-0.2, 0.2):       # yan yüz çaprazları (Y yönünde)
+                px.silindir(f"kule_y_{sx}_{k}_{ox}", 0.01, 0.57, (cx + ox, Y_SAHNE - 0.8, z),
+                            (ang, 0, 0), mat=m_truss, seg=8)
 for sx in (-1, 1):
     px.silindir(f"truss_zincir_{sx}", 0.008, TAVAN - TZ, (sx * EW / 2, Y_SAHNE - 0.8,
                 (TAVAN + TZ) / 2), mat=m_sahne, seg=6)
@@ -267,16 +298,24 @@ EKRAN_RENK = tuple(0.25 * c + 0.75 for c in px.ortalama_renk(icerik)[0])   # ner
 print(f"[02] ekran ortalama renk {EKRAN_RENK}")
 # inceleme-9 not 3: sahne okunur olsun — platformun ön kenarında ekran ışığını yakalayan fırçalı
 # alüminyum burun profili (ince ışık çizgisi) + truss'a arkadan/üstten 3 kontur ışığı
-px.kutu("sahne_burun", (12.0, 0.035, 0.03), (0, Y_SAHNE - 2.6, PLATFORM - 0.03),
+px.kutu("sahne_burun", (PG, 0.05, 0.03), (0, PON - 0.02, PLATFORM - 0.03),
         mat=px.mat_basit("burun_al", "#D5D9DF", 0.08, metal=1.0), pah=0.008, seg=4, taban=True)
 # burun profilinin altında sahne basamak ışığı şeridi (etkinlik sahnelerinde standart): ince, sönük
-px.kutu("sahne_serit", (12.0, 0.006, 0.008), (0, Y_SAHNE - 2.62, PLATFORM - 0.042),
-        mat=px.mat_emisyon("serit", "#3D8EFF", 3.0), pah=0, taban=True)
+# inceleme-12: kesintisiz sahne kenarı ışığı (eteğin önünde, burnun altında; yalnız platform boyu)
+px.kutu("sahne_serit", (PG, 0.01, 0.012), (0, PON - 0.032, PLATFORM - 0.046),
+        mat=px.mat_emisyon("serit", A["kenar_renk"], A["kenar"]), pah=0, taban=True)
 if A["kontur"] > 0:
     for n_, sx in enumerate((-EW / 2 + 0.6, 0.0, EW / 2 - 0.6)):
         o = px.spot(f"truss_kontur_{n_}", (sx, Y_SAHNE - 0.05, TAVAN - 0.08), (sx, Y_SAHNE - 1.6, TZ - 0.4),
                     guc=A["kontur"], aci=28, yumusak=0.6, r=0.1, k=7000)
         o.visible_glossy = True
+if A["truss_yan"] and A["truss_kontur"] > 0:
+    # kulelere arka-yandan 3 kontur (alt/orta/üst): alüminyum kordların dış-ön kenarı parlar
+    for sx in (-1, 1):
+        for n_, z in enumerate((1.4, 3.4, 5.4)):
+            o = px.spot(f"kule_kontur_{sx}_{n_}", (sx * (TX + 1.2), Y_SAHNE - 0.5, z + 0.5),
+                        (sx * TX, Y_SAHNE - 0.8, z), guc=A["truss_kontur"], aci=22, yumusak=0.5,
+                        r=0.05, k=6500)
 if A["takviye"] > 0:
     ob = px.alan_isigi("ekran_takviye", (0, Y_SAHNE - 0.25, EKRAN_ALT + SAT * HG / 2),
                        (0, -20, EKRAN_ALT + SAT * HG / 2 - 1.0), guc=A["takviye"],
@@ -289,7 +328,7 @@ if A["saft"] > 0:
     for n_, (sx, rk) in enumerate(((-3.2, "#2F6FF0"), (0.0, "#22C6E6"), (3.2, "#8457EA"))):
         ob = px.alan_isigi(f"saft_{n_}", (sx, Y_SAHNE - 0.4, EKRAN_ALT + 0.5),
                            (sx * 1.6, -20.0, 0.7), guc=A["saft"], boyut=(2.4, 0.5),
-                           renk_=rk, yayilma=22)
+                           renk_=A["saft_renk"] or rk, yayilma=22)   # inceleme-12: nötr pus
         ob.visible_glossy = False
 
 # --- Masa ve sandalye (örnekleme) -----------------------------------------------------------------
@@ -381,12 +420,24 @@ def ortu(ad, w, d, h, mat, dalga=0.015, adet=7):
 
 mp = [ortu("m_ortu", 1.82, 0.5, 0.75, m_ortu)]
 m_mum_cam = px.mat_cam("mum_cam", "#F4F1EA", puruz=0.15)
+if A["votive"]:
+    # inceleme-12: buzlu kehribar votive (Ø6 cm, 7 cm): içindeki tealight ışığıyla kor gibi parlar
+    m_mum_cam = px.mat_cam("mum_votive", "#F6C07A", puruz=0.5)
+    _p = m_mum_cam.node_tree.nodes["Principled BSDF"] if "Principled BSDF" in m_mum_cam.node_tree.nodes else \
+        [n for n in m_mum_cam.node_tree.nodes if n.type == "BSDF_PRINCIPLED"][0]
+    _p.inputs["Emission Color"].default_value = px.renk("#FF9A3C")
+    _p.inputs["Emission Strength"].default_value = A["votive_em"]
 m_alev = px.mat_emisyon("alev", "#FF9A3C", 9.0)   # en parlak nokta ekran kalsın
-for k, x in enumerate((-0.55, 0.15, 0.62)):   # tealight: masa başına 1–3 (burada 3 yuva, 2 dolu)
-    if not A["mum"] or (A["mum_adet"] < 3 and k == 1):
+# inceleme-12: votive'ler sandalye sırtlarının ARASINDA (sırtlar ±0,6'da; eski -0,55/0,15/0,62 sırtın arkasında
+# kalıyordu) -> masa başına 6 (votive dizisi), kameradan görünür
+MUM_X = (-0.85, -0.51, -0.17, 0.17, 0.51, 0.85) if A["votive"] else (-0.55, 0.15, 0.62)
+for k, x in enumerate(MUM_X):
+    if not A["mum"] or (not A["votive"] and A["mum_adet"] < 3 and k == 1):
         continue
-    mp.append(px.silindir(f"m_mum_{k}", 0.022, 0.035, (x, 0.08, 0.768), mat=m_mum_cam, seg=20,
-                          pah=0.002))
+    mp.append(px.silindir(f"m_mum_{k}", 0.03 if A["votive"] else 0.022, 0.07 if A["votive"] else 0.035,
+                          (x, 0.08, 0.768 + (0.017 if A["votive"] else 0)), mat=m_mum_cam, seg=20, pah=0.002))
+    if A["mum_isik"] > 0:   # tealight örtüye sıcak havuz düşürür (örnekli koleksiyonda: her masada)
+        mp.append(px.nokta_isik(f"m_isik_{k}", (x, 0.08, 0.79), guc=A["mum_isik"], r=0.01, k=1900))
     mp.append(px.silindir(f"m_alev_{k}", 0.005, 0.016, (x, 0.08, 0.79), mat=m_alev, seg=8, pah=0))
 for k in range(3):
     mp.append(px.silindir(f"m_sise_{k}", 0.032, 0.21, (-0.45 + k * 0.6, 0.15, 0.855),
@@ -401,6 +452,12 @@ on_sira, on_r, sira_nesne = [], None, []
 xs = [-1.9, 0.0, 1.9] + [sx * (4.75 + t * 1.9) for sx in (-1, 1) for t in range(5)]
 for r_ in range(13):
     y = Y_SAHNE - 6.0 - r_ * 1.35   # sahne önünde boş pist: platform sandalyelerin üstünden okunur
+    # inceleme-12: kameraya en yakın kurulan sıra `on_kaydir` kadar yaklaşır (araya 1,85 m'lik geçit):
+    # votive dizisi başlık bandının (y 852–1052) altına, alt üçte bire düşer; ondan yakını kurulmaz
+    if A["on_sira"] >= 0 and r_ == A["on_sira"]:
+        y += A["on_kaydir"]
+    if A["on_sira"] >= 0 and r_ > A["on_sira"]:
+        continue
     if y - 0.8 < Y_KAM:          # kameranın arkasındaki sıralar kurulmaz
         continue
     if on_r is None or r_ > on_r:
@@ -429,9 +486,17 @@ for ad_ in ["saft_0", "saft_1", "saft_2"]:
     if ad_ in bpy.data.objects:
         px.isik_haric(bpy.data.objects[ad_], hepsi)
 
+# inceleme-12: salon dolgusu nötr (house light %5): pus ve mobilya nötr griye otursun, renk ekrandan
+if A["dolgu"] > 0:
+    px.alan_isigi("salon_dolgu", (0, -9.5, TAVAN - 0.3), (0, -9.5, 0), guc=A["dolgu"], boyut=(20.0, 12.0),
+                  k=A["dolgu_k"])
+
 # --- Pus -----------------------------------------------------------------------------------------
 if A["sis"] > 0:
-    px.sis("pus", (GEN - 0.5, 26, TAVAN - 0.1), (0, -12.5, TAVAN / 2), yogunluk=A["sis"],
+    # inceleme-12: pus yalnız seyirci alanında (y <= pus_on); pistte pus yok -> platform eteği siyah okunur,
+    # ekranın alt kenarı gri perdeye gömülmez
+    _py0, _py1 = -25.5, A["pus_on"]
+    px.sis("pus", (GEN - 0.5, _py1 - _py0, TAVAN - 0.1), (0, (_py0 + _py1) / 2, TAVAN / 2), yogunluk=A["sis"],
            anizotropi=0.55, gurultu=0.45, gurultu_olcek=0.25)
 
 # --- Kamera: 28 mm, salonun arka-orta noktası, 1,8 m; dikeyler düz, ekran üst üçte birde ---------

@@ -319,7 +319,8 @@ def main():
     a = ap.parse_args()
 
     seri = json.loads((KAYNAK / "seri.json").read_text())
-    kareler = [k for k in seri["kareler"] if not a.kare or k["no"] in a.kare]
+    kareler = [k for k in seri["kareler"]
+               if (k["no"] in a.kare if a.kare else not k.get("seri_disi"))]   # inceleme-12: 03 seri dışı
     bg_klasor = Path(a.arka_plan).resolve()
     htmld, bind, maket = KAYNAK / "html", KAYNAK / "bindirme", Path(a.maket).resolve()
     neg = KAYNAK / "negatif-alan"
@@ -383,12 +384,13 @@ def main():
         if seri_sorun:
             rapor["kareler"][f"{kareler[0]['no']}-A"]["durum"] = "SORUN"
 
-    dosyalar = [d for d in (maket / f"pixel-v5-{k['no']}.png" for k in kareler) if d.exists()]
-    if len(dosyalar) == 5:
+    seri_kare = [k for k in seri["kareler"] if not k.get("seri_disi")]
+    dosyalar = [d for d in (maket / f"pixel-v5-{k['no']}.png" for k in seri_kare) if d.exists()]
+    if len(dosyalar) == len(seri_kare):
         # telefon-390: akıştaki gerçek boy (390 pt genişlik, 4:5 → 390×488), 1:1 piksel
         for ad, tw, ara in (("telefon-390.png", 390, 20), ("karsilastirma.png", 540, 24)):
             th = round(tw * H / W)
-            c = Image.new("RGB", (5 * (tw + ara) + ara, th + 2 * ara), P["ZEMIN"])
+            c = Image.new("RGB", (len(dosyalar) * (tw + ara) + ara, th + 2 * ara), P["ZEMIN"])
             for i, d in enumerate(dosyalar):
                 c.paste(Image.open(d).resize((tw, th), Image.LANCZOS), (ara + i * (tw + ara), ara))
             c.save(maket / ad)

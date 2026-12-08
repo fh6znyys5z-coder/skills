@@ -44,10 +44,11 @@
     "malzemedir."
    ],
    "cta": "Ücretsiz keşif isteyin",
-   "kod": "PX-03",
+   "kod": "—",
    "yuva": "ust",
    "tema": "koyu",
-   "sutun": 936
+   "sutun": 936,
+   "seri_disi": true
   },
   {
    "no": "04",
@@ -57,7 +58,7 @@
     "ekran verir."
    ],
    "cta": "Totem için yazın",
-   "kod": "PX-04",
+   "kod": "PX-03",
    "yuva": "orta",
    "tema": "koyu",
    "sutun": 600
@@ -70,10 +71,11 @@
     "tasarımdır."
    ],
    "cta": "Keşif randevusu alın",
-   "kod": "PX-05",
+   "kod": "PX-04",
    "yuva": "ust",
    "tema": "koyu",
    "sutun": 936
   }
- ]
+ ],
+ "_kod_tablosu": "inceleme-12: kod = yayın sırası. PX-01=01, PX-02=02, PX-03=04 (LED totem), PX-04=05 (keşif ve kurulum), PX-05=Reels. 03 seriden çıktı (seri_disi: yalnız --kare 03 ile üretilir)."
 }

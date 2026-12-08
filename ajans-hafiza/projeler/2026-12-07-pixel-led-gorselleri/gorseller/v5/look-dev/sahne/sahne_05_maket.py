@@ -26,7 +26,9 @@ KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = px.arg({"x": 540, "y": 675, "ornek": 48, "cikti": f"{KOK}/deneme/05.png", "blend": "",
             "isik": "A", "poz": 0.0, "ekran": 2.2, "takviye": 6.0, "anahtar": 12.0, "kaydir": 0.08, "hx": -0.18,
             "mm": 100.0, "aci": 29.0, "azimut": 30.0, "mesafe": 2.5, "bakis": 1, "havuz": 40.0, "fstop": 5.6,
-            "sis": 0.0, "bolge": "", "tohum": 5})
+            "sis": 0.0, "bolge": "", "tohum": 5, "patlak": 1, "bakis_y": 760.0})
+# inceleme-12: patlak=0 -> sağ üst patlatılmış kabin bloğu tamamen kalkar (ekran 12x7 tam);
+#              bakış çizgileri ekranın alt kenarında, karede y <= bakis_y (1350 ölçeğinde) noktada biter
 # isik: A = sol üstten büyük yumuşak softbox (nötr) + arka kontur · B = yalnız ekran + çok zayıf
 #       tepe dolgusu (ekran anahtar ışık) · C = A + alçak sıcak yan ışık (masaya uzun gölge)
 
@@ -235,7 +237,7 @@ m_led = px.mat_led("cephe_led", icerik, SUT * 64, SAT * 64, guc=A["ekran"], mask
 m_led_p = px.mat_led("cephe_led_patlak", icerik, SUT * 64, SAT * 64, guc=A["ekran"], maske=1.0,
                      dolu_oran=0.8, kose=0.36, kaplama=0.15, maske_puruz=0.7, ek=(SUT * 2, SAT * 2),
                      modul_sapma=0.05, ek_gen=3.0)
-PATLAK = {(11, 6): 1, (11, 5): 2, (10, 6): 3, (11, 4): 4}   # (sütun, satır alttan): sıra
+PATLAK = {(11, 6): 1, (11, 5): 2, (10, 6): 3, (11, 4): 4} if A["patlak"] else {}   # (sütun, satır alttan): sıra
 X0E = -EW / 2
 
 
@@ -277,11 +279,6 @@ for i in range(SUT):
         for kx, kz in ((-1, -1), (1, 1)):   # iki köşeden yuvaya kılavuz çizgisi
             c = Vector((kx * HG / 2, 0, kz * HG / 2))
             kesikli(f"kil_{i}_{j}_{kx}", yer + c, yer + off + c, m_cizgi)
-# bakış çizgileri: figürlerin göz hizasından ekranın merkezine
-if A["bakis"]:
-    hedef = Vector((0, Y0 - 0.004, EZ0 + EH / 2))
-    for k, g in enumerate(goz):
-        kesikli(f"bakis_{k}", g, hedef, m_bakis, r=0.00015, cizgi=0.003, bosluk=0.004)
 if A["takviye"] > 0:
     ob = px.alan_isigi("ekran_takviye", (0, Y0 - 0.006, EZ0 + EH / 2), (0, -1.0, EZ0 + EH / 2 - 0.3),
                        guc=A["takviye"], boyut=(EW, EH), renk_="#3E7BF0", yayilma=160)
@@ -311,6 +308,26 @@ konum = hedef + Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el
                         math.sin(el))) * A["mesafe"]
 px.kamera(tuple(konum), tuple(hedef), mm=A["mm"], fstop=A["fstop"],
           odak=(0, Y0, EZ0 + EH / 2), kaydirma=(0.0, A["kaydir"]))
+
+# bakış çizgileri (inceleme-12): figürlerin göz hizasından ekranın ALT KENARINA; ekran yüzüne girmez.
+# Uç noktası alt kenar boyunca, karede y <= bakis_y olan ve figüre en yakın x'te seçilir.
+if A["bakis"]:
+    from bpy_extras.object_utils import world_to_camera_view
+    sc = bpy.context.scene
+    sc.render.resolution_x, sc.render.resolution_y = int(A["x"]), int(A["y"])
+    bpy.context.view_layer.update()
+    kam = sc.camera
+    def ekran_px(p):
+        v = world_to_camera_view(sc, kam, p)
+        return v.x * 1080, (1 - v.y) * 1350
+    zk = EZ0 - 0.0008                                   # alt kenar: kasa çizgisinin hemen altı
+    adaylar = [Vector((X0E + EW * t / 200, Y0 - 0.0045, zk)) for t in range(4, 197)]
+    for k, g in enumerate(goz):
+        gx, _ = ekran_px(g)
+        uygun = [p for p in adaylar if ekran_px(p)[1] <= A["bakis_y"]]
+        uc = min(uygun, key=lambda p: abs(ekran_px(p)[0] - (gx + (-160 if k == 0 else 20))))
+        print(f"bakis_{k}: goz px={tuple(round(c) for c in ekran_px(g))} uc px={tuple(round(c) for c in ekran_px(uc))}")
+        kesikli(f"bakis_{k}", g, uc, m_bakis, r=0.00015, cizgi=0.003, bosluk=0.004)
 
 BOLGE = tuple(float(v) for v in A["bolge"].split(",")) if A["bolge"] else None
 px.render(A["cikti"], blend=A["blend"] or None, bolge=BOLGE)
