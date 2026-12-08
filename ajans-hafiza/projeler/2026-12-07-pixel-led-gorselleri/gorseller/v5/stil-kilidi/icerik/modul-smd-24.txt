@@ -1,0 +1,4 @@
+modul-smd-24.png: 24x24 LED piksel haritası (1 görüntü pikseli = 1 LED). 4x4 marka hücresi; her hücre
+5x5 LED, köşe LED'leri sönük (yuvarlatılmış kare), hücreler arası 1 LED sönük aralık. Aralık içeriktir,
+fiziksel boşluk değil: LED ızgarası kesintisiz ve eşit adımlı. Renkler pixel.md marka deseni:
+#20C8E2 #1D75F2 #8457EA, sönük #131A2B. Üretim betiği: notlar.md.

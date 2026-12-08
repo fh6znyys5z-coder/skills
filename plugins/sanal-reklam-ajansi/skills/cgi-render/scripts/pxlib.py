@@ -751,7 +751,7 @@ def ortalama_renk(goruntu):
     return tuple(float(c) / m for c in rgb), float(rgb.mean())
 
 
-def ekran_takviye(ad, ebeveyn, gen, yuk, merkez, renk_, guc, yayilma=150.0):
+def ekran_takviye(ad, ebeveyn, gen, yuk, merkez, renk_, guc, yayilma=150.0, hacim=True):
     """Ekranın önüne, ekranla aynı boyda, KAMERAYA GÖRÜNMEYEN alan ışığı (ön yüz yerel -Y).
     Fotoğrafçının ekran yönünde jelatinli softbox'ı gibi: ekranın çevreye düşen ışığını
     görüntüyü patlatmadan güçlendirir. Yansımalarda da görünmez (glossy=False)."""
@@ -767,6 +767,8 @@ def ekran_takviye(ad, ebeveyn, gen, yuk, merkez, renk_, guc, yayilma=150.0):
     ob.rotation_euler = (math.radians(-90), 0, 0)  # alan ışığı -Z'ye yayar; Rx(-90): -Z -> -Y
     ob.visible_camera = False
     ob.visible_glossy = False
+    # hacim=False: pusu bu takviye değil ekranın kendi emisyonu aydınlatır (ekran önünde sis perdesi oluşmaz)
+    ob.visible_volume_scatter = hacim
     return ob
 
 
@@ -1038,3 +1040,544 @@ def arg(varsayilan: dict):
             a[k] = type(d)(v) if d is not None and not isinstance(d, bool) else (
                 v.lower() in ("1", "true", "evet") if isinstance(d, bool) else v)
     return a
+
+
+# ==============================================================================================
+# v2 — zengin prosedürel malzemeler, SMD LED, ürün kalitesinde modül/totem, panel duvar
+# (2026-12-08, inceleme-7). Eski fonksiyonlar değişmedi; bunlar ek API'dir.
+# Not: taranmış CC0 doku sitelerine (polyhaven, ambientcg) bu ortamın ağ politikası izin vermedi
+# (proxy 403). Bu yüzden malzemeler çok ölçekli prosedürel kuruldu: alan bükme (domain warp),
+# sırt (ridge) damarları, gözenek alanları, pürüz haritası, gerçek tümsek derinliği.
+# assets/ klasörüne CC0 doku konursa mat_pbr_doku() ile kullanılabilir.
+# ==============================================================================================
+
+def _sok(nt, v):
+    """Soket ya da sabit değeri soket gibi kullanmak için (sabitse Value düğümü)."""
+    if isinstance(v, (int, float)):
+        n = nt.nodes.new("ShaderNodeValue")
+        n.outputs[0].default_value = float(v)
+        return n.outputs[0]
+    return v
+
+
+def _vk(nt, olcek=(1, 1, 1), rastgele=0.0, x=-1600, y=0, kayma=(0, 0, 0)):
+    """Nesne koordinatı (m) * ölçek; rastgele>0 ise her nesneye ayrı desen kayması (Object Info)."""
+    tc = D(nt, "ShaderNodeTexCoord", x, y)
+    mp = D(nt, "ShaderNodeMapping", x + 180, y)
+    mp.inputs["Scale"].default_value = olcek
+    mp.inputs["Location"].default_value = kayma
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    v = mp.outputs[0]
+    if rastgele:
+        oi = D(nt, "ShaderNodeObjectInfo", x, y - 250)
+        cm = D(nt, "ShaderNodeCombineXYZ", x + 180, y - 250)
+        for i, k in enumerate((1.0, 1.37, 0.73)):
+            nt.links.new(_math(nt, "MULTIPLY", oi.outputs["Random"], rastgele * k, x + 90,
+                               y - 250 - i * 40), cm.inputs[i])
+        ad = D(nt, "ShaderNodeVectorMath", x + 360, y, operation="ADD")
+        nt.links.new(v, ad.inputs[0])
+        nt.links.new(cm.outputs[0], ad.inputs[1])
+        v = ad.outputs[0]
+    return v
+
+
+def _gur(nt, v, s, d=4.0, r=0.5, dist=0.0, x=0, y=0):
+    n = D(nt, "ShaderNodeTexNoise", x, y, Scale=s, Detail=d, Roughness=r, Distortion=dist)
+    nt.links.new(v, n.inputs["Vector"])
+    return n
+
+
+def _buk(nt, v, s, miktar, d=3.0, x=0, y=0):
+    """Alan bükme: v + (gürültü-0.5)*miktar."""
+    n = _gur(nt, v, s, d, 0.5, 0, x, y)
+    sb = D(nt, "ShaderNodeVectorMath", x + 180, y, operation="SUBTRACT")
+    sb.inputs[1].default_value = (0.5, 0.5, 0.5)
+    B(nt, (n, "Color"), (sb, 0))
+    sc = D(nt, "ShaderNodeVectorMath", x + 360, y, operation="SCALE")
+    sc.inputs["Scale"].default_value = miktar
+    nt.links.new(sb.outputs[0], sc.inputs[0])
+    ad = D(nt, "ShaderNodeVectorMath", x + 540, y, operation="ADD")
+    nt.links.new(v, ad.inputs[0])
+    nt.links.new(sc.outputs[0], ad.inputs[1])
+    return ad.outputs[0]
+
+
+def _mr(nt, val, a0, a1, b0, b1, x=0, y=0, clamp=True):
+    m = D(nt, "ShaderNodeMapRange", x, y, From_Min=a0, From_Max=a1, To_Min=b0, To_Max=b1)
+    m.clamp = clamp
+    nt.links.new(_sok(nt, val), m.inputs["Value"])
+    return m.outputs["Result"]
+
+
+def _sirt(nt, fac, gen, x=0, y=0):
+    """Sırt maskesi: |fac-0.5| < gen bölgesinde 1 (damar çizgisi)."""
+    a = _math(nt, "ABSOLUTE", _math(nt, "SUBTRACT", fac, 0.5, x, y), None, x + 120, y)
+    return _mr(nt, a, 0.0, gen, 1.0, 0.0, x + 240, y)
+
+
+def _karis(nt, fac, a, b, x=0, y=0, tur="MIX"):
+    m = D(nt, "ShaderNodeMix", x, y, data_type="RGBA", blend_type=tur)
+    nt.links.new(_sok(nt, fac), m.inputs[0])
+    for i, c in ((6, a), (7, b)):
+        if isinstance(c, (str, tuple, list)):
+            m.inputs[i].default_value = renk(c)
+        else:
+            nt.links.new(c, m.inputs[i])
+    return m.outputs[2]
+
+
+def _tumsek(nt, h, guc, mesafe, normal=None, x=0, y=0, ters=False):
+    b = D(nt, "ShaderNodeBump", x, y, Strength=guc, Distance=mesafe)
+    b.invert = ters
+    nt.links.new(_sok(nt, h), b.inputs["Height"])
+    if normal is not None:
+        nt.links.new(normal, b.inputs["Normal"])
+    return b.outputs["Normal"]
+
+
+def _bsdf(nt, renk_s, puruz_s, normal, x=1400, **girdi):
+    p = D(nt, "ShaderNodeBsdfPrincipled", x, 0)
+    for k, v in girdi.items():
+        p.inputs[k.replace("_", " ")].default_value = v
+    nt.links.new(renk_s, p.inputs["Base Color"])
+    nt.links.new(_sok(nt, puruz_s), p.inputs["Roughness"])
+    if normal is not None:
+        nt.links.new(normal, p.inputs["Normal"])
+    _cikis(nt, p, x + 300)
+    return p
+
+
+
+
+
+
+def _eks(yon, k):
+    """yon ekseni boyunca k ile ölçek (k<1 -> o eksende uzamış desen)."""
+    return {"X": (k, 1.0, 1.0), "Y": (1.0, k, 1.0), "Z": (1.0, 1.0, k)}[yon]
+
+
+def _gozenek_katmani(nt, v, olcek, r_min, r_max, esik, duzensiz, alan=None, x=0, y=0):
+    """Voronoi tabanlı gözenek: hücre başına rastgele yarıçap (esik altındaki hücrede yok),
+    kenarı gürültüyle yırtılmış. Döner: (maske 0-1, derinlik 0-1)."""
+    vo = D(nt, "ShaderNodeTexVoronoi", x, y, Scale=olcek, Randomness=1.0)
+    nt.links.new(v, vo.inputs["Vector"])
+    sc = D(nt, "ShaderNodeSeparateColor", x + 180, y - 120)
+    B(nt, (vo, "Color"), (sc, "Color"))
+    rr = _mr(nt, sc.outputs[0], esik, 1.0, r_min, r_max, x + 330, y - 120)
+    alt = _math(nt, "LESS_THAN", sc.outputs[0], esik, x + 330, y - 220)
+    rr = _math(nt, "MULTIPLY", rr, _math(nt, "SUBTRACT", 1.0, alt), x + 480, y - 150)
+    if alan is not None:
+        rr = _math(nt, "MULTIPLY", rr, alan, x + 600, y - 150)
+    yr = _gur(nt, v, olcek * 7.0, 4, 0.65, 0, x, y - 350)
+    d = _math(nt, "ADD", vo.outputs["Distance"],
+              _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", yr.outputs["Fac"], 0.5), duzensiz),
+              x + 330, y)
+    fark = _math(nt, "SUBTRACT", rr, d, x + 700, y)          # >0 gözenek içi
+    mask = _mr(nt, fark, -0.006, 0.006, 0.0, 1.0, x + 850, y)
+    der = _math(nt, "DIVIDE", fark, _math(nt, "MAXIMUM", rr, 0.001), x + 850, y - 150)
+    der = _math(nt, "MULTIPLY", _mr(nt, der, 0.0, 1.0, 0.0, 1.0), mask, x + 1000, y - 150)
+    return mask, der
+
+
+def mat_traverten(ad="traverten", renk1="#C4B49A", renk2="#DED5C4", koyu="#9A8669",
+                  olcek=1.0, puruz=0.5, gozenek=1.0, yon="X", tohum=0.0, rastgele=0.0,
+                  dolgulu=False, uzama=0.17, bant_uzama=0.1, bant=1.0):
+    """Honlanmış traverten (damar kesim): yon ekseni boyunca tortu bantları; bantlarda
+    kümelenen 1–4 mm genişlikte, yon boyunca uzamış derin gözenek kanalları (koyu iç, yırtık
+    kenar) + mikro gözenekler; açık kalsit lekeleri; honlu pürüz. dolgulu=True: gözenekler
+    açık dolguyla kapalı (zemin karosu)."""
+    m, nt = _yeni_malzeme(ad)
+    kay = (tohum, tohum * 1.9, tohum * 0.4)
+    vb = _vk(nt, tuple(k * olcek for k in _eks(yon, bant_uzama)), rastgele, -1700, 600, kay)
+    vp = _vk(nt, tuple(k * olcek for k in _eks(yon, uzama)), rastgele, -1700, -200, kay)
+    v = _vk(nt, (olcek,) * 3, rastgele, -1700, -900, kay)
+    vb = _buk(nt, vb, 3.0, 0.15, x=-1400, y=600)
+    b1 = _gur(nt, vb, 45.0, 6, 0.62, 0, -1100, 700)
+    b2 = _gur(nt, vb, 140.0, 3, 0.5, 0, -1100, 500)
+    c = _karis(nt, _mr(nt, b1.outputs["Fac"], 0.4, 0.6, 0.0, bant), renk2, renk1, -700, 700)
+    c = _karis(nt, _mr(nt, b1.outputs["Fac"], 0.62, 0.72, 0.0, 0.6 * bant), c, koyu, -550, 700)
+    c = _karis(nt, _mr(nt, b2.outputs["Fac"], 0.3, 0.7, 0.0, 0.25 * bant), c, koyu, -400, 650)
+    alan = _mr(nt, _gur(nt, vb, 24.0, 4, 0.55, 0, -1100, 250).outputs["Fac"], 0.36, 0.6,
+               0.1, 1.15, -900, 250)
+    vpw = _buk(nt, vp, 30.0, 0.006, x=-1400, y=-200)
+    m1, d1 = _gozenek_katmani(nt, vpw, 85.0, 0.1 * gozenek, 0.26 * gozenek, 0.4, 0.38,
+                              alan, -1100, -100)
+    m2, d2 = _gozenek_katmani(nt, vpw, 230.0, 0.14 * gozenek, 0.34 * gozenek, 0.35, 0.4,
+                              alan, -1100, -600)
+    msk = _math(nt, "MAXIMUM", m1, _math(nt, "MULTIPLY", m2, 0.85), 0, -300)
+    der = _math(nt, "MAXIMUM", d1, _math(nt, "MULTIPLY", d2, 0.7), 0, -450)
+    mik = _gur(nt, v, 700.0, 2, 0.5, 0, -300, -900)
+    lek = _mr(nt, _gur(nt, v, 220.0, 3, 0.5, 0, -300, -1100).outputs["Fac"], 0.64, 0.72, 0.0,
+              0.25, -100, -1100)
+    c = _karis(nt, lek, c, "#F1EADC", 100, 600)
+    mot = _gur(nt, v, 45.0, 5, 0.6, 0, -300, -1300)
+    c = _karis(nt, _mr(nt, mot.outputs["Fac"], 0.3, 0.7, 0.0, 0.5), c, "#A89377", 120, 500)
+    if dolgulu:
+        c = _karis(nt, _math(nt, "MULTIPLY", msk, 0.55), c, "#E8DEC9", 250, 600)
+        pr = _math(nt, "ADD", puruz, _math(nt, "MULTIPLY", msk, 0.04))
+        h = _math(nt, "MULTIPLY", msk, -0.1)
+    else:
+        ic = _karis(nt, der, "#4A3D2E", "#1E1812", 200, 300)
+        c = _karis(nt, msk, c, ic, 350, 600)
+        pr = _math(nt, "ADD", puruz, _math(nt, "MULTIPLY", msk, 0.35))
+        h = _math(nt, "ADD", _math(nt, "MULTIPLY", msk, -0.6), _math(nt, "MULTIPLY", der, -0.4))
+    pr = _math(nt, "ADD", pr, _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", b2.outputs["Fac"], 0.5),
+                                    0.12), 500, 0)
+    h = _math(nt, "ADD", h, _math(nt, "MULTIPLY", mik.outputs["Fac"], 0.06), 500, -300)
+    n = _tumsek(nt, h, 1.0, 0.0012, None, 700, -300)
+    _bsdf(nt, c, pr, n, x=1000)
+    return m
+
+
+def mat_mese(ad="mese", acik="#C49B6A", koyu="#8A603E", olcek=1.0, puruz=0.45, yon="X",
+             ceyrek=True, tohum=0.0, rastgele=0.0, kaplama=0.05, halka_sik=230.0,
+             fleck=1.0):
+    """Meşe. ceyrek=True: çeyrek biçilmiş — üst yüzde sık, düz, paralel yıllık halka çizgileri,
+    lifin dikine uzanan parlak ışın lekeleri (fleck); kesit yüzlerde halka izleri.
+    ceyrek=False: düz biçilmiş katedral deseni. yon: lif ekseni. Bal tonu, albedo kırmızıya
+    ısıtılmış (camgöbeği ışıkta zeytin kaymasın); yağlı mat."""
+    m, nt = _yeni_malzeme(ad)
+    v = _vk(nt, (olcek,) * 3, rastgele, -1900, 0, (tohum, tohum * 0.37, tohum * 2.1))
+    sep = D(nt, "ShaderNodeSeparateXYZ", -1700, 0)
+    nt.links.new(v, sep.inputs[0])
+    eks = {"X": ("X", "Y", "Z"), "Y": ("Y", "X", "Z"), "Z": ("Z", "X", "Y")}[yon]
+    L, A, Bk = (sep.outputs[e] for e in eks)
+    if ceyrek:
+        ra, rb = _math(nt, "ADD", A, 0.30, -1550, 150), _math(nt, "ADD", Bk, 0.03, -1550, 50)
+    else:
+        ra, rb = A, _math(nt, "ADD", Bk, 0.12, -1550, 50)
+    # kütüğün hafif konikliği/eğriliği: yarıçapa lif boyunca yavaş gürültü
+    cm = D(nt, "ShaderNodeCombineXYZ", -1500, -150)
+    nt.links.new(_math(nt, "MULTIPLY", L, 1.0), cm.inputs[0])
+    nt.links.new(_math(nt, "MULTIPLY", A, 2.0), cm.inputs[1])
+    nt.links.new(_math(nt, "MULTIPLY", Bk, 2.0), cm.inputs[2])
+    dal = _gur(nt, cm.outputs[0], 2.5, 3, 0.5, 0, -1350, -150)
+    dal2 = _gur(nt, cm.outputs[0], 14.0, 3, 0.5, 0, -1350, -300)
+    r = _math(nt, "SQRT", _math(nt, "ADD", _math(nt, "MULTIPLY", ra, ra),
+                                _math(nt, "MULTIPLY", rb, rb)), None, -1300, 100)
+    r2 = _math(nt, "ADD", _math(nt, "MULTIPLY", r, halka_sik),
+               _math(nt, "ADD", _math(nt, "MULTIPLY", dal.outputs["Fac"], 2.0 if ceyrek else 14.0),
+                     _math(nt, "MULTIPLY", dal2.outputs["Fac"], 1.2 if ceyrek else 2.5)), -1150, 100)
+    hf = _math(nt, "FRACT", r2, None, -1000, 100)
+    # halka başına ton farkı
+    hi = D(nt, "ShaderNodeTexWhiteNoise", -1000, 300, noise_dimensions="1D")
+    nt.links.new(_math(nt, "FLOOR", r2), hi.inputs["W"])
+    erken = _mr(nt, hf, 0.02, 0.2, 1.0, 0.0, -850, 150)
+    gec = _mr(nt, hf, 0.35, 0.95, 0.0, 1.0, -850, 50)
+    # gözenekler: lif boyunca uzun, ince koyu çizgiler (erken odunda yoğun)
+    cl = D(nt, "ShaderNodeCombineXYZ", -1300, -450)
+    nt.links.new(_math(nt, "MULTIPLY", L, 0.03), cl.inputs[0])
+    nt.links.new(A, cl.inputs[1])
+    nt.links.new(Bk, cl.inputs[2])
+    gz = _gur(nt, cl.outputs[0], 1400.0, 2, 0.5, 0, -1100, -450)
+    gzm = _mr(nt, gz.outputs["Fac"], 0.56, 0.64, 0.0, 1.0, -900, -450)
+    gzm = _math(nt, "MULTIPLY", gzm, _math(nt, "ADD", _math(nt, "MULTIPLY", erken, 0.85), 0.15),
+                -750, -450)
+    # ışın lekeleri (fleck)
+    cr_ = D(nt, "ShaderNodeCombineXYZ", -1300, -800)
+    nt.links.new(L, cr_.inputs[0])
+    nt.links.new(_math(nt, "MULTIPLY", A, 0.3), cr_.inputs[1])
+    nt.links.new(_math(nt, "MULTIPLY", Bk, 0.16), cr_.inputs[2])
+    irw = _buk(nt, cr_.outputs[0], 60.0, 0.003, x=-1150, y=-800)
+    ir = _gur(nt, irw, 45.0, 5, 0.6, 0, -800, -800)
+    ir2 = _gur(nt, v, 9.0, 2, 0.5, 0, -800, -1000)
+    fl_k = _mr(nt, ir2.outputs["Fac"], 0.35, 0.65, 0.3, 1.0, -650, -1000)
+    isin = _mr(nt, ir.outputs["Fac"], 0.6, 0.7, 0.0, fleck if ceyrek else 0.15, -650, -800)
+    isin = _math(nt, "MULTIPLY", isin, fl_k, -500, -850)
+    ton = _gur(nt, v, 4.0, 3, 0.5, 0, -1100, 600)
+    c = _karis(nt, _mr(nt, ton.outputs["Fac"], 0.3, 0.7, 0.1, 0.45), acik, koyu, -600, 600)
+    c = _karis(nt, _math(nt, "MULTIPLY", hi.outputs["Value"], 0.35), c, koyu, -450, 600)
+    c = _karis(nt, _math(nt, "MULTIPLY", gec, 0.3), c, koyu, -300, 600)
+    c = _karis(nt, _math(nt, "MULTIPLY", erken, 0.4), c, koyu, -150, 600)
+    lf = _gur(nt, cl.outputs[0], 4000.0, 2, 0.5, 0, -1100, -600)
+    c = _karis(nt, _mr(nt, lf.outputs["Fac"], 0.3, 0.7, 0.0, 0.18), c, koyu, -75, 600)
+    c = _karis(nt, _math(nt, "MULTIPLY", gzm, 0.5), c, "#3A2010", 0, 600)
+    c = _karis(nt, _math(nt, "MULTIPLY", isin, 0.35), c, "#E0B07A", 150, 600)
+    pr = _math(nt, "SUBTRACT", _math(nt, "ADD", puruz, _math(nt, "MULTIPLY", gzm, 0.2)),
+               _math(nt, "MULTIPLY", isin, 0.25), 300, -200)
+    h = _math(nt, "SUBTRACT", _math(nt, "MULTIPLY", isin, 0.15), gzm, 300, -400)
+    h = _math(nt, "ADD", h, _math(nt, "MULTIPLY", erken, -0.25), 400, -400)
+    n = _tumsek(nt, h, 0.8, 0.0004, None, 600, -400)
+    _bsdf(nt, c, pr, n, x=900, Coat_Weight=kaplama, Coat_Roughness=0.35)
+    return m
+
+
+def _dalga(nt, v, olcek, bozulma, detay=4.0, detay_olcek=1.5, yon="DIAGONAL", x=0, y=0):
+    w = D(nt, "ShaderNodeTexWave", x, y, Scale=olcek, Distortion=bozulma, Detail=detay)
+    w.wave_type = "BANDS"
+    w.bands_direction = yon
+    w.wave_profile = "SIN"
+    w.inputs["Detail Scale"].default_value = detay_olcek
+    w.inputs["Detail Roughness"].default_value = 0.6
+    nt.links.new(v, w.inputs["Vector"])
+    return w
+
+
+def mat_mermer(ad="mermer", taban="#F1EEE9", bulut="#D8D3CB", damar="#76726D", hale_renk="#B9B0A4",
+               altin="#C4A77C", olcek=1.0, puruz=0.1, sss=0.12, kaplama=0.3, tohum=0.0,
+               rastgele=0.0, yogun=1.0):
+    """Calacatta tipi cilalı mermer. Klasik 'türbülanslı sinüs' damar modeli (Wave BANDS +
+    bozulma): çapraz akan, kalınlığı değişen ana damarlar + gri hale ve ince altın iz; farklı
+    yönde ikincil damar ailesi (ana damara yakın yoğunlaşır = dallanma); sırt-gürültü kıl
+    damarlar; yumuşak gri bulut; cila (coat) ve ince alt yüzey saçılması.
+    olcek: 1 -> 20 cm numunede 1–2 ana damar."""
+    m, nt = _yeni_malzeme(ad)
+    v = _vk(nt, (olcek,) * 3, rastgele, -1900, 0, (tohum, tohum * 0.7, tohum * 1.3))
+    ana = _dalga(nt, v, 3.2, 9.0, 3.0, 1.2, "DIAGONAL", -1200, 500)
+    # SIN profil: fac=0.5+0.5sin -> damar fac~0 vadisinde; kalınlık gürültüyle değişir
+    kal = _gur(nt, v, 9.0, 2, 0.5, 0, -1200, 700)
+    gen = _mr(nt, kal.outputs["Fac"], 0.25, 0.75, 0.003, 0.028, -1000, 700)
+    a = ana.outputs["Fac"]
+    m_ana = _mr(nt, _math(nt, "DIVIDE", a, gen), 0.5, 1.0, 1.0, 0.0, -850, 500)
+    m_hale = _mr(nt, a, 0.0, 0.16, 1.0, 0.0, -850, 400)
+    m_alt = _mr(nt, _math(nt, "SUBTRACT", a, _math(nt, "MULTIPLY", gen, 1.4)), 0.0, 0.01,
+                1.0, 0.0, -850, 300)
+    m_alt = _math(nt, "SUBTRACT", m_alt, m_ana, -700, 300, clamp=True)
+    # ikincil aile: farklı yön (döndürülmüş koordinat), ana damara yakın yerde güçlü
+    rot = D(nt, "ShaderNodeVectorRotate", -1500, 100, rotation_type="Z_AXIS")
+    rot.inputs["Angle"].default_value = 1.1
+    nt.links.new(v, rot.inputs["Vector"])
+    iki = _dalga(nt, rot.outputs[0], 6.5, 12.0, 4.0, 1.8, "X", -1200, 100)
+    m_iki = _mr(nt, iki.outputs["Fac"], 0.0, 0.012, 1.0, 0.0, -850, 100)
+    yak = _mr(nt, a, 0.0, 0.35, 1.0, 0.15 * yogun, -850, 0)
+    m_iki = _math(nt, "MULTIPLY", m_iki, yak, -700, 100)
+    kil = _gur(nt, _buk(nt, v, 4.0, 0.15, x=-1500, y=-250), 18.0, 4, 0.55, 0, -1200, -250)
+    m_kil = _sirt(nt, kil.outputs["Fac"], 0.006, -900, -250)
+    bul = _gur(nt, _buk(nt, v, 2.0, 0.4, x=-1500, y=-550), 4.0, 5, 0.55, 0, -1200, -550)
+    c = _karis(nt, _mr(nt, bul.outputs["Fac"], 0.45, 0.75, 0.0, 0.6), taban, bulut, -400, -400)
+    c = _karis(nt, _math(nt, "MULTIPLY", m_hale, 0.45), c, hale_renk, -250, -300)
+    c = _karis(nt, _math(nt, "MULTIPLY", m_kil, 0.25 * yogun), c, damar, -100, -200)
+    c = _karis(nt, _math(nt, "MULTIPLY", m_iki, 0.6 * yogun), c, damar, 50, -100)
+    c = _karis(nt, _math(nt, "MULTIPLY", m_alt, 0.4), c, altin, 200, 0)
+    c = _karis(nt, _math(nt, "MULTIPLY", m_ana, 0.85), c, damar, 350, 100)
+    pr = _math(nt, "ADD", puruz, _math(nt, "MULTIPLY", m_ana, 0.04), 400, -400)
+    mik = _gur(nt, v, 150.0, 3, 0.5, 0, 200, -700)
+    n = _tumsek(nt, mik.outputs["Fac"], 0.01, 0.0002, None, 500, -700)
+    _bsdf(nt, c, pr, n, x=800, Subsurface_Weight=sss, Subsurface_Scale=0.003,
+          Subsurface_Radius=(1.0, 0.85, 0.7), Coat_Weight=kaplama, Coat_Roughness=0.03)
+    return m
+
+
+def mat_bazalt(ad="bazalt", taban="#45474C", acik="#5A5C62", olcek=1.0, puruz=0.5,
+               firca="X", tohum=0.0, rastgele=0.0, parilti=1.0):
+    """Fırçalanmış/alevli bazalt: koyu, hafif soğuk ton; 0.3–0.5 mm kristal hücreleri (hücre
+    başına ton ve pürüz farkı -> ince speküler pırıltı), seyrek açık mineral; fırça yönünde
+    mikro çizgi tümseği ve alevli yüzey dokusu."""
+    m, nt = _yeni_malzeme(ad)
+    v = _vk(nt, (olcek,) * 3, rastgele, -1900, 0, (tohum, tohum * 2.3, tohum * 0.9))
+    bk = _gur(nt, v, 12.0, 5, 0.55, 0, -1100, 400)
+    c = _karis(nt, _mr(nt, bk.outputs["Fac"], 0.35, 0.7, 0.0, 1.0), taban, acik, -800, 400)
+    kr = D(nt, "ShaderNodeTexVoronoi", -1100, 0, Scale=2600.0, Randomness=1.0)
+    nt.links.new(v, kr.inputs["Vector"])
+    ks = D(nt, "ShaderNodeSeparateColor", -900, 0)
+    B(nt, (kr, "Color"), (ks, "Color"))
+    c = _karis(nt, _mr(nt, ks.outputs[1], 0.0, 1.0, 0.0, 0.35), c, "#18191B", -600, 400)
+    par = _mr(nt, ks.outputs[0], 0.93, 1.0, 0.0, 1.0, -700, 0)
+    par = _math(nt, "MULTIPLY", par, parilti)
+    c = _karis(nt, _math(nt, "MULTIPLY", par, 0.6), c, "#6B6E74", -450, 400)
+    vf = _vk(nt, tuple(k * olcek for k in _eks(firca, 0.02)), 0, -1900, -600)
+    fc = _gur(nt, vf, 2500.0, 2, 0.5, 0, -1100, -600)
+    al = _gur(nt, v, 600.0, 4, 0.6, 0, -1100, -850)
+    pr = _math(nt, "ADD", puruz, _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", fc.outputs["Fac"], 0.5), 0.2))
+    pr = _math(nt, "SUBTRACT", pr, _math(nt, "MULTIPLY", par, 0.3), -300, -200)
+    pr = _math(nt, "ADD", pr, _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", ks.outputs[2], 0.5), 0.2), -200, -200)
+    h = _math(nt, "ADD", _math(nt, "MULTIPLY", fc.outputs["Fac"], 0.35), al.outputs["Fac"], -300, -500)
+    n = _tumsek(nt, h, 0.45, 0.0003, None, 0, -500)
+    _bsdf(nt, c, pr, n, x=300, Specular_IOR_Level=0.55)
+    return m
+
+
+def mat_siva(ad="siva", renk1="#121418", renk2="#1A1C21", olcek=1.0, puruz=0.85):
+    """Koyu perdah sıva: düşük frekanslı mala izi, ince kum gren, pürüz haritası."""
+    m, nt = _yeni_malzeme(ad)
+    v = _vk(nt, (olcek,) * 3)
+    w = _buk(nt, v, 1.5, 0.3, x=-1300, y=0)
+    mal = _gur(nt, w, 2.5, 6, 0.55, 0, -900, 200)
+    kum = _gur(nt, v, 400.0, 2, 0.5, 0, -900, -200)
+    c = _karis(nt, _mr(nt, mal.outputs["Fac"], 0.3, 0.7, 0.0, 1.0), renk1, renk2, -500, 200)
+    pr = _mr(nt, mal.outputs["Fac"], 0.3, 0.7, puruz - 0.12, puruz + 0.08, -500, -50)
+    h = _math(nt, "ADD", mal.outputs["Fac"], _math(nt, "MULTIPLY", kum.outputs["Fac"], 0.15))
+    n = _tumsek(nt, h, 0.12, 0.002, None, -200, -300)
+    _bsdf(nt, c, pr, n)
+    return m
+
+
+def mat_ceviz(ad="ceviz", acik="#5A3B26", koyu="#2A190F", olcek=1.0, puruz=0.42, yon="Z",
+              tohum=0.0, rastgele=1.0):
+    """Ceviz kaplama (düz biçilmiş katedral + koyu damar), panel başına desen kayması."""
+    return mat_mese(ad, acik=acik, koyu=koyu, olcek=olcek, puruz=puruz, yon=yon, ceyrek=False,
+                    tohum=tohum, rastgele=rastgele, kaplama=0.12, halka_sik=120.0)
+
+
+def mat_led_smd(ad, goruntu, px_x, px_y, guc=2.0, paket=0.56, nokta=0.12, hale=0.12,
+                maske="#030304", maske_puruz=0.72, paket_renk="#141519", paket_puruz=0.32,
+                ek=None, ek_kalinlik=0.04):
+    """Yakın çekim SMD LED yüzeyi: kesintisiz eşit adımlı ızgara; her hücrede koyu, hafif parlak
+    SMD paketi ve içinde R/G/B yayıcı üçlüsü (kanal başına ayrı nokta). Kapalı alan kadife mat
+    siyah maske. Görüntü her LED'in merkezinden örneklenir; marka deseni içerik olarak yanar.
+    ek=(nx, ny): kabin/modül birleşim çizgileri (hafif koyu)."""
+    m, nt = _yeni_malzeme(ad)
+    tc = D(nt, "ShaderNodeTexCoord", -1800, 0)
+    sp = D(nt, "ShaderNodeSeparateXYZ", -1650, 0)
+    B(nt, (tc, "UV"), (sp, "Vector"))
+    ux = _math(nt, "MULTIPLY", sp.outputs["X"], float(px_x), -1500, 100)
+    uy = _math(nt, "MULTIPLY", sp.outputs["Y"], float(px_y), -1500, -100)
+    cx = _math(nt, "DIVIDE", _math(nt, "ADD", _math(nt, "FLOOR", ux), 0.5), float(px_x))
+    cy = _math(nt, "DIVIDE", _math(nt, "ADD", _math(nt, "FLOOR", uy), 0.5), float(px_y))
+    cm = D(nt, "ShaderNodeCombineXYZ", -1200, 0)
+    nt.links.new(cx, cm.inputs[0])
+    nt.links.new(cy, cm.inputs[1])
+    img = D(nt, "ShaderNodeTexImage", -1050, 0)
+    img.image = bpy.data.images.load(goruntu, check_existing=True)
+    img.interpolation = "Closest"
+    img.extension = "EXTEND"
+    B(nt, (cm, "Vector"), (img, "Vector"))
+    rgb = D(nt, "ShaderNodeSeparateColor", -850, 0)
+    B(nt, (img, "Color"), (rgb, "Color"))
+    fx = _math(nt, "SUBTRACT", _math(nt, "FRACT", ux), 0.5, -1300, 400)
+    fy = _math(nt, "SUBTRACT", _math(nt, "FRACT", uy), 0.5, -1300, 600)
+
+    def daire(ox, oy, r, yy):
+        dx = _math(nt, "SUBTRACT", fx, ox, -1100, yy)
+        dy = _math(nt, "SUBTRACT", fy, oy, -1100, yy - 40)
+        d = _math(nt, "SQRT", _math(nt, "ADD", _math(nt, "MULTIPLY", dx, dx),
+                                    _math(nt, "MULTIPLY", dy, dy)), None, -950, yy)
+        return _mr(nt, d, r * 0.75, r * 1.25, 1.0, 0.0, -800, yy), d
+
+    # R/G/B üçlüsü (üçgen dizilim)
+    o = 0.15 * nokta / 0.085 if nokta > 0.085 else 0.12
+    dr, _ = daire(-o, o * 0.6, nokta, 800)
+    dg, _ = daire(o, o * 0.6, nokta, 950)
+    db, _ = daire(0.0, -o * 0.95, nokta, 1100)
+    alan = math.pi * nokta * nokta
+    k = 1.0 / alan
+    er = _math(nt, "MULTIPLY", _math(nt, "MULTIPLY", dr, rgb.outputs[0]), k, -600, 800)
+    eg = _math(nt, "MULTIPLY", _math(nt, "MULTIPLY", dg, rgb.outputs[1]), k, -600, 950)
+    eb = _math(nt, "MULTIPLY", _math(nt, "MULTIPLY", db, rgb.outputs[2]), k, -600, 1100)
+    # paket kare maskesi + paket içi difüzör halesi
+    ax = _math(nt, "ABSOLUTE", fx)
+    ay = _math(nt, "ABSOLUTE", fy)
+    kare = _math(nt, "MAXIMUM", ax, ay, -1100, 300)
+    pk = _mr(nt, kare, paket / 2 - 0.02, paket / 2 + 0.02, 1.0, 0.0, -900, 300)
+    em = D(nt, "ShaderNodeCombineColor", -400, 900)
+    hk = hale * 1.0 / max(paket * paket, 0.05)
+    for i, (e, ch) in enumerate(((er, 0), (eg, 1), (eb, 2))):
+        h_ = _math(nt, "MULTIPLY", _math(nt, "MULTIPLY", pk, rgb.outputs[ch]), hk)
+        nt.links.new(_math(nt, "ADD", _math(nt, "MULTIPLY", e, 1.0 - hale), h_), em.inputs[i])
+    if ek:
+        ex = _math(nt, "FRACT", _math(nt, "MULTIPLY", sp.outputs["X"], float(ek[0])))
+        ey = _math(nt, "FRACT", _math(nt, "MULTIPLY", sp.outputs["Y"], float(ek[1])))
+        kx = _math(nt, "MINIMUM", ex, _math(nt, "SUBTRACT", 1.0, ex))
+        ky = _math(nt, "MINIMUM", ey, _math(nt, "SUBTRACT", 1.0, ey))
+        cz = _mr(nt, _math(nt, "MINIMUM", kx, ky), 0.0, ek_kalinlik / max(px_x / ek[0], 1), 0.6, 1.0)
+        emk = D(nt, "ShaderNodeMix", -250, 900, data_type="RGBA", blend_type="MULTIPLY")
+        emk.inputs[0].default_value = 1.0
+        nt.links.new(em.outputs[0], emk.inputs[6])
+        cc = D(nt, "ShaderNodeCombineColor", -350, 700)
+        for i in range(3):
+            nt.links.new(cz, cc.inputs[i])
+        nt.links.new(cc.outputs[0], emk.inputs[7])
+        em_out = emk.outputs[2]
+    else:
+        em_out = em.outputs[0]
+    renk_ = _karis(nt, pk, maske, paket_renk, -300, 300)
+    pr = _mr(nt, pk, 0.0, 1.0, maske_puruz, paket_puruz, -300, 150)
+    # maske dokusu: kadife (ince gren tümseği), paket hafif kabarık
+    kum = _gur(nt, _vk(nt, (1, 1, 1), 0, x=-900, y=-300), 3000.0, 2, 0.5, 0, -700, -300)
+    h = _math(nt, "ADD", _math(nt, "MULTIPLY", pk, 1.0),
+              _math(nt, "MULTIPLY", kum.outputs["Fac"], 0.2), -500, -300)
+    n = _tumsek(nt, h, 0.25, 0.0003, None, -300, -300)
+    p = _bsdf(nt, renk_, pr, n, x=0, Sheen_Weight=0.08, Sheen_Roughness=0.6)
+    nt.links.new(em_out, p.inputs["Emission Color"])
+    p.inputs["Emission Strength"].default_value = guc
+    m["px"] = (px_x, px_y)
+    return m
+
+
+def led_modul_pro(ad, gen=0.25, yuk=0.25, govde=0.018, cerceve=0.0035, icerik=None,
+                  px=(32, 32), guc=2.0, konum=(0, 0, 0), don=(0, 0, 0), takviye=0.0,
+                  kasa_mat=None, vida_mat=None, takviye_hacim=False, takviye_renk=None):
+    """Ürün kalitesinde tek LED modülü: kadife maske yüzü, 3–4 mm alüminyum ön çerçeve,
+    görünür 18 mm döküm gövde, köşelerde vida başları. Ön yüz yerel -Y."""
+    kok = bos(ad, konum, don)
+    alu = kasa_mat or mat_firca_metal(ad + "_alu", "#5C6066", 0.32, 0.5, yon="X")
+    govde_m = mat_toz_boya(ad + "_govde", "#141518", 0.5)
+    vida = vida_mat or mat_firca_metal(ad + "_vida", "#9A9EA5", 0.25, 0.3)
+    kutu(ad + "_govde", (gen - 0.004, govde, yuk - 0.004), (0, govde / 2 + 0.002, 0),
+         mat=govde_m, pah=0.0015, seg=3, ebeveyn=kok)
+    c = cerceve
+    for n_, b_, k_ in (("ust", (gen, 0.004, c), (0, 0.0, yuk / 2 - c / 2)),
+                       ("alt", (gen, 0.004, c), (0, 0.0, -yuk / 2 + c / 2)),
+                       ("sol", (c, 0.004, yuk - 2 * c), (-gen / 2 + c / 2, 0.0, 0)),
+                       ("sag", (c, 0.004, yuk - 2 * c), (gen / 2 - c / 2, 0.0, 0))):
+        kutu(f"{ad}_cerceve_{n_}", b_, k_, mat=alu, pah=0.0006, seg=2, ebeveyn=kok)
+    for i, (sx, sz) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+        silindir(f"{ad}_vida{i}", 0.0018, 0.0012, (sx * (gen / 2 - c / 2), -0.0022,
+                                                    sz * (yuk / 2 - c / 2)), (90, 0, 0), vida, 16,
+                 0.0004, kok)
+    if icerik:
+        lm = mat_led_smd(ad + "_smd", icerik, px[0], px[1], guc=guc)
+        duzlem(ad + "_yuz", gen - 2 * c, yuk - 2 * c, (0, -0.0009, 0), (90, 0, 0), lm, kok)
+        if takviye > 0:
+            ekran_takviye(ad + "_takviye", kok, gen - 2 * c, yuk - 2 * c, (0, -0.001, 0),
+                          renk(takviye_renk)[:3] if takviye_renk else ortalama_renk(icerik)[0],
+                          takviye, hacim=takviye_hacim)
+    return kok
+
+
+def panel_duvar(ad, x0, x1, z0, z1, y, panel=0.6, derz=0.025, derinlik=0.03, mat=None,
+                arka_mat=None, normal_y=-1):
+    """Dikey ahşap paneller (gerçek geometrik gölge derzleriyle). Duvar düzlemi y'de, yüz -Y'ye
+    (normal_y=-1) bakar. Her panel ayrı nesne -> malzemede rastgele desen kayması."""
+    kok = bos(ad)
+    arka = arka_mat or mat_basit(ad + "_arka", "#050505", 0.9)
+    kutu(ad + "_arka", (x1 - x0, 0.02, z1 - z0), ((x0 + x1) / 2, y - normal_y * 0.01, z0),
+         mat=arka, pah=0, taban=True, ebeveyn=kok)
+    n = max(1, int(round((x1 - x0) / panel)))
+    pg = (x1 - x0) / n
+    for i in range(n):
+        xc = x0 + (i + 0.5) * pg
+        kutu(f"{ad}_p{i}", (pg - derz, derinlik, z1 - z0 - 0.004),
+             (xc, y + normal_y * derinlik / 2, z0 + 0.002), mat=mat, pah=0.0015, seg=2,
+             taban=True, ebeveyn=kok)
+    return kok
+
+
+def karo_zemin(ad, x0, x1, y0, y1, karo=(1.2, 0.6), derz=0.003, kalinlik=0.02, mat=None,
+               derz_mat=None, kaydir=True):
+    """Büyük formatlı karo zemin: her karo ayrı nesne (desen kayması), arada koyu derz."""
+    kok = bos(ad)
+    dm = derz_mat or mat_basit(ad + "_derz", "#5A5145", 0.9)
+    kutu(ad + "_derz_taban", (x1 - x0, y1 - y0, 0.01), ((x0 + x1) / 2, (y0 + y1) / 2, -0.012),
+         mat=dm, pah=0, taban=True, ebeveyn=kok)
+    gx, gy = karo
+    j = 0
+    y = y0
+    while y < y1 - 1e-6:
+        x = x0 - (gx / 2 if (j % 2 and kaydir) else 0)
+        i = 0
+        while x < x1 - 1e-6:
+            xa, xb = max(x, x0), min(x + gx, x1)
+            ya, yb = y, min(y + gy, y1)
+            if xb - xa > 0.02:
+                kutu(f"{ad}_{j}_{i}", (xb - xa - derz, yb - ya - derz, kalinlik),
+                     ((xa + xb) / 2, (ya + yb) / 2, -kalinlik), mat=mat, pah=0.0008, seg=1,
+                     taban=True, ebeveyn=kok)
+            x += gx
+            i += 1
+        y += gy
+        j += 1
+    return kok
+
+
+def isik_haric(isik, nesneler):
+    """Işık bağlama (Cycles light linking): verilen nesneler bu ışığı ALMAZ. Ör. LED maskesinin
+    kadife siyahı sıcak set ışığıyla kahverengiye dönmesin diye modül yüzünü set ışıklarından
+    çıkarmak. Gerçekte bayrak/kaşe ile yapılan işin karşılığı."""
+    col = bpy.data.collections.new(isik.name + "_haric")
+    for o in nesneler:
+        col.objects.link(o)
+    for co in col.collection_objects:
+        co.light_linking.link_state = "EXCLUDE"
+    isik.light_linking.receiver_collection = col
+    return col

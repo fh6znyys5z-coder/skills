@@ -1,8 +1,12 @@
-"""PiXeL v5 · 03 · "Işık da bir / malzemedir." — mimarın malzeme panosu: taş, meşe, fırçalanmış
-metal ve bir LED modülü, koyu taş kaide üstünde. Modülün camgöbeği ışığı taşa ve meşeye düşer.
+"""PiXeL v5 · 03 · "Işık da bir / malzemedir." — revizyon 2 (inceleme-7, notlar 1–4).
+
+Mimarın malzeme sırası: koyu honlanmış taş plinth üstünde aynı formatta dört numune
+(20×20×2 cm; soldan sağa traverten · meşe · mermer · bazalt) ve sıranın beşinci "numunesi" olarak
+25×25 cm SMD LED modülü (sağ arkada, 45° geriye yaslı). Modülün camgöbeği ışığı numunelerin üst
+yüzünü sıyırır ve sola doğru düşerek sıcak sıyırma ışığına geçer: ışık da sıradaki bir malzemedir.
 
 Çalıştır:  /home/user/skills/.venv-blender/bin/python sahne_03_isik_malzeme.py -- x=540 y=675 ornek=64 cikti=/yol.png
-Ölçüler modelleme tahminidir (numune boyutu), ürün özelliği değildir.
+Ölçüler modelleme tahminidir (numune ve modül boyutu brief'ten), ürün özelliği değildir.
 """
 import math
 import os
@@ -12,76 +16,112 @@ sys.path.insert(0, "/home/user/skills/plugins/sanal-reklam-ajansi/skills/cgi-ren
 import pxlib as px  # noqa: E402
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-A = px.arg({"x": 540, "y": 675, "ornek": 64, "cikti": f"{KOK}/deneme/03_deneme.png",
-            "blend": "", "poz": 0.0, "modul": 1.6, "softbox": 0.9, "mm": 85.0, "f": 5.6,
-            "bakis": "AgX - Medium High Contrast", "cam_az": 14.0, "cam_z": 1.62,
-            "cam_d": 1.7, "mod_don": 12.0, "yaslanma": 45.0, "takviye": 40.0, "maske": 1.0, "kontur": 3.0, "sis": 0.0035, "shift": 0.115, "fon": 0.45, "bolge": ""})
+A = px.arg({"x": 540, "y": 675, "ornek": 64, "cikti": f"{KOK}/deneme/03r_deneme.png",
+            "blend": "", "poz": 0.0, "bakis": "AgX - Medium High Contrast",
+            "modul": 1.0, "takviye": 150.0, "sicak": 9.0, "sicak_k": 3100, "ust": 0.25,
+            "fon": 1.5, "on": 1.6, "kontur": 2.5, "sis": 0.0025,
+            "mm": 100.0, "f": 5.6, "yuks": 21.0, "az": 3.0, "mesafe": 3.95, "shift": 0.1,
+            "sx": -0.045, "mod_z": -18.0, "yaslanma": 45.0, "bolge": "", "cekirdek": 0})
 
 px.sifirla()
-px.cycles(ornek=A["ornek"], x=A["x"], y=A["y"], clamp_dolayli=8.0, sekme=(12, 5, 6, 8, 2))
+px.cycles(ornek=A["ornek"], x=A["x"], y=A["y"], clamp_dolayli=8.0, sekme=(12, 5, 6, 8, 2),
+          cekirdek=A["cekirdek"])
 px.renk_yonetimi(bakis=A["bakis"], pozlama=A["poz"])
 px.dunya("#000000", 0.0)
 
-H = 0.95  # kaide üst yüzeyi
+H = 0.90          # plinth üst yüzü
+T = 0.02          # numune kalınlığı
+S = 0.20          # numune kenarı
 
-# --- Malzemeler -------------------------------------------------------------------------------
-bazalt = px.mat_tas("bazalt_kaide", renk1="#141518", renk2="#1C1D21", damar="#2A2B30",
-                    damar_yogun=0.25, olcek=4.0, puruz=0.42, tohum=2.0)
-duvar = px.mat_beton("duvar_siva", renk1="#0E0F12", renk2="#15161A", olcek=1.2, puruz=0.9,
-                     delik=0.15)
-mermer = px.mat_tas("mermer_numune", renk1="#D9D6D0", renk2="#ECEAE6", damar="#77726D",
-                    damar_yogun=0.7, olcek=2.2, cilali=True, puruz=0.12, tohum=5.0,
-                    damar_gen=0.05, hale=0.25)
-traverten = px.mat_tas("traverten", renk1="#C4B396", renk2="#D6C8AE", damar="#9C8A70",
-                       damar_yogun=0.15, olcek=4.0, puruz=0.6, tohum=11.0, gozenek=1.6,
-                       bant=0.7)
-mese = px.mat_ahsap("mese_numune", acik="#D4B07F", koyu="#7E5832", olcek=2.0, puruz=0.48,
-                    yon="X", kaplama=0.1, tohum=3.0)
-alu = px.mat_firca_metal("alu_numune", "#C4C8CE", 0.24, 0.8, yon="Z")
+# --- Malzemeler --------------------------------------------------------------------------------
+plinth_m = px.mat_bazalt("plinth_tas", taban="#24262A", acik="#2C2E33", puruz=0.42, tohum=7.0,
+                         olcek=0.6, parilti=0.0)
+duvar_m = px.mat_siva("arka_siva", renk1="#0F1114", renk2="#181A1E", olcek=1.0, puruz=0.85)
+trav = px.mat_traverten("traverten", tohum=3.0, yon="X")
+mese = px.mat_mese("mese", acik="#C98B62", koyu="#87533A", tohum=2.0, yon="X")
+mermer = px.mat_mermer("mermer", tohum=2.6)
+bazalt = px.mat_bazalt("bazalt", puruz=0.55, tohum=4.0)
 
-# --- Mekân: koyu müze nişi ----------------------------------------------------------------------
-px.kutu("zemin", (8, 8, 0.1), (0, 0, -0.05), mat=px.mat_basit("zemin_m", "#0B0B0C", 0.6), pah=0)
-px.kutu("arka_duvar", (8, 0.2, 4), (0, 1.3, 0), mat=duvar, pah=0, taban=True)
-px.kutu("kaide", (1.5, 0.55, H), (0, 0.15, 0), mat=bazalt, pah=0.004, seg=4, taban=True)
+# --- Mekân: koyu sıva niş, plinth ---------------------------------------------------------------
+px.kutu("zemin", (8, 8, 0.1), (0, 0, -0.05), mat=px.mat_basit("zemin_m", "#08080A", 0.7), pah=0)
+px.kutu("arka_duvar", (8, 0.2, 4), (0, 0.95, 0), mat=duvar_m, pah=0, taban=True)
+px.kutu("plinth", (1.50, 0.62, H), (0.02, 0.03, 0), mat=plinth_m, pah=0.003, seg=4, taban=True)
 
-# --- Numuneler: malzeme panosu --------------------------------------------------------------
-# Modül arkada hafif geriye yaslı durur, yüzü kameraya; taş, meşe ve metal numuneler önünde
-# yelpaze gibi üst üste yatar: modülün ışığı üst yüzlerine (taş gözeneği, meşe damarı) düşer.
-icerik = f"{KOK}/icerik/modul-desen.png"
-MOD = (0.10, 0.22, H + 0.09)
-px.led_modul("modul", gen=0.25, yuk=0.25, kalinlik=0.022, icerik=icerik, px=(64, 64),
-             guc=A["modul"], maske=A["maske"], takviye=A["takviye"], konum=MOD, don=(-A["yaslanma"], 0, A["mod_don"]))
-px.kutu("mermer", (0.24, 0.16, 0.02), (-0.24, 0.10, H), (0, 0, -8), mermer, pah=0.0015,
-        seg=3, taban=True)
-px.kutu("traverten", (0.22, 0.16, 0.03), (-0.04, -0.08, H), (0, 0, 14), traverten,
-        pah=0.002, taban=True)
-px.kutu("mese", (0.34, 0.09, 0.022), (0.04, -0.03, H + 0.03), (0, 0, -16), mese, pah=0.0015,
-        seg=3, taban=True)
-px.kutu("bazalt_karo", (0.16, 0.16, 0.02), (0.26, -0.10, H), (0, 0, -24),
-        px.mat_tas("bazalt_karo_m", renk1="#2A2B2E", renk2="#36373B", damar="#4A4B50",
-                   damar_yogun=0.1, olcek=10.0, puruz=0.6, tohum=9.0), pah=0.0015, taban=True)
-px.silindir("alu_cubuk", 0.009, 0.30, (-0.02, -0.17, H + 0.009), (0, 90, 8), alu, 40, 0.0005)
+# --- Sıra: dört numune + modül, hafif çapraz kademeli dizi -------------------------------------
+ADIM_X, ADIM_Y = 0.212, 0.02
+X0, Y0 = -0.40, -0.12
+numuneler = [("n1_traverten", trav), ("n2_mese", mese), ("n3_mermer", mermer),
+             ("n4_bazalt", bazalt)]
+for i, (ad, mt) in enumerate(numuneler):
+    px.kutu(ad, (S, S, T), (X0 + i * ADIM_X, Y0 + i * ADIM_Y, H), (0, 0, 0), mt, pah=0.001,
+            seg=3, taban=True)
 
-# --- Işık ------------------------------------------------------------------------------------
-# tek yumuşak tepe ışığı (softbox), hafif önde; müze vitrini düşüşü
-px.alan_isigi("softbox", (-0.05, 0.75, H + 0.9), (-0.05, 0.0, H), guc=A["softbox"],
-              boyut=(1.2, 0.5), k=4300, yayilma=70)
-# arka-sağ ince kontur: numune kenarlarını ayırır (siluet)
+# Modül: 45° geriye yaslı; arka-alt gövde kenarı plinthe basar, arkasında görünmez siyah takoz.
+icerik = f"{KOK}/icerik/modul-smd-24.png"
+yas = math.radians(A["yaslanma"])
+GOVDE = 0.018
+# en alçak nokta: gövde arka-alt kenarı (yerel y = govde+0.002, z = -0.125)
+zc = H + (0.125 * math.cos(yas) + (GOVDE + 0.002) * math.sin(yas))
+MX, MY = X0 + 3 * ADIM_X + 0.10, Y0 + 3 * ADIM_Y + 0.25
+kok = px.bos("modul_kok", (MX, MY, 0), (0, 0, A["mod_z"]))
+mod = px.led_modul_pro("modul", gen=0.25, yuk=0.25, govde=GOVDE, cerceve=0.0035,
+                       icerik=icerik, px=(24, 24), guc=A["modul"], konum=(0, 0, zc),
+                       don=(-A["yaslanma"], 0, 0), takviye=A["takviye"],
+                       takviye_renk="#22C6E6")
+mod.parent = kok
+# takoz: ön-üst kenarı modül arka yüzüne değer (plinth üstünde, modülün arkasında gizli)
+zt = H + 0.085
+# modül arka yüzü (yerel y = govde+.002) dünyada: y = g/cos(yas) + (z - zc)*tan(yas)  [Rx(-yas)]
+yf = (GOVDE + 0.002) / math.cos(yas) + (zt - zc) * math.tan(yas)
+tk = px.kutu("takoz", (0.14, 0.07, zt - H), (0, yf + 0.035 + 0.001, H),
+             mat=px.mat_basit("takoz_m", "#050506", 0.8), pah=0.001, taban=True)
+tk.parent = kok
+
+# --- Işık -----------------------------------------------------------------------------------
+# 1) Modülün kendi emisyonu + görünmez takviye (yukarıda, ekran yönünde): camgöbeği, sağdan sola düşer.
+# 2) Sıcak sıyırma ışığı: solda, plinth seviyesine çok yakın, küçük kaynak -> traverten gözeneği
+#    ve meşe damarı gölge atar. Sağa doğru zayıflar (modül ışığı ile ~40/60 dengesi).
+px.alan_isigi("sicak_siyirma", (-1.55, -0.05, H + 0.11), (-0.2, 0.0, H), guc=A["sicak"],
+              boyut=(0.12, 0.35), k=A["sicak_k"], yayilma=60)
+# 3) Çok sönük üst dolgu: plinth ön pahını ve numune kenarlarını çizer, siyahları kırmaz.
+if A["ust"] > 0:
+    px.alan_isigi("ust_dolgu", (0.0, -0.6, H + 1.4), (0.0, 0.0, H), guc=A["ust"],
+                  boyut=(1.6, 0.5), k=5200, yayilma=50)
+# 4) Plinth ön yüzü: üstten sıyıran sönük galeri ışığı (ön pah çizgisi + aşağı doğru sönen ton)
+if A["on"] > 0:
+    # kaynak plinth üst düzleminin ALTINDA: üst yüzü aydınlatamaz, yalnız ön yüzde aşağı sönen ton
+    px.alan_isigi("on_yuz", (0.0, -1.3, H - 0.06), (0.0, -0.28, H - 0.30), guc=A["on"],
+                  boyut=(1.8, 0.1), k=4800, yayilma=40)
+# 5) Kontur: sağ arkadan ince şerit; modülün alüminyum kasasını ve gövde kalınlığını çizer.
 if A["kontur"] > 0:
-    px.alan_isigi("kontur", (0.9, 0.9, H + 0.5), (0.0, 0.1, H + 0.1), guc=A["kontur"],
-                  boyut=(0.15, 0.8), k=4800, yayilma=40)
-# fon ışığı: modülün arkasında duvara düşen yumuşak, soğuk-gri hale (siyah boşluk yerine ton)
+    px.alan_isigi("kontur", (0.95, 0.75, H + 0.40), (0.45, 0.25, H + 0.10), guc=A["kontur"],
+                  boyut=(0.08, 0.5), k=5600, yayilma=35)
 if A["fon"] > 0:
-    px.alan_isigi("fon", (0.15, 0.8, H + 0.05), (0.15, 1.2, H + 0.12), guc=A["fon"],
-                  boyut=(0.4, 0.4), k=6500, yayilma=90)
+    # modülün duvara sekmesi: arka duvarda alçak, camgöbeği-gri, yumuşak hale
+    px.alan_isigi("fon", (0.30, 0.55, H + 0.05), (0.30, 0.95, H + 0.30), guc=A["fon"],
+                  boyut=(0.5, 0.3), renk_="#5FA9B8", yayilma=100)
+# Modül yüzü (LED + maske) set ışıklarını almaz: kadife siyah sıcak ışıkta kahverengiye dönmesin.
+import bpy  # noqa: E402
+_yuz = [o for o in bpy.data.objects if o.name.startswith("modul_yuz")]
+for _ad in ("sicak_siyirma", "on_yuz", "ust_dolgu", "kontur"):
+    if _ad in bpy.data.objects:
+        px.isik_haric(bpy.data.objects[_ad], _yuz)
+# Sıcak sıyırma ışığına kaşe (cutter): plinth üst yüzünü değil yalnız numuneleri sıyırır;
+# plinth üstünü yalnız modülün camgöbeği düşüşü aydınlatır.
+px.isik_haric(bpy.data.objects["sicak_siyirma"], [bpy.data.objects["plinth"]])
 if A["sis"] > 0:
-    px.sis("sis", (3, 3, 2.5), (0, 0, 1.25), yogunluk=A["sis"], anizotropi=0.4)
+    px.sis("sis", (3, 2.4, 2.6), (0, 0.0, 1.3), yogunluk=A["sis"], anizotropi=0.45)
 
-# --- Kamera: 85 mm, kaide yüksekliğinin biraz üstünde, 3/4 -----------------------------------
-az = math.radians(A["cam_az"])
-hedef = (0.03, 0.03, H + 0.06)
-kam = (hedef[0] + math.sin(az) * A["cam_d"], hedef[1] - math.cos(az) * A["cam_d"], A["cam_z"])
-px.kamera(kam, hedef, mm=A["mm"], fstop=A["f"], odak=(0.02, 0.0, H + 0.04), kaydirma=(0.0, A["shift"]))
+# --- Kamera: 100 mm, ~21° yukarıdan, f/5.6, odak modülün ön (alt) kenarında --------------------
+hedef = (0.0 + A["sx"], 0.0, H + 0.03)
+yk, az = math.radians(A["yuks"]), math.radians(A["az"])
+kam = (hedef[0] + A["mesafe"] * math.cos(yk) * math.sin(az),
+       hedef[1] - A["mesafe"] * math.cos(yk) * math.cos(az),
+       hedef[2] + A["mesafe"] * math.sin(yk))
+import bpy  # noqa: E402
+bpy.context.view_layer.update()
+on_kenar = mod.matrix_world @ px.Vector((0, -0.004, -0.125))
+px.kamera(kam, hedef, mm=A["mm"], fstop=A["f"], odak=tuple(on_kenar), kaydirma=(0.0, A["shift"]))
 
 BOLGE = tuple(float(v) for v in A["bolge"].split(",")) if A["bolge"] else None
 px.render(A["cikti"], blend=A["blend"] or None, bolge=BOLGE)
