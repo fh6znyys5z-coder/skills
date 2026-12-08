@@ -36,7 +36,7 @@ Finaller: final/pixel-v5-0N.png (uret.py --arka-plan ile tipografi bindirilir), 
 - Her adımdan sonra commit + push: dal `claude/virtual-ad-agency-system-kmn5f8`.
 
 ## Kullanıcıya rapor edilecekler
-- polyhaven.com / ambientcg.com proxy 403 → doku için ortam ağ izni gerekir (şimdilik prosedürel malzeme).
+- 2026-12-08: "skills" ortamı açıldı; polyhaven.com, api.polyhaven.com, dl.polyhaven.org, ambientcg.com erişilebilir (CC0 doku kullanılabilir). Yapay zekâ servisi (öneri fal.ai) için kullanıcı anahtar ekleyecek.
 - Türkçe TTS yok (Reels seslendirmesiz).
 - Teslimde müşteri puanı istenecek; metrikler.csv'ye işlenecek.
 - Fiyat listesine 3D/CGI kalemleri için rakam istenecek.

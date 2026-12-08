@@ -202,7 +202,9 @@ def etek(ad, w, h, konum, mat, dalga=0.025, adim=0.22, don_z=0.0):
 
 
 import bpy  # noqa: E402
-etek("sahne_etek", PG, PLATFORM - 0.03, (0, PON + 0.005, 0), m_perde, 0.015, 0.18)
+# inceleme-12: etek ayrı malzeme (parlamasız mat siyah kadife: sheen yok), ışıklardan hariç (aşağıda)
+m_etek = kadife("etek_kadife", "#040405", 1.0, 0.0)
+o_etek = etek("sahne_etek", PG, PLATFORM - 0.03, (0, PON + 0.005, 0), m_etek, 0.015, 0.18)
 # yan duvarlar: ceviz dikey paneller + açık taş pilasterler (referans), aplikler
 for sx in (-1, 1):
     px.kutu(f"yan_{sx}", (0.2, 40, TAVAN), (sx * GEN / 2, -16, 0), mat=m_ceviz, pah=0, taban=True)
@@ -302,8 +304,9 @@ px.kutu("sahne_burun", (PG, 0.05, 0.03), (0, PON - 0.02, PLATFORM - 0.03),
         mat=px.mat_basit("burun_al", "#D5D9DF", 0.08, metal=1.0), pah=0.008, seg=4, taban=True)
 # burun profilinin altında sahne basamak ışığı şeridi (etkinlik sahnelerinde standart): ince, sönük
 # inceleme-12: kesintisiz sahne kenarı ışığı (eteğin önünde, burnun altında; yalnız platform boyu)
-px.kutu("sahne_serit", (PG, 0.01, 0.012), (0, PON - 0.032, PLATFORM - 0.046),
-        mat=px.mat_emisyon("serit", A["kenar_renk"], A["kenar"]), pah=0, taban=True)
+o_serit = px.kutu("sahne_serit", (PG, 0.01, 0.012), (0, PON - 0.032, PLATFORM - 0.046),
+                  mat=px.mat_emisyon("serit", A["kenar_renk"], A["kenar"]), pah=0, taban=True)
+o_serit.visible_diffuse = o_serit.visible_glossy = False   # yönlü kenar ışığı: eteği yıkamaz
 if A["kontur"] > 0:
     for n_, sx in enumerate((-EW / 2 + 0.6, 0.0, EW / 2 - 0.6)):
         o = px.spot(f"truss_kontur_{n_}", (sx, Y_SAHNE - 0.05, TAVAN - 0.08), (sx, Y_SAHNE - 1.6, TZ - 0.4),
@@ -482,14 +485,20 @@ yakin = [o for sira in sira_nesne[-3:] for o in sira]
 hepsi = [o for sira in sira_nesne for o in sira]
 if "ekran_takviye" in bpy.data.objects:
     px.isik_haric(bpy.data.objects["ekran_takviye"], yakin)
+for ad_ in [o.name for o in bpy.data.objects if o.type == "LIGHT" and o.name not in ("saft_0", "saft_1", "saft_2", "ekran_takviye")
+            and not o.name.startswith("m_isik")]:
+    px.isik_haric(bpy.data.objects[ad_], [o_etek])
+if "ekran_takviye" in bpy.data.objects:   # takviye zaten yakın sıraları hariç tutuyor: eteği de ekle
+    bpy.data.objects["ekran_takviye"].light_linking.receiver_collection.objects.link(o_etek)
 for ad_ in ["saft_0", "saft_1", "saft_2"]:
     if ad_ in bpy.data.objects:
-        px.isik_haric(bpy.data.objects[ad_], hepsi)
+        px.isik_haric(bpy.data.objects[ad_], hepsi + [o_etek])
 
 # inceleme-12: salon dolgusu nötr (house light %5): pus ve mobilya nötr griye otursun, renk ekrandan
 if A["dolgu"] > 0:
-    px.alan_isigi("salon_dolgu", (0, -9.5, TAVAN - 0.3), (0, -9.5, 0), guc=A["dolgu"], boyut=(20.0, 12.0),
+    _d = px.alan_isigi("salon_dolgu", (0, -9.5, TAVAN - 0.3), (0, -9.5, 0), guc=A["dolgu"], boyut=(20.0, 12.0),
                   k=A["dolgu_k"])
+    px.isik_haric(_d, [o_etek])
 
 # --- Pus -----------------------------------------------------------------------------------------
 if A["sis"] > 0:
