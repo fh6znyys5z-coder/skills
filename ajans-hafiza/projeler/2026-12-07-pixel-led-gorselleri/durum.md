@@ -86,3 +86,8 @@ Müdür talimatıyla tahmin 29 → **≈ 19,1 sa** (üst sınır 21,2 sa); ayrı
 - Konteyner 08.12 ~22:21'de geri alındı; render yalnız f187'yi bitirdi (nohup ile başlatılan süreç oturum boşta kalınca öldü).
 - Ders: uzun render harness'e bağlı arka plan görevi (Bash run_in_background, 2 sa sınır) olarak koşmalı; her 2 sa'te sonlanınca zincir aynı komutla yeniden başlatılır (kaldığı yerden devam).
 - Yeni tahmini bitiş: 10.12 ≈ 11:00 UTC (oturum aktif kaldığı sürece).
+
+## 2026-12-09 17:55 — Render durdu (2 sa arka plan sınırı)
+- 2 saatlik arka plan görevi sınırında durduruldu; harness en uzun süreyle başlatılan görevi kendiliğinden yeniden başlatmamayı söylüyor.
+- Biten: f187–207 (21 kare). R4 gerçek hızı 273–386 sn/kare (yük 4.0) → 2 sa'te ~20 kare. Kalan ~339 kare.
+- Kullanıcıya rapor edildi; devam için açık onay bekleniyor (aynı komut kaldığı yerden sürer: `render/zincir-v23.sh`).
