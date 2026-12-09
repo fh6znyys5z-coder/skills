@@ -81,3 +81,8 @@ Müdür talimatıyla tahmin 29 → **≈ 19,1 sa** (üst sınır 21,2 sa); ayrı
 - **ONAY:** R2 f61–120 aralığında `salon=0` (salon kadraja ~f130'da giriyor; fark RMSE %0,6–0,7). Kalite kıyası `animatik-v2/kalite-kiyas-f60/-f121/-f205.png`: eski ve yeni gözle ayırt edilmiyor.
 - **ONAY:** R2/R3'te 32 örnek (eski "örnek < 48 yok" kuralı bu proje için kalktı; OIDN ile gürültü yok).
 - Sonraki adım: render bitince editör → bindir 1080×1920 + perde → teslim_denetle.py → müdür V3.
+
+## 2026-12-09 15:55 — Render yeniden başlatıldı
+- Konteyner 08.12 ~22:21'de geri alındı; render yalnız f187'yi bitirdi (nohup ile başlatılan süreç oturum boşta kalınca öldü).
+- Ders: uzun render harness'e bağlı arka plan görevi (Bash run_in_background, 2 sa sınır) olarak koşmalı; her 2 sa'te sonlanınca zincir aynı komutla yeniden başlatılır (kaldığı yerden devam).
+- Yeni tahmini bitiş: 10.12 ≈ 11:00 UTC (oturum aktif kaldığı sürece).
