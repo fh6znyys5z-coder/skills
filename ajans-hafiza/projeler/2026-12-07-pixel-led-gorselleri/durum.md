@@ -94,3 +94,4 @@ Müdür talimatıyla tahmin 29 → **≈ 19,1 sa** (üst sınır 21,2 sa); ayrı
 - 2026-12-10 01:50 — 2. tur 2 sa sınırında durdu. Biten kare: 48/360 (f187–234). Devam için kullanıcı onayı bekleniyor.
 - 2026-12-10 — 3. tur 2 sa sınırında durdu. Biten kare: 66/360. Devam için kullanıcı onayı bekleniyor.
 - 2026-12-10 — 4. tur 2 sa sınırında durdu. Biten kare: 88/360. Devam için kullanıcı onayı bekleniyor.
+- 2026-12-11 — 5. tur 2 sa sınırında durdu. Biten kare: 122/271. Devam için kullanıcı onayı bekleniyor.
