@@ -91,3 +91,4 @@ Müdür talimatıyla tahmin 29 → **≈ 19,1 sa** (üst sınır 21,2 sa); ayrı
 - 2 saatlik arka plan görevi sınırında durduruldu; harness en uzun süreyle başlatılan görevi kendiliğinden yeniden başlatmamayı söylüyor.
 - Biten: f187–207 (21 kare). R4 gerçek hızı 273–386 sn/kare (yük 4.0) → 2 sa'te ~20 kare. Kalan ~339 kare.
 - Kullanıcıya rapor edildi; devam için açık onay bekleniyor (aynı komut kaldığı yerden sürer: `render/zincir-v23.sh`).
+- 2026-12-10 01:50 — 2. tur 2 sa sınırında durdu. Biten kare: 48/360 (f187–234). Devam için kullanıcı onayı bekleniyor.
