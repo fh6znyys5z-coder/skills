@@ -93,3 +93,4 @@ Müdür talimatıyla tahmin 29 → **≈ 19,1 sa** (üst sınır 21,2 sa); ayrı
 - Kullanıcıya rapor edildi; devam için açık onay bekleniyor (aynı komut kaldığı yerden sürer: `render/zincir-v23.sh`).
 - 2026-12-10 01:50 — 2. tur 2 sa sınırında durdu. Biten kare: 48/360 (f187–234). Devam için kullanıcı onayı bekleniyor.
 - 2026-12-10 — 3. tur 2 sa sınırında durdu. Biten kare: 66/360. Devam için kullanıcı onayı bekleniyor.
+- 2026-12-10 — 4. tur 2 sa sınırında durdu. Biten kare: 88/360. Devam için kullanıcı onayı bekleniyor.
