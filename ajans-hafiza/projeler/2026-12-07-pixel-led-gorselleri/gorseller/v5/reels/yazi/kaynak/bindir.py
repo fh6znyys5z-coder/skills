@@ -30,25 +30,34 @@ def main():
     ap.add_argument("--ses")
     ap.add_argument("--perdesiz", action="store_true")
     ap.add_argument("--yazisiz", action="store_true", help="katman-yazisiz kullanılır")
+    ap.add_argument("--ilk", help="döngü dikişi için f1 karesi PNG (verilmezse tabanın 1. karesi)")
     ap.add_argument("--kilavuz", action="store_true", help="güvenli alan + kare no (yalnız inceleme)")
     a = ap.parse_args()
     w, h = a.boyut.split("x")
     k = ["ffmpeg", "-hide_banner", "-v", "error", "-y", "-i", a.taban]
-    fg = [f"[0:v]scale={w}:{h}:flags=lanczos,setsar=1,fps=30[b]"]
+    # renk: taban BT.709 YUV → RGB (gbrp) açıkça; katmanlar RGB üstünde; çıkış açıkça BT.709 YUV.
+    # (eski hat: örtük dönüşümler BT.601 matrisiyle kodlayıp BT.709 etiketliyordu → doygun maviler kayıyordu)
+    fg = [f"[0:v]scale={w}:{h}:flags=lanczos:in_color_matrix=bt709:in_range=tv,format=gbrp,setsar=1,fps=30[b]"]
     son = "b"
     gir = 1
     if not a.perdesiz:
         k += ["-framerate", "30", "-start_number", "1", "-i", str(KOK / "perde" / "%04d.png")]
-        fg.append(f"[{gir}:v]scale={w}:{h}:flags=lanczos,format=rgba[p];[{son}][p]overlay=0:0:format=auto:shortest=1[bp]")
+        fg.append(f"[{gir}:v]scale={w}:{h}:flags=lanczos,format=rgba[p];[{son}][p]overlay=0:0:format=gbrp:shortest=1[bp]")
         son, gir = "bp", gir + 1
     k += ["-framerate", "30", "-start_number", "1", "-i", str(KOK / ("katman-yazisiz" if a.yazisiz else "katman") / "%04d.png")]
-    fg.append(f"[{gir}:v]scale={w}:{h}:flags=lanczos,format=rgba[y];[{son}][y]overlay=0:0:format=auto:shortest=1[by]")
+    fg.append(f"[{gir}:v]scale={w}:{h}:flags=lanczos,format=rgba[y];[{son}][y]overlay=0:0:format=gbrp:shortest=1[by]")
     gir += 1
     # döngü: tabanın 1. karesi f354–360 arasında 0 → 1 (f360 = f1)
-    k += ["-i", a.taban]
-    fg.append(f"[{gir}:v]trim=end_frame=1,scale={w}:{h}:flags=lanczos,setsar=1,loop=loop=359:size=1:start=0,"
+    if a.ilk:   # f1 karesi PNG olarak (kayıpsız, kare kayması riski yok; son teslimde kullanılır)
+        k += ["-loop", "1", "-framerate", "30", "-t", "12", "-i", a.ilk]
+        ilk_kaynak = f"[{gir}:v]scale={w}:{h}:flags=lanczos,format=rgba,setsar=1,"
+    else:
+        k += ["-i", a.taban]
+        ilk_kaynak = (f"[{gir}:v]trim=end_frame=1,scale={w}:{h}:flags=lanczos:in_color_matrix=bt709:in_range=tv,format=rgba,"
+                      f"setsar=1,loop=loop=359:size=1:start=0,")
+    fg.append(ilk_kaynak +
               f"setpts=N/30/TB,format=rgba,fade=t=in:st={353/30:.4f}:d=0.2:alpha=1[ilk];"   # f354 %0 → f360 %100
-              f"[by][ilk]overlay=0:0:format=auto:eof_action=pass[bd]")
+              f"[by][ilk]overlay=0:0:format=gbrp:eof_action=pass[bd]")
     gir += 1
     s = int(w) / 1080
     kil = ""
@@ -57,7 +66,7 @@ def main():
         kil = (f",drawbox=x=0:y=0:w=iw:h={int(270*s)}:color={kr}:t=fill,drawbox=x=0:y={int(1250*s)}:w=iw:h=ih-{int(1250*s)}:color={kr}:t=fill,"
                f"drawbox=x=0:y=0:w={int(65*s)}:h=ih:color={kr}:t=fill,drawbox=x=iw-{int(65*s)}:y=0:w={int(65*s)}:h=ih:color={kr}:t=fill,"
                f"drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='f%{{eif\\:n+1\\:d\\:3}}':x=10:y=h-th-10:fontsize={int(36*s)}:fontcolor=white:box=1:boxcolor=black@0.6")
-    fg.append(f"[bd]format=yuv420p{kil}[v]")
+    fg.append(f"[bd]scale=out_color_matrix=bt709:out_range=tv,format=yuv420p{kil}[v]")
     harita = ["-map", "[v]"]
     if a.ses:
         k += ["-i", a.ses]

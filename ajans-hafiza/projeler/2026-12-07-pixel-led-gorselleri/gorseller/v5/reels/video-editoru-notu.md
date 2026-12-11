@@ -100,3 +100,21 @@ Bindirmeden sonra yapılacaklar:
 - Bindirme: §3'teki üç `bindir.py` komutu (`--kilavuz`, temiz, `--yazisiz`). Üçü de 540×960, 360 kare, 12,000 sn, H.264 + AAC; ebur128 I −13,6 LUFS, tepe −2,0 dBFS (AAC sonrası).
 - `animatik-v2/temas-v2-bindirme.png`: temiz sürümden f106, 230, 270, 271, 275, 280, 300, 358, 360 (`select … tile=9x1`). f270→f271 logo oturuşu Read ile kontrol edildi, kayma görünmüyor.
 - `ses/*.json`: yalnız `_not` etiketi PX-06 → PX-05 (olaylar-v2, ses-v2.tarif). Ses yeniden sentezlenmedi.
+
+## 6. Son post ve teslim (1080×1920) · 2026-12-11
+- **Taban** (`yazi/kaynak/taban_son.py`, büyük ara dosyalar scratchpad'de): f1–270 `render/ana`, f271–360 `tasma_f270.png` merkez kırpım (81,144; f270 ile hizalama 0/0 px) + push-in 1,00→1,07 (f276–345 smoothstep, Lanczos alt piksel kutusu). Post: `cgi-render/scripts/post.py` algoritması, bloom 0,3 (eşik 0,55), vinyet 0,20, gren 0,012 (tohum = kare no, her karede yeni). −1,5 EV ve f346–352 kararması `yazi/perde`'de kaldı. 360 kare, 3 işçi, 3 dk.
+  `python3 yazi/kaynak/taban_son.py render/ana $S/taban-son --is 3` → `ffmpeg -framerate 30 -i $S/taban-son/%04d.png -c:v libx264 -crf 4 -pix_fmt yuv444p -vf scale=out_color_matrix=bt709 (+bt709 etiketleri) $S/taban-son.mp4`
+- **Bindirme**: `python3 yazi/kaynak/bindir.py $S/taban-son.mp4 teslim/pixel-px05-reels-9x16.mp4 --ses ses/pixel-reels-ses-v2.wav --ilk $S/taban-son/0001.png` (+ `--yazisiz` → `-yazisiz.mp4`).
+- **bindir.py düzeltmeleri (iki hata, animatik V2 sürümlerinde de vardı):**
+  1. Renk matrisi: örtük dönüşümler BT.601 ile kodlayıp BT.709 etiketliyordu. Doygun bölgede R −6, B +4 kayma ölçüldü. Artık giriş `in_color_matrix=bt709` → gbrp, overlay `format=gbrp`, çıkış `out_color_matrix=bt709`. Sonuç: PNG'ye göre −1…−2 (normal 4:2:0 kaybı).
+  2. Döngü dikişi: `trim/loop` yolu bu grafikte tabanın **2.** karesini veriyordu (f360 = f2, f1 ile fark 3,4/255). Yeni seçenek `--ilk PNG` eklendi. Bununla f360↔f1 ortalama farkı 0,56 (p99 4), yani yalnız gren/kodlama farkı kalıyor.
+- Ölçüm: iki dosya da 1080×1920, 30 fps, 360 kare, 12,00 sn, H.264 High yuv420p BT.709, AAC 48 kHz; **−13,6 LUFS, −2,0 dBTP**. Boyutlar 7,6 MB ve 7,4 MB.
+- `teslim_denetle.py ... --sure 11.9-12.1 --rapor teslim/teslim-kk.md` → **Genel: GEÇTİ** (iki dosya). Ana kopya (--ana) yok, SSIM ölçülmedi.
+- Kapak: `teslim/pixel-px05-kapak-9x16.png` (f20 taban PNG'si, kayıpsız; f20'de katman yok) ve `-3x4.png` (y 240–1680, 1080×1440).
+- Temas: `teslim/temas-son.png` (`yazi/kaynak/temas.py`).
+- **Read kontrolünde görülen kusurlar (yönetmene, kare numarasıyla):**
+  - f271: kart logosunun konumu f270 ile örtüşüyor (kayma yok). Ancak f270'teki ekran logosunun koyu zemini taşmalı karede yok. Dalga hücreleri f271–275'te "P" ve "i" harflerinin arkasında aniden beliriyor; logo kalabalıklaşıyor ve sıçrama görünüyor.
+  - Nefes f186–196: ort. luma 6,6–7,6 (ölçüt ≥ 8), p99 21 (ölçüt ≥ 60). Ham render f187/191/195 değerleri 7,8 / 7,5 / 7,1, yani açık render kaynaklı; vinyet ~0,2 düşürüyor.
+  - f186–196: sahneye yakın parlak telefon ekranları T2 1. satırı "Son sırayı" ve beyanla çakışıyor (f190, f193–196).
+  - Doruk f205/208/212: ort. 23,3 / 21,3 / 19,8 (ölçüt ≥ 40), p99,5 196 / 191 / 188 (ölçüt ≥ 230). Ham render 25,0 / 22,9 / 21,4. Filmin en parlak karesi f57; ölçüt f196–215 aralığını istiyor.
+  - Son kart metni katmandan geldiği gibi: "Etkinliğinizi anlatın →" ve "Referans kodu: PX-05". Not §2'deki "WhatsApp'tan PX-05 yazın." değil. Katmanlar talimat gereği yeniden üretilmedi.

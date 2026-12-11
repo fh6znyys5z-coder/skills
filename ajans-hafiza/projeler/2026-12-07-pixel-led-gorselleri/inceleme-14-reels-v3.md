@@ -1,0 +1,13 @@
+# İnceleme 14 — Reels PX-05 V3 kapısı (son render + post) · 2026-12-11 · Müdür
+Karar: **RET (76/100)** — teknik denetim GEÇTİ, görsel kusurlar teslim seviyesinde değil. Tek tur revizyon; kalanı post'ta.
+
+| # | Kusur (kare) | Ağırlık | Karar / yol |
+|---|---|---|---|
+| 1 | f184–196: kameraya yakın, odak dışı parlak telefon ekranları "Son sırayı" satırı ve beyanla çakışıyor; amatör görünüyor | yüksek | **3D**: kamera yoluna yakın (görüntüde büyük beyaz leke yapan) telefon ekranlarını bu aralıkta kapat/kollar-aşağı yap; f184–196 yeniden render (~13 kare, ~30 dk). Uzaktaki küçük telefonlar kalır (nefes fikri). |
+| 2 | f88–150: birleşme bölümü çok koyu; kabinler siyah zeminde siluet, duvar düz lacivert kare | orta | **Post**: f88–150 pozlama +0,6 EV (f80'den f88'e ve f150→f160 yumuşak geçiş), siyah noktası korunur (#06070C). |
+| 3 | f196–215 doruk sönük (ort. 20–25, ölçüt ≥ 40); en parlak kare f57 | orta | **Post**: f196–230 +0,5 EV (f196 tepe, f230'a doğru 0'a), kırpmayı p99,5 ≤ 250 ile sınırla. |
+| 4 | f270→f271: logo geçişinde dalga hücreleri "P/i" arkasında aniden beliriyor | orta | **Post/katman**: f271–280 logonun arkasına f270'teki koyu zemin karşılığı yumuşak koyu plaka (perde katmanında) → f280'de söner. |
+| 5 | Kapanış metni "Etkinliğinizi anlatın →" + "Referans kodu: PX-05" | — | Doğru (2026-12-08 müdür kararı, müşteri sorusu üzerine). Not eskimiş; değişiklik yok. |
+| 6 | Nefes f187–195 luma 7 (ölçüt 8) | düşük | #1 sonrası ölç; post +0,2 EV yeterli. |
+
+Kabul: f190 ve f195'te T2/beyan bandında büyük parlak leke yok; f106/f121'de kabin kenarları okunur; filmin en parlak karesi f196–215; f271–275'te sıçrama yok. Sonra bindir + teslim_denetle + müdür ikinci bakış.
