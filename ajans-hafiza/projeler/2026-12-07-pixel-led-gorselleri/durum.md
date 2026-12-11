@@ -97,3 +97,4 @@ Müdür talimatıyla tahmin 29 → **≈ 19,1 sa** (üst sınır 21,2 sa); ayrı
 - 2026-12-10 — 5. tur 2 sa sınırında durdu. Biten kare: 122/271. Devam için kullanıcı onayı bekleniyor.
 - 2026-12-11 00:05 — 6. tur ~2 sa sonra konteyner yeniden başlatmasıyla kesildi (kare kaybı yok). Biten: 149/271 (R2a tamam). Zincir yeniden başlatıldı (R2b f121–155).
 - 2026-12-11 — 7. tur 2 sa sınırında durdu. Biten kare: 181/271. Devam için kullanıcı onayı bekleniyor.
+- 2026-12-11 — 8. tur 2 sa sınırında durdu. Biten kare: 214/271. Devam için kullanıcı onayı bekleniyor.
