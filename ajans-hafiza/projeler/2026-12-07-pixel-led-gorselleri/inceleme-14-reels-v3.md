@@ -11,3 +11,8 @@ Karar: **RET (76/100)** — teknik denetim GEÇTİ, görsel kusurlar teslim sevi
 | 6 | Nefes f187–195 luma 7 (ölçüt 8) | düşük | #1 sonrası ölç; post +0,2 EV yeterli. |
 
 Kabul: f190 ve f195'te T2/beyan bandında büyük parlak leke yok; f106/f121'de kabin kenarları okunur; filmin en parlak karesi f196–215; f271–275'te sıçrama yok. Sonra bindir + teslim_denetle + müdür ikinci bakış.
+
+## Ara karar (3D madde 1 sonrası)
+- Madde 1 TAMAM: f179–203 yeniden render, yakın iki telefonun ekranı karartmayla söner, açılışla yanar. Bant lekesi 113 → 42 px.
+- f219–226 kisi_587: müdür baktı (f222). Telefon yazının üstünde, harflere değmiyor, konser telefonu gibi okunuyor → **dokunulmaz**.
+- Madde 6 güncellendi: nefes f187–195 post'ta **+0,5 EV** (siyah noktası korunarak).

@@ -57,7 +57,10 @@ A = px.arg({"mod": "animatik", "x": 0, "y": 0, "ornek": 0, "bas": 1, "son": 270,
             # koordinatında kesilir: kalan bölgede gürültü deseni ve yoğunluk değişmez.
             "pus_y0": 0.0, "pus_z1": 0.0,
             # v2.3: pus bu kareden önce render'da gizli (0 = hep açık)
-            "pus_bas": 0})
+            "pus_bas": 0,
+            # v2.4 (inceleme-14 #1): yakın telefonlar kollar-aşağı (0 = eski davranış)
+            "yakin_telefon": 0, "yt_aralik": "178,203", "yt_px": 55.0, "yt_sondur": "178,185,196,204",
+            "tel_tablo": 0})
 ANIMATIK = A["mod"] == "animatik"
 TAS = max(A["tasma"], 1.0)
 if ANIMATIK:
@@ -860,6 +863,105 @@ if _kol_a:
             o.instance_collection = _kol_a
             _deg += 1
     print(f"[E] kamera yolu altında {_deg} kalkık el/telefon kollar-aşağıya çevrildi")
+# v2.4 (inceleme-14 #1): kameraya yakın, odak dışı telefon ekranları T2/beyan bandında büyük beyaz leke
+# yapıyordu (f184–196). Seçim: yt_aralik karelerinde ekranı bantta (x 96–760, y 960–1240, 1080×1920
+# normal kadraj) geometrik olarak yt_px'ten büyük görünen telefonlar (DOF öncesi ölçü; bulanıklık ~×1,4).
+# Uzaktaki küçük telefonlar kalır (nefes fikri). Varsayılan 0 = eski davranış.
+#   yakin_telefon=1: seçilenler kollar-aşağı şablona çevrilir (tüm film; kesik riski, yalnız tam render)
+#   yakin_telefon=2: geometri aynı (kol ve telefon yerinde), yalnız ekran söner: yt_sondur="a0,a1,b0,b1"
+#     → a0→a1 söner, b0→b1 yeniden yanar (açılışla). a0'dan önce ve b1'den sonra eski karelerle birebir.
+from bpy_extras.object_utils import world_to_camera_view as _w2c  # noqa: E402
+from mathutils import Vector as _V  # noqa: E402
+_EKR = [_V((0.12 + sx * 0.033, 0.371, 1.9 + sz * 0.069)) for sx in (-1, 1) for sz in (-1, 1)]
+
+
+def _tel_kutu(o, f=None):
+    """Telefon ekranının 1080×1920 normal kadrajdaki kutusu (x0, y0, x1, y1) ya da None (arkada)."""
+    if f is not None:
+        sc.frame_set(f)
+    mw = o.matrix_world
+    xs, ys = [], []
+    for c in _EKR:
+        p = _w2c(sc, cam, mw @ c)
+        if p.z <= 0:
+            return None
+        xs.append(((p.x - 0.5) * TAS + 0.5) * 1080)
+        ys.append((1 - ((p.y - 0.5) * TAS + 0.5)) * 1920)
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _bantta(k, px_):
+    if k is None:
+        return False
+    x0, y0, x1, y1 = k
+    return max(x1 - x0, y1 - y0) > px_ and x1 > 96 and x0 < 760 and y1 > 960 and y0 < 1240 and \
+        x1 > 0 and x0 < 1080
+
+
+_TEL = [o for o in bpy.data.objects if o.instance_type == "COLLECTION" and o.instance_collection
+        and o.instance_collection.name == "kisi_t"]
+if A["yakin_telefon"] or A["tel_tablo"]:
+    _a, _b = (int(v) for v in A["yt_aralik"].split(","))
+    _kut = {o.name: {} for o in _TEL}
+    for f in range(_a, _b + 1):
+        sc.frame_set(f)
+        for o in _TEL:
+            _kut[o.name][f] = _tel_kutu(o)
+    _sec = [o for o in _TEL if any(_bantta(k, A["yt_px"]) for k in _kut[o.name].values())]
+    if A["tel_tablo"]:
+        for o in _TEL:
+            ks = [(f, k) for f, k in _kut[o.name].items() if k and k[2] > 0 and k[0] < 1080 and
+                  k[3] > 0 and k[1] < 1920]
+            if not ks:
+                continue
+            fm, km = max(ks, key=lambda t: t[1][3] - t[1][1])
+            print(f"[T] {o.name:12s} ({o.location.x:6.2f},{o.location.y:6.2f}) kadrajda f{ks[0][0]}–f{ks[-1][0]}"
+                  f"  en büyük f{fm} {km[2] - km[0]:5.1f}×{km[3] - km[1]:5.1f} px @({km[0]:.0f},{km[1]:.0f})"
+                  f"  bantta>{A['yt_px']:.0f}: {[f for f, k in ks if _bantta(k, A['yt_px'])]}"
+                  f"{'  SEÇİLDİ' if o in _sec else ''}")
+    if A["yakin_telefon"] == 1:
+        for o in _sec:
+            o.instance_collection = _kol_a
+        print(f"[E] yakin_telefon=1: f{_a}–{_b} bantta >{A['yt_px']:.0f} px {len(_sec)} telefon kollar-aşağı: "
+              + ", ".join(o.name for o in _sec))
+    elif A["yakin_telefon"] == 2 and _sec:
+        # kisi_t'nin birebir kopyası; yalnız ekran malzemesi ayrı (Emission gücü anahtarlı)
+        _kt = bpy.data.collections["kisi_t"]
+        _m0 = bpy.data.materials["telefon_ekran"]
+        _m1 = _m0.copy()
+        _m1.name = "telefon_ekran_yakin"
+        _em = [n for n in _m1.node_tree.nodes if n.type == "EMISSION"][0]
+        _g0 = _em.inputs["Strength"].default_value
+        _a0, _a1, _b0, _b1 = (int(v) for v in A["yt_sondur"].split(","))
+        # emisyon g0=3 beyazı kırpar: doğrusal rampa ~0,3'e inene dek "kesik" görünür. Rampa üstel
+        # (k=5; yarı yolda g0×0,076) ve kare kare anahtarlı (LINEAR): parlaklık algısal olarak düzgün.
+        def _ramp(t):
+            return _g0 * (math.exp(5 * t) - 1) / (math.exp(5) - 1)
+        _anah = [(f_, _ramp(1 - (f_ - _a0) / (_a1 - _a0))) for f_ in range(_a0, _a1 + 1)] + \
+                [(f_, _ramp((f_ - _b0) / (_b1 - _b0))) for f_ in range(_b0, _b1 + 1)]
+        for f_, v_ in _anah:
+            _em.inputs["Strength"].default_value = v_
+            _em.inputs["Strength"].keyframe_insert("default_value", frame=f_)
+        for fc_ in _fcurves(_m1.node_tree):
+            for kp in fc_.keyframe_points:
+                kp.interpolation = "LINEAR"
+        if A["kontrol"] or A["tel_tablo"]:
+            print("[E] yakın ekran gücü: " + " ".join(f"f{f_}:{v_:.3f}" for f_, v_ in _anah))
+        _kty = ly.koleksiyon("kisi_t_yakin")
+        for o in _kt.objects:
+            o2 = o.copy()
+            if o2.data is not None and any(sl.material == _m0 for sl in o2.material_slots):
+                o2.data = o.data.copy()
+                for sl in o2.material_slots:
+                    if sl.material == _m0:
+                        sl.material = _m1
+            _kty.objects.link(o2)
+        _kty.instance_offset = _kt.instance_offset
+        ly.gizle_kaynak(_kty)
+        for o in _sec:
+            o.instance_collection = _kty
+        print(f"[E] yakin_telefon=2: f{_a}–{_b} bantta >{A['yt_px']:.0f} px {len(_sec)} telefon ekranı "
+              f"f{_a0}→{_a1} söner, f{_b0}→{_b1} yanar: " + ", ".join(o.name for o in _sec))
 # mumlar sabit (kararmaz). mum_leke=1: alev yalnız kamerada; ışığı yarıçaplı nokta ışık (denoise lekesi)
 if A["mum_leke"]:
     kol_m = bpy.data.collections.get("masa")
