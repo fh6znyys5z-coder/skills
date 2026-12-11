@@ -118,3 +118,12 @@ Bindirmeden sonra yapılacaklar:
   - f186–196: sahneye yakın parlak telefon ekranları T2 1. satırı "Son sırayı" ve beyanla çakışıyor (f190, f193–196).
   - Doruk f205/208/212: ort. 23,3 / 21,3 / 19,8 (ölçüt ≥ 40), p99,5 196 / 191 / 188 (ölçüt ≥ 230). Ham render 25,0 / 22,9 / 21,4. Filmin en parlak karesi f57; ölçüt f196–215 aralığını istiyor.
   - Son kart metni katmandan geldiği gibi: "Etkinliğinizi anlatın →" ve "Referans kodu: PX-05". Not §2'deki "WhatsApp'tan PX-05 yazın." değil. Katmanlar talimat gereği yeniden üretilmedi.
+
+## 7. V3 revizyonu post (inceleme-14 madde 2/3/4/6) · 2026-12-11
+- Girdi: `render/ana/0179–0203` yeniden render (yakın telefonlar sönük). Taban yeniden kuruldu (`$S/taban-v3`, 360 kare, 3 işçi, 2 dk 44 sn).
+- **Pozlama eğrisi** (`yazi/kaynak/taban_son.py` → `ev(f)`, `pozla()`): post'tan önce, doğrusal ışıkta, #06070C'nin altı dokunulmaz (siyah noktası korunur), EV > 0'da omuz (doğrusal 0,55 → 0,955). Eğri: f34→40→60→66 **−0,2** · f80→88 giriş, **+0,6** plato, **çıkış f138→150** (brief f150→160'tı; +0,6 ile f150 = 31,6, doruk f204 = 28,3'ü geçiyordu; madde 3 hedefi öncelikli tutuldu) · f179→187 giriş, **+0,5** f187–196 · f196→230 0,5·(1−t²).
+- **Perde** (`yazi/kaynak/pixel-reels-perde.html`): `#plaka` x 296–784, y 426–598, köşe 28, blur 14 px, #06070C %70 (f271) → 0 (f280, eio). Yalnız f271–279 yeniden üretildi: `html_kareler.py kaynak/pixel-reels-perde.html perde --sure 12 --fps 30 --boyut 1080x1920 --seffaf --kareler 271-280 --is 1`. f280 eskisiyle bit düzeyinde aynı.
+- Komutlar: `taban_son.py render/ana $S/taban-v3 --is 3` → ffmpeg (§6 ile aynı, crf 4 yuv444p bt709) → `bindir.py $S/taban-v3.mp4 teslim/pixel-px05-reels-9x16.mp4 --ses ses/pixel-reels-ses-v2.wav --ilk $S/taban-v3/0001.png` (+ `--yazisiz`). Kapaklar f20'den yenilendi (f20'ye EV yok; eskisiyle aynı). `temas.py … 270 20 60 106 150 190 193 205 250 270 271 300 360`.
+- Ölçüm (ort. luma, sRGB Rec.709; taban / teslim temiz, yazı dahil): f60 24,8/24,1 · f106 4,3/6,9 · f121 9,7/12,1 · f190 6,5/7,6 · f193 6,2/7,4 · f205 26,6/28,5 · f210 22,8/24,9 · f271 12,6/12,0 · f275 12,6/12,9. **En parlak kare f204** (28,3 / 30,3); f57 artık 25,4. Taban p99,5 en yüksek 234 (≤ 250). Döngü dikişi f360↔f1 0,56.
+- Ölçütler: doruk ≥ 40 **tutmadı** (f205–212 taban 26,6–22,0). Nefes ≥ 8 **tutmadı** (taban 6,1–6,6; pikselin yarısı tam siyah, #06070C altı korunduğu için +0,5 EV ~+0,7 kazandırır; taban 8 için ~+1,3 EV gerekir).
+- teslim_denetle: iki dosya **GEÇTİ** (12,00 sn, −13,6 LUFS, −2,0 dBTP).

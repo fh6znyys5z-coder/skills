@@ -6,6 +6,9 @@ f271–360: render/ana/tasma_f270.png merkez kırpım (81,144) + push-in 1,00→
 post    : bloom 0,3 (eşik 0,55) · vinyet 0,20 · gren 0,012 (tohum = kare no, her karede yeni)
           algoritma cgi-render/scripts/post.py ile aynı (oradan içe aktarılır).
 f271–280 −1,5 EV ve f346–352 siyah perdesi burada YOK: bindir.py perde katmanı yapar.
+pozlama : kare bazlı EV eğrisi (inceleme-14 madde 2/3/6), post'tan ÖNCE, doğrusal ışıkta,
+          siyah noktası #06070C çevresinde (altı dokunulmaz); EV > 0'da omuz (p99,5 ≤ 250).
+          f40–60 −0,2 · f80→88→138→150 +0,6 · f179→187→196 +0,5 · f196→230 +0,5→0
 
   python3 taban_son.py RENDER_ANA CIKTI_DIZIN [--is 3] [--aralik 1-360]
 """
@@ -22,7 +25,56 @@ import post  # noqa: E402  (bulanik)
 
 W, H = 1080, 1920
 BLOOM, ESIK, VINYET, GREN = 0.3, 0.55, 0.20, 0.012
+EV_GIRIS = -0.2
+CIKIS2 = 138          # madde 2 plato sonu (ilk brief: 150, geçiş 150→160)
 G = {}
+
+
+def _ss(t):
+    t = min(1.0, max(0.0, t))
+    return t * t * (3 - 2 * t)
+
+
+def ev(f):
+    """inceleme-14: kare bazlı pozlama eğrisi (EV)."""
+    e = 0.0
+    e += EV_GIRIS * _ss((f - 34) / 6) * (1 - _ss((f - 60) / 6))          # f40–60 (34→40, 60→66 geçiş)
+    # madde 2: f80→88 giriş, +0,6 plato. ÇIKIŞ f138→150'ye çekildi (brief: f150→160): f140–155 ham
+    # zaten parlak (ham ort. 15–27); +0,6 ile f150 = 31,6 olup doruğu (f204 = 28,3) geçiyordu (madde 3 hedefi).
+    e += 0.6 * _ss((f - 80) / 8) * (1 - _ss((f - CIKIS2) / 12))
+    if 179 <= f <= 196:
+        e += 0.5 * _ss((f - 179) / 8)                                      # madde 6 (+ 195→196 tepe ile birleşik)
+    elif 196 < f < 230:
+        t = (f - 196) / (230 - 196)
+        e += 0.5 * (1 - t * t)                                             # madde 3: tepe f196, f230'da 0
+    return e
+
+
+def _lin(x):
+    return np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4)
+
+
+def _srgb(x):
+    x = np.clip(x, 0, 1)
+    return np.where(x <= 0.0031308, x * 12.92, 1.055 * np.power(x, 1 / 2.4) - 0.055)
+
+
+SIYAH = _lin(np.array([6, 7, 12], dtype=np.float32) / 255.0).astype(np.float32)   # #06070C
+OMUZ_K, OMUZ_L = 0.55, 0.955     # doğrusal; L ≈ sRGB 251
+
+
+def pozla(img, e):
+    if abs(e) < 1e-4:
+        return img
+    li = _lin(img)
+    g = 2.0 ** e
+    out = np.where(li > SIYAH, SIYAH + (li - SIYAH) * g, li)
+    if e > 0:
+        k, L = OMUZ_K, OMUZ_L
+        om = np.where(out > k, k + (L - k) * (1 - np.exp(-(out - k) / (L - k))), out)
+        w = min(1.0, e / 0.2)
+        out = out + (om - out) * w
+    return _srgb(out).astype(np.float32)
 
 
 def olcek(f):
@@ -52,7 +104,7 @@ def kaynak(f):
 
 
 def isle(f):
-    img = kaynak(f)
+    img = pozla(kaynak(f), ev(f))
     h, w = img.shape[:2]
     lum = img @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
     maske = np.clip((lum - ESIK) / (1 - ESIK), 0, 1) ** 1.5

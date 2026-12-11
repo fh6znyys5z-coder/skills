@@ -1,14 +1,19 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <!-- PiXeL Reels PX-05 — POST PERDESİ (1080×1920 şeffaf, #06070C). kurgu-v2 §2c/§2d:
      f271 0 → f280 −1,5 EV (siyah %64,6 = ×0,354) taşmalı kare üzerinde · f346–352 → #06070C (%100).
-     f354–360 f1 karesine çapraz geçiş bindir.py'dedir (taban videonun 1. karesi). -->
+     f354–360 f1 karesine çapraz geçiş bindir.py'dedir (taban videonun 1. karesi).
+     inceleme-14 madde 4: #plaka = f270 ekran logosunun koyu zemini karşılığı (x 296–784, y 426–598),
+     köşe 28 px, kenar bulanık 14 px, #06070C %70 (f271) → 0 (f280), eio. Logo katmanının ALTINDA kalır. -->
 <style>html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
-#p{position:absolute;inset:0;background:#06070C;opacity:0}</style></head><body><div id="p"></div>
+#p{position:absolute;inset:0;background:#06070C;opacity:0}
+#plaka{position:absolute;left:296px;top:426px;width:488px;height:172px;border-radius:28px;background:#06070C;filter:blur(14px);opacity:0}</style></head><body><div id="plaka"></div><div id="p"></div>
 <script>
 const kel=(u)=>Math.min(1,Math.max(0,u)), eio=(u)=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
 const EV15 = 1-Math.pow(2,-1.5);
 window.kareCiz=(t,k)=>{ let a=0;
   if(k>=271) a=EV15*eio(kel((k-271)/9));
   if(k>=346) a=EV15+(1-EV15)*eio(kel((k-346)/6));
-  document.getElementById('p').style.opacity=a.toFixed(4); };
+  document.getElementById('p').style.opacity=a.toFixed(4);
+  const pl=(k>=271&&k<280)?0.70*(1-eio(kel((k-271)/9))):0;
+  document.getElementById('plaka').style.opacity=pl.toFixed(4); };
 </script></body></html>
