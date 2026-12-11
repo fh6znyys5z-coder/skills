@@ -21,7 +21,8 @@ Ajansın en değerli varlığı **hafızasıdır**: her proje bir öncekinden da
 | `grafik-tasarimci` | Grafik Tasarımcı | Tipografi, yerleşim ve seri sistemi; afiş, sosyal medya görseli, carousel, banner, kapak, logo taslağı (PNG/PDF/SVG) |
 | `video-yonetmeni` | Video Yönetmeni (reklam filmi / prodüksiyon) | Düz istemden filme: tretman, kare numaralı shot listesi, üretim yolu seçimi, ses olay listesi, ölçülmüş render planı, render takibi, kurgu kararları, teslim paketi tanımı (render etmez, kurgulamaz) |
 | `video-editoru` | Video Editörü (post-prodüksiyon) | Ses tasarımı ve miksaj, animatik birleştirme, conform, yazı katmanı bindirme, renk düzeltme, ana kopya, 9:16/1:1/16:9 teslim paketleri ve teknik denetim; tek üreticili işlerde kurgu, kesme, altyazı, slayt-video |
-| `ai-video-uretmeni` | Yapay Zeka Video Üreticisi | Her videoda düz istem kıyası (`kiyas.md`: hazır aracın vereceği; fark testinin karşılaştırma noktası); istenirse Veo/Kling/Runway vb. prompt paketi; API varsa üretim (anahtar yoksa üretmez) |
+| `ai-video-uretmeni` | Yapay Zeka Video Üreticisi | Her videoda düz istem kıyası (`kiyas.md`: hazır aracın vereceği; fark testinin karşılaştırma noktası); API varsa üretim (anahtar yoksa üretmez) |
+| `sinematik-prompt-yazari` | Sinematik Reklam Prompt Yazarı | Müşterinin kendi yapay zekâ aracında (Midjourney, Flux, Veo, Kling, Runway, Sora vb.) çalıştıracağı kopyala-yapıştır, sinema dilinde görsel/video prompt'ları; parçalı sürüm, negatif prompt, araç ayarları, sonradan eklenecek yazılar (üretim yapmaz) |
 | `finans-muduru` | Finans Müdürü (mali kontrolör) | Teklif fiyatı, proje maliyeti ve kârlılık, gelir-gider ve tahsilat kaydı, bütçe uyarıları, aylık finans raporu |
 
 Ajanları her zaman **Agent aracıyla** çağır (eklenti olarak kurulduğunda tip adı

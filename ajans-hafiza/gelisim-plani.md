@@ -28,3 +28,4 @@ resmi kaynaktan teyidi; Türkçe TTS araştırması (video hattında seslendirme
 `teslim_denetle.py` GEÇTİ ile yapılır. Video işleri hedef 1'in kalibrasyon ölçümüne dahildir (`metrik_kaydet.py --tur video`).
 
 ## Geçmiş dönemler
+- **[2026-12-11] Ekip genişledi:** sinematik-prompt-yazari eklendi (kullanıcı talebi; eklenti v1.5.0, /ajans-prompt). Müşterinin kendi AI aracında çalıştıracağı kopyala-yapıştır prompt'lar artık bu ajanın işi; ai-video-uretmeni kıyas + Y4 üretimde kalır.

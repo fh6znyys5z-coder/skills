@@ -1,0 +1,1 @@
+../../plugins/sanal-reklam-ajansi/agents/sinematik-prompt-yazari.md

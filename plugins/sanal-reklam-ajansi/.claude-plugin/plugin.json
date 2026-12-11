@@ -1,7 +1,7 @@
 {
   "name": "sanal-reklam-ajansi",
-  "version": "1.4.0",
-  "description": "Sanal reklam ajansı: müdür (kreatif direktör), strateji/trend araştırmacısı, marka sesi direktörü (ses kılavuzu, büyük fikir, slogan ve kod sistemi), metin yazarı, CGI/3D ve hareket tasarımcısı (Blender ile müşteri medyasını referans alan ürün/mekân render'ları), grafik tasarımcı, video yönetmeni (düz istemden filme: tretman, shot listesi, render planı, kurgu kararları), video editörü (post-prodüksiyon ve teslim paketleri), yapay zeka video üreticisi ve finans müdürü ajanlarından oluşan; her projeden ders çıkaran ve kendi bilgi bankasını sürekli geliştiren bir ekip. Müdür her işi önce 'fark testi'nden geçirir; video işleri animatik, look-dev ve teslim olmak üzere üç müdür kapısından geçer (/ajans-video).",
+  "version": "1.5.0",
+  "description": "Sanal reklam ajansı: müdür (kreatif direktör), strateji/trend araştırmacısı, marka sesi direktörü (ses kılavuzu, büyük fikir, slogan ve kod sistemi), metin yazarı, CGI/3D ve hareket tasarımcısı (Blender ile müşteri medyasını referans alan ürün/mekân render'ları), grafik tasarımcı, video yönetmeni (düz istemden filme: tretman, shot listesi, render planı, kurgu kararları), video editörü (post-prodüksiyon ve teslim paketleri), yapay zeka video üreticisi, sinematik reklam prompt yazarı (Midjourney/Veo/Kling vb. için kopyala-yapıştır prompt'lar) ve finans müdürü ajanlarından oluşan; her projeden ders çıkaran ve kendi bilgi bankasını sürekli geliştiren bir ekip. Müdür her işi önce 'fark testi'nden geçirir; video işleri animatik, look-dev ve teslim olmak üzere üç müdür kapısından geçer (/ajans-video).",
   "keywords": [
     "reklam",
     "ajans",
@@ -14,6 +14,9 @@
     "turkce",
     "video-produksiyon",
     "reels",
-    "animasyon"
+    "animasyon",
+    "prompt",
+    "midjourney",
+    "veo"
   ]
 }
