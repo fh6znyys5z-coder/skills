@@ -16,3 +16,9 @@ Kabul: f190 ve f195'te T2/beyan bandında büyük parlak leke yok; f106/f121'de 
 - Madde 1 TAMAM: f179–203 yeniden render, yakın iki telefonun ekranı karartmayla söner, açılışla yanar. Bant lekesi 113 → 42 px.
 - f219–226 kisi_587: müdür baktı (f222). Telefon yazının üstünde, harflere değmiyor, konser telefonu gibi okunuyor → **dokunulmaz**.
 - Madde 6 güncellendi: nefes f187–195 post'ta **+0,5 EV** (siyah noktası korunarak).
+
+## İkinci bakış (2026-12-11) — **ONAY 85/100**
+- f190 rötuş temiz; T2 harflerine değen leke yok. f199–210 telefonlar yazının üstünde, harflere değmiyor, açılışla kalkan konser telefonu olarak okunuyor → dokunulmaz (f219–226 ile aynı karar).
+- Doruk artık filmin en parlak anı (f204). Logo geçişi sıçramasız. Döngü dikişi temiz. Teknik denetim GEÇTİ.
+- Kalan zayıflık (puanı 85'te tutan): birleşme bölümü (f88–150) koyu, kabinler siluet; hareket içinde duvarın kurulduğu okunuyor ama "kabin kabin kurulum" fikri tam parlamıyor. Gerçek çözüm 3D dolgu ışığı + R2 yeniden render (~3 tur). Müşteri isterse v2'de.
+- Ölçüt sapmaları kayda: nefes ort. 7,3 (ölçüt 8), doruk ort. 30 (ölçüt 40) — gözle okunurluk yeterli, ölçütler bu sahne için fazla iyimserdi (ders).

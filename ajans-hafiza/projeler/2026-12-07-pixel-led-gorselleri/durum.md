@@ -101,3 +101,4 @@ Müdür talimatıyla tahmin 29 → **≈ 19,1 sa** (üst sınır 21,2 sa); ayrı
 - 2026-12-11 — 9. tur 2 sa sınırında durdu. Biten kare: 250/270 (+ taşmalı kare). Devam için kullanıcı onayı bekleniyor.
 - 2026-12-11 10:59 — **Son render TAMAM**: 270/270 kare + tasma_f270.png. Post-prodüksiyon video editörüne verildi (teslim/ klasörü).
 - 2026-12-11 11:20 — Editör: son post + teslim hazır (`reels/teslim/`: 9x16 temiz + yazısız mp4, 12 sn, −13,6 LUFS; kapak 9:16 ve 3:4; temas-son.png). `teslim_denetle.py` GEÇTİ. Görsel kusurlar video-editoru-notu §6'da (f271 logo zemini, nefes ve doruk luma ölçütleri, T2'de telefon çakışması, CTA metni). bindir.py'de renk matrisi ve döngü dikişi hataları düzeltildi.
+- 2026-12-11 — **Reels PX-05 V3 ONAY 85** (inceleme-14). Teslim: gorseller/v5/reels/teslim/pixel-px05-reels-9x16.mp4 (+yazısız, kapaklar). Kullanıcıya gönderildi.

@@ -8,6 +8,8 @@ post    : bloom 0,3 (eşik 0,55) · vinyet 0,20 · gren 0,012 (tohum = kare no, 
 f271–280 −1,5 EV ve f346–352 siyah perdesi burada YOK: bindir.py perde katmanı yapar.
 pozlama : kare bazlı EV eğrisi (inceleme-14 madde 2/3/6), post'tan ÖNCE, doğrusal ışıkta,
           siyah noktası #06070C çevresinde (altı dokunulmaz); EV > 0'da omuz (p99,5 ≤ 250).
+          rötuş (müdür 2. bakış): f181→184→199→202 T2 bandı yakını 3 küçük telefon ekranı yerel karartma
+          (retus-t2.json: kare→merkez 2. derece uyum, render/ana'dan izlendi), post'tan önce.
           f40–60 −0,2 · f80→88→138→150 +0,6 · f179→187→196 +0,5 · f196→230 +0,5→0
 
   python3 taban_son.py RENDER_ANA CIKTI_DIZIN [--is 3] [--aralik 1-360]
@@ -77,6 +79,40 @@ def pozla(img, e):
     return _srgb(out).astype(np.float32)
 
 
+RETUS_DOSYA = Path(__file__).resolve().parent / "retus-t2.json"
+RETUS_PAD, RETUS_YUM = 9, 4.0          # kutu payı (px), kenar bulanıklığı (sigma px)
+
+
+def retus_agirlik(f):
+    return _ss((f - 181) / 3) * (1 - _ss((f - 199) / 3))
+
+
+def retusla(img, f):
+    w = retus_agirlik(f)
+    if w <= 0:
+        return img
+    tel = G.get("retus")
+    if tel is None:
+        import json
+        tel = G["retus"] = json.load(open(RETUS_DOSYA))
+    h, wd = img.shape[:2]
+    lum = img @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+    out = img.copy()
+    for t in tel.values():
+        cx, cy = np.polyval(t["cx"], f), np.polyval(t["cy"], f)
+        x0, x1 = int(cx - t["w"] / 2 - RETUS_PAD), int(cx + t["w"] / 2 + RETUS_PAD)
+        y0, y1 = int(cy - t["h"] / 2 - RETUS_PAD), int(cy + t["h"] / 2 + RETUS_PAD)
+        X0, X1, Y0, Y1 = max(0, x0 - 24), min(wd, x1 + 24), max(0, y0 - 24), min(h, y1 + 24)
+        bolge = img[Y0:Y1, X0:X1]
+        m = np.zeros(bolge.shape[:2], np.float32)
+        m[y0 - Y0:y1 - Y0, x0 - X0:x1 - X0] = 1
+        halka = (m == 0) & (lum[Y0:Y1, X0:X1] < 60 / 255)
+        dolgu = np.median(bolge[halka], axis=0) if halka.sum() > 20 else np.zeros(3, np.float32)
+        m = post.bulanik(m[..., None], RETUS_YUM)[..., 0] * w
+        out[Y0:Y1, X0:X1] = bolge * (1 - m[..., None]) + dolgu * m[..., None]
+    return out
+
+
 def olcek(f):
     if f <= 276:
         return 1.0
@@ -104,7 +140,7 @@ def kaynak(f):
 
 
 def isle(f):
-    img = pozla(kaynak(f), ev(f))
+    img = pozla(retusla(kaynak(f), f), ev(f))
     h, w = img.shape[:2]
     lum = img @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
     maske = np.clip((lum - ESIK) / (1 - ESIK), 0, 1) ** 1.5

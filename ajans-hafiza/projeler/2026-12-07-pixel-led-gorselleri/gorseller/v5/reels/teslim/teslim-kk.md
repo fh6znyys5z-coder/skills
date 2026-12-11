@@ -21,7 +21,7 @@
 | uzun kararma (> 0,6 sn) | yok | OK |
 | donma ≥ 1 sn (son kart dışında hata) | yok | BİLGİ |
 
-Temas baskısı: `teslim/pixel-px05-reels-9x16_temas.png` (Read ile aç: siyah/boş kare, banding, kayık yazı, filigran)
+Temas baskısı: `/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/teslim/pixel-px05-reels-9x16_temas.png` (Read ile aç: siyah/boş kare, banding, kayık yazı, filigran)
 
 ## pixel-px05-reels-9x16-yazisiz.mp4 — GEÇTİ
 
@@ -43,5 +43,5 @@ Temas baskısı: `teslim/pixel-px05-reels-9x16_temas.png` (Read ile aç: siyah/b
 | uzun kararma (> 0,6 sn) | yok | OK |
 | donma ≥ 1 sn (son kart dışında hata) | yok | BİLGİ |
 
-Temas baskısı: `teslim/pixel-px05-reels-9x16-yazisiz_temas.png` (Read ile aç: siyah/boş kare, banding, kayık yazı, filigran)
+Temas baskısı: `/home/user/skills/ajans-hafiza/projeler/2026-12-07-pixel-led-gorselleri/gorseller/v5/reels/teslim/pixel-px05-reels-9x16-yazisiz_temas.png` (Read ile aç: siyah/boş kare, banding, kayık yazı, filigran)
 
