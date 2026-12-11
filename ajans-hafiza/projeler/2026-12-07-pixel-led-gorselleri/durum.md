@@ -99,3 +99,4 @@ Müdür talimatıyla tahmin 29 → **≈ 19,1 sa** (üst sınır 21,2 sa); ayrı
 - 2026-12-11 — 7. tur 2 sa sınırında durdu. Biten kare: 181/271. Devam için kullanıcı onayı bekleniyor.
 - 2026-12-11 — 8. tur 2 sa sınırında durdu. Biten kare: 214/271. Devam için kullanıcı onayı bekleniyor.
 - 2026-12-11 — 9. tur 2 sa sınırında durdu. Biten kare: 250/270 (+ taşmalı kare). Devam için kullanıcı onayı bekleniyor.
+- 2026-12-11 10:59 — **Son render TAMAM**: 270/270 kare + tasma_f270.png. Post-prodüksiyon video editörüne verildi (teslim/ klasörü).
