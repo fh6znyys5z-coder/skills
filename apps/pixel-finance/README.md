@@ -256,7 +256,7 @@ Aşağıdaki değerlerin **tamamı değiştirilebilir planlama varsayımlarıdı
 | İşveren SGK | %22,75 | Personel kartı, simülasyon |
 | Kurumlar vergisi | %25 | Ayarlar |
 | KDV | %20 | Ayarlar, her kayıtta ayrıca |
-| USD/TRY | 34,50 | Ayarlar (güncel kurla değiştirin) |
+| USD/TRY | 51,3241 (TCMB, 18.12.2026) | Her gün TCMB'den otomatik güncellenir; Ayarlar → Genel |
 | Ücretler, yakıt, bakım, batarya, internet, genel giderler | `app/finance.py → SIM_DEFAULTS` | Simülasyon merkezi |
 
 **Örnek veriler.** İlk kurulumda tüm ekranları dolu göstermek için **ÖRNEK** etiketli kayıtlar oluşturulur
