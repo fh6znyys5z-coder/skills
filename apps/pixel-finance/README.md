@@ -61,6 +61,14 @@ python3 -m pytest          # 30 test
 
 ---
 
+### Mac'te tek tıkla çalıştırma
+
+1. Python 3.10+ kurulu değilse https://www.python.org/downloads/macos/ adresinden kurun.
+2. Terminal'de `bash ` yazıp `apps/pixel-finance/baslat.command` dosyasını pencereye sürükleyin ve Enter'a basın
+   (veya Finder'da dosyaya sağ tıklayıp **Aç**).
+3. İlk seferde Python ortamı kurulur ve `admin` için şifre sorulur. Sonraki seferlerde doğrudan açılır.
+4. Betik, iPad/iPhone için yerel ağ adresini de yazar (ör. `http://192.168.1.20:8000`).
+
 ### Bilgisayar olmadan, internette çalıştırma (Render.com – iPad'den yapılabilir)
 
 Depo kökündeki `render.yaml`, uygulamayı kalıcı diskli bir https:// adresinde kurar.
