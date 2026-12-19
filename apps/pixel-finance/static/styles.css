@@ -124,6 +124,10 @@ label.f { display: flex; flex-direction: column; gap: 5px; font-size: 12px; colo
 .form.cols3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
 .check { flex-direction: row !important; align-items: center; gap: 8px !important; }
 .check input { width: auto; }
+.refrow { display: flex; gap: 6px; align-items: center; }
+.refrow select { flex: 1; min-width: 0; }
+.refrow .btn { white-space: nowrap; }
+.warn-text { color: var(--warn); }
 .inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .inline input, .inline select { width: auto; }
 

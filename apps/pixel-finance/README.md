@@ -341,6 +341,12 @@ apps/pixel-finance/
 * **Arayüz:** derleme gerektirmeyen tek sayfa uygulama; masaüstü, iPad ve iPhone için duyarlı tasarım.
   Grafikler SVG, harici CDN yok.
 
+### Döviz kuru (TCMB)
+
+USD/TRY kuru her gün TCMB gösterge kurlarından (`tcmb.gov.tr/kurlar/today.xml`, ABD Doları döviz satış) otomatik çekilir
+(`app/fx.py`). Üst çubuktaki kur düğmesi veya Ayarlar → Genel → “TCMB'den şimdi güncelle” anında günceller. İnternet yoksa
+son kur korunur; kur elle de girilebilir (kaynak “Elle girildi” olarak işaretlenir). Otomatik güncelleme Ayarlar'dan kapatılabilir.
+
 ### Kurumsal kimlik
 
 Kaynak: **“PiXeL X Ajans Hizmetleri 2026”** PDF'i. Değerler bu belgeden ölçülmüştür; tahmin edilmemiştir.
@@ -361,7 +367,7 @@ Mavi–mor ve mavi–camgöbeği çiftleri bu testten geçemediği için veri se
 
 ## 9. Test sonuçları
 
-`python3 -m pytest` → **31 passed** (Python 3.13.18, FastAPI 0.165, 2026-12-08).
+`python3 -m pytest` → **33 passed** (Python 3.13.18, FastAPI 0.165, 2026-12-08).
 
 | Dosya | Test | Doğrulanan |
 |---|---|---|
@@ -393,6 +399,7 @@ Mavi–mor ve mavi–camgöbeği çiftleri bu testten geçemediği için veri se
 | | test_simulation_endpoints | Simülasyon ve karşılaştırma uçları |
 | | test_exports | Excel (.xlsx) ve PDF teklif |
 | | test_quote_pdf_brand_and_editable_contact | PDF teklifte kurumsal Poppins yazı tipi gömülü; geçerlilik ve iletişim Ayarlar'dan değişir |
+| | test_tcmb_parse_and_update | TCMB bülteninden USD kuru, hata halinde eski kurun korunması, elle giriş kaynağı |
 | | test_sample_toggle_and_delete_and_backup_restore | Örnek veri filtresi, yedek, geri yükleme, yol geçişi engeli |
 | | test_settings_validation | Ayar doğrulaması |
 
@@ -404,4 +411,3 @@ olmadığı; kampanya canlı fiyat önizlemesi, çifte rezervasyon engeli, tahsi
 * Resmi muhasebe, e-fatura/e-arşiv, e-defter, bordro (gelir/damga vergisi, net maaş) ve beyanname üretmez.
 * PDF teklif, gömülü Poppins yazı tipiyle üretilir. Dosya bulunamazsa sırasıyla DejaVu Sans, Arial ve Helvetica kullanılır.
 * Tek sunuculu SQLite; çok yüksek eşzamanlı yazma için PostgreSQL'e geçiş önerilir.
-* Döviz kuru elle güncellenir (otomatik TCMB kuru entegrasyonu eklenmedi).

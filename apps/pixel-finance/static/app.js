@@ -130,7 +130,7 @@ function shell() {
         <label class="inline small muted hide-sm" title="Örnek veriler raporlara dahil edilsin mi?">
           <input type="checkbox" id="smp" ${s.include_sample === '1' ? 'checked' : ''} ${canFin() ? '' : 'disabled'}> Örnek veriler</label>
         <div class="seg" id="curseg"><button data-c="TRY">₺ TL</button><button data-c="USD">$ USD</button></div>
-        <span class="small muted hide-sm">1 USD = ${fmtN(s.usd_try, 4)} ₺</span>
+        <button class="btn sm hide-sm" id="fxb" title="${esc(fxInfo())}">1 USD = ${fmtN(s.usd_try, 4)} ₺</button>
         <button class="btn sm" id="me">${esc(S.user.username)}<span class="hide-sm"> · ${esc(S.meta.roles[S.user.role])}</span></button>
       </header>
       <main class="content" id="page"></main>
@@ -141,6 +141,13 @@ function shell() {
     b.classList.toggle('on', b.dataset.c === S.cur);
     b.onclick = guard(async () => { S.cur = b.dataset.c; localStorage.setItem('pxcur', S.cur); shellSync(); route(); });
   });
+  $('#fxb').onclick = guard(async () => {
+    if (!canFin()) return toast(fxInfo());
+    $('#fxb').disabled = true;
+    try { S.meta.settings = await POST('/api/fx/update'); toast(`Kur güncellendi: 1 USD = ${fmtN(S.meta.settings.usd_try, 4)} ₺ (${fxInfo()})`); }
+    finally { shell(); route(); }
+  });
+  if (!S.meta.sample_count) $('#smp').closest('label').classList.add('hidden');
   $('#smp').onchange = guard(async (e) => {
     S.meta.settings = await PUT('/api/settings', { include_sample: e.target.checked ? '1' : '0' });
     toast(e.target.checked ? 'Örnek veriler raporlara dahil' : 'Yalnızca gerçek kayıtlar gösteriliyor'); route();
@@ -151,6 +158,11 @@ function shell() {
     $('#cp', m.el).onclick = () => { m.close(); renderChangePassword(false); };
     $('#lo', m.el).onclick = guard(async () => { await POST('/api/auth/logout'); m.close(); renderLogin(); });
   };
+}
+function fxInfo() {
+  const s = S.meta.settings;
+  const d = s.usd_try_date ? s.usd_try_date.split('-').reverse().join('.') : '';
+  return `Kaynak: ${s.usd_try_source || '–'}${d ? ' · ' + d : ''}`;
 }
 function shellSync() { $$('#curseg button').forEach((b) => b.classList.toggle('on', b.dataset.c === S.cur)); }
 
@@ -231,20 +243,42 @@ async function crud(el, entity, cfg = {}) {
   return rows;
 }
 
+/* Bağlı kayıt seçimi: liste boşsa ne yapılacağını söyler; yetki varsa formdan çıkmadan yeni kayıt açtırır. */
+function refField(name, ref, opts, value = '', required = false) {
+  const rent = S.meta.entities[ref];
+  const add = rent && can(rent.write) ? `<button type="button" class="btn sm" data-addref="${ref}" data-field="${name}" title="Yeni ${esc(rent.label)} ekle">+ Yeni</button>` : '';
+  const hint = !opts.length && required ? `<span class="small warn-text" data-hint="${name}">Zorunlu ve liste henüz boş${add ? ': yandaki “+ Yeni” ile buradan ekleyin' : `: önce ${esc(rent ? rent.label : ref)} ekleyin`}.</span>` : '';
+  return `<span class="refrow"><select name="${name}"${required ? ' required' : ''}><option value="">–</option>${opts.map((o) => `<option value="${o.id}"${String(value) === String(o.id) ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select>${add}</span>${hint}`;
+}
+function bindAddRef(root) {
+  $$('[data-addref]', root).forEach((b) => { b.onclick = () => {
+    const ref = b.dataset.addref;
+    openForm(ref, null, { onSaved: async (saved) => {
+      delete S.opts[ref];
+      const opts = await options(ref);
+      $$(`select[name="${b.dataset.field}"]`, root).forEach((sel) => {
+        sel.innerHTML = `<option value="">–</option>` + opts.map((o) => `<option value="${o.id}">${esc(o.label)}</option>`).join('');
+        if (saved?.id) sel.value = String(saved.id);
+        sel.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      $(`[data-hint="${b.dataset.field}"]`, root)?.remove();
+    } });
+  }; });
+}
+
 async function formFields(ent, row, defaults = {}) {
   const parts = [];
   for (const f of ent.fields) {
     if (f.computed || f.type === 'json') continue;
     let v = row ? row[f.name] : (defaults[f.name] ?? f.default);
     if (v === null || v === undefined) v = '';
+    if (!row && v === '' && f.required && f.type === 'date') v = today();  // yeni kayıtta tarih varsayılanı: bugün
+    if (!row && v === '' && f.required && f.type === 'month') v = thisMonth();
     const req = f.required ? ' required' : '';
     const lab = `${esc(f.label)}${f.required ? ' *' : ''}`;
     let input;
     if (f.type === 'enum') input = `<select name="${f.name}"${req}>${f.required ? '' : '<option value="">–</option>'}${Object.entries(f.options).map(([k, l]) => `<option value="${esc(k)}"${String(v) === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
-    else if (f.type === 'ref') {
-      const opts = await options(f.ref);
-      input = `<select name="${f.name}"${req}><option value="">–</option>${opts.map((o) => `<option value="${o.id}"${String(v) === String(o.id) ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`;
-    } else if (f.type === 'bool') { parts.push(`<label class="f check"><input type="checkbox" name="${f.name}"${Number(v) ? ' checked' : ''}> ${lab}</label>`); continue; }
+    else if (f.type === 'ref') input = refField(f.name, f.ref, await options(f.ref), v, f.required); else if (f.type === 'bool') { parts.push(`<label class="f check"><input type="checkbox" name="${f.name}"${Number(v) ? ' checked' : ''}> ${lab}</label>`); continue; }
     else if (f.type === 'text') input = `<textarea name="${f.name}" rows="3"${req}>${esc(v)}</textarea>`;
     else {
       const t = { date: 'date', month: 'month', int: 'number', money: 'number', dec: 'number' }[f.type] || 'text';
@@ -279,7 +313,8 @@ async function openForm(entity, row, { defaults = {}, onSaved, readonly = false,
         ${readonly ? '' : '<button class="btn primary">Kaydet</button>'}
       </div></form>`, { wide: ent.fields.length > 12 });
   const form = $('#ef', m.el);
-  if (readonly) $$('input,select,textarea', form).forEach((i) => { i.disabled = true; });
+  if (readonly) { $$('input,select,textarea', form).forEach((i) => { i.disabled = true; }); $$('[data-addref]', form).forEach((b) => b.remove()); }
+  else bindAddRef(form);
   $('#cn', m.el).onclick = m.close;
   if (preview) {
     const run = async () => { try { $('#pv', m.el).innerHTML = await preview(readForm(form, ent)); } catch (e) { $('#pv', m.el).innerHTML = `<div class="alert warning">${esc(e.message)}</div>`; } };
@@ -289,9 +324,9 @@ async function openForm(entity, row, { defaults = {}, onSaved, readonly = false,
   form.onsubmit = guard(async (e) => {
     e.preventDefault();
     const data = readForm(form, ent);
-    if (row) await PUT(`/api/e/${entity}/${row.id}`, data); else await POST(`/api/e/${entity}`, data);
+    const saved = row ? await PUT(`/api/e/${entity}/${row.id}`, data) : await POST(`/api/e/${entity}`, data);
     S.opts = {};
-    m.close(); toast('Kaydedildi'); onSaved?.();
+    m.close(); toast('Kaydedildi'); onSaved?.(saved);
   });
   if ($('#del', m.el)) $('#del', m.el).onclick = guard(async () => {
     if (!(await confirmBox('Bu kaydı silmek istediğinize emin misiniz? İşlem geçmişine kaydedilir.'))) return;
@@ -441,7 +476,7 @@ PAGES.panel = async (el) => {
   const b = d.balances, mp = d.month_pnl;
   el.innerHTML = `
   <div class="row" style="margin-bottom:16px"><label class="inline small muted">Referans tarih <input type="date" id="anc" value="${anchor}"></label>
-    ${d.sample_included ? '<span class="pill sample">Örnek veriler dahil</span>' : '<span class="pill good">Yalnızca gerçek kayıtlar</span>'}
+    ${d.sample_included && S.meta.sample_count ? '<span class="pill sample">Örnek veriler dahil</span>' : '<span class="pill good">Yalnızca gerçek kayıtlar</span>'}
     <span class="grow"></span><a class="btn sm" href="/api/export.xlsx" download>Excel'e aktar</a></div>
   <div class="grid g4">${Object.entries(d.periods).map(([k, v], i) => `<div class="card kpi ${i === 2 ? 'accent' : ''}"><div class="l">${PERIOD_TR[k]}</div><div class="v">${M(v.revenue, 0)}</div>
     <div class="l">Net kâr ${M(v.net_profit, 0)} · ${D(v.start)}${v.start !== v.end ? '–' + D(v.end) : ''}</div></div>`).join('')}</div>
@@ -525,12 +560,15 @@ PAGES.alacaklar = async (el) => tabs(el, [
       <div class="card kpi"><div class="l">Vadesi geçmiş</div><div class="v">${M(r.overdue_try, 0)}</div></div>
       <div class="card kpi"><div class="l">Açık fatura</div><div class="v">${r.rows.length}</div></div>
       <div class="card kpi"><div class="l">90+ gün</div><div class="v">${M(r.aging['90_ustu'], 0)}</div></div></div>
+      ${canFin() ? '<div class="row mt"><span class="grow small muted">Alacak, müşteriye kesilen fatura olarak girilir; tahsilatlar faturanın “Tahsilat / detay” düğmesinden işlenir.</span><button class="btn primary" id="newinv">+ Yeni fatura / alacak</button></div>' : ''}
       <div class="mt">${tableHTML(['Fatura', 'Müşteri', 'Tarih', 'Sonraki vade', 'Brüt', 'Tahsil', 'Kalan', 'Durum', ''], r.rows.map((i) => `<tr>
         <td>${esc(i.number)} ${i.is_sample ? '<span class="pill sample">ÖRNEK</span>' : ''}</td><td>${esc(i.customer)}</td><td>${D(i.date)}</td><td>${D(i.next_due)}</td>
         <td>${Mraw(i.gross, i.currency)}</td><td>${Mraw(i.paid, i.currency)}</td><td><b>${Mraw(i.remaining, i.currency)}</b></td>
         <td>${num(i.overdue) > 0 ? '<span class="pill bad">Gecikmiş</span>' : i.status === 'kismi' ? '<span class="pill warn">Kısmi</span>' : '<span class="pill">Açık</span>'}</td>
         <td><button class="btn sm" data-inv="${i.id}">Tahsilat / detay</button></td></tr>`))}</div>`;
     $$('[data-inv]', c).forEach((b) => { b.onclick = () => invoiceDetail(b.dataset.inv, () => route()); });
+    if ($('#newinv', c)) $('#newinv', c).onclick = () => openForm('invoices', null, {
+      defaults: { date: today(), due_date: today(), kdv_rate: S.meta.settings.default_kdv, installments: 1 }, onSaved: () => route() });
   }],
   ['all', 'Tüm faturalar', (c) => crud(c, 'invoices', {
     defaults: { date: today(), due_date: today(), kdv_rate: S.meta.settings.default_kdv, installments: 1 },
@@ -552,9 +590,10 @@ async function invoiceDetail(id, onChange) {
       <label class="f">Tür<select name="kind"><option value="kapora">Kapora</option><option value="kismi" selected>Kısmi tahsilat</option><option value="tam">Kalanın tamamı</option></select></label>
       <label class="f">Tutar (${i.currency})<input name="amount" type="number" step="0.01" value="${i.remaining}"></label>
       <label class="f">Tarih<input name="date" type="date" value="${today()}"></label>
-      <label class="f full">Hesap<select name="account_id">${accs.map((a) => `<option value="${a.id}">${esc(a.label)}</option>`).join('')}</select></label>
+      <label class="f full">Tahsilatın girdiği kasa / banka hesabı *${refField('account_id', 'accounts', accs, accs[0]?.id, true)}</label>
       <div class="actions full"><button class="btn primary">Tahsilatı kaydet</button></div></form>` : ''}`, { wide: true });
   const f = $('#payf', m.el);
+  if (f) bindAddRef(f);
   if (f) f.onsubmit = guard(async (e) => {
     e.preventDefault();
     await POST(`/api/invoices/${id}/payments`, { kind: f.kind.value, amount: f.amount.value, date: f.date.value, account_id: f.account_id.value });
@@ -567,6 +606,7 @@ PAGES.borclar = async (el) => {
   const r = await GET('/api/payables-report');
   el.innerHTML = `<div class="grid g3"><div class="card kpi accent"><div class="l">Toplam açık borç</div><div class="v">${M(r.total_try, 0)}</div></div>
     <div class="card kpi"><div class="l">Vadesi geçmiş</div><div class="v">${M(r.overdue_try, 0)}</div></div><div class="card kpi"><div class="l">Açık kalem</div><div class="v">${r.rows.length}</div></div></div>
+    ${canFin() ? '<div class="row mt"><span class="grow small muted">Tedarikçi faturası, kira, kredi taksidi gibi ödenecek her kalemi borç olarak girin; ödemeleri “Öde” düğmesiyle işleyin.</span><button class="btn primary" id="newpay">+ Yeni borç</button></div>' : ''}
     <div class="mt">${tableHTML(['Tedarikçi', 'Açıklama', 'Vade', 'Brüt', 'Ödenen', 'Kalan', 'Durum', ''], r.rows.map((p) => `<tr><td>${esc(p.supplier)} ${p.is_sample ? '<span class="pill sample">ÖRNEK</span>' : ''}</td><td>${esc(p.description)}</td><td>${D(p.due_date)}</td>
       <td>${Mraw(p.gross, p.currency)}</td><td>${Mraw(p.paid, p.currency)}</td><td><b>${Mraw(p.remaining, p.currency)}</b></td><td>${p.overdue ? '<span class="pill bad">Gecikmiş</span>' : '<span class="pill">Açık</span>'}</td>
       <td>${canFin() ? `<button class="btn sm primary" data-pay="${p.id}" data-rem="${p.remaining}" data-cur="${p.currency}">Öde</button>` : ''}</td></tr>`))}</div>
@@ -574,11 +614,14 @@ PAGES.borclar = async (el) => {
   $$('[data-pay]', el).forEach((b) => { b.onclick = guard(async () => {
     const accs = await options('accounts');
     const m = modal('Borç ödemesi', `<form class="form" id="pf"><label class="f">Tutar (${b.dataset.cur})<input name="amount" type="number" step="0.01" value="${b.dataset.rem}"></label>
-      <label class="f">Tarih<input name="date" type="date" value="${today()}"></label><label class="f full">Hesap<select name="account_id">${accs.map((a) => `<option value="${a.id}">${esc(a.label)}</option>`).join('')}</select></label>
+      <label class="f">Tarih<input name="date" type="date" value="${today()}"></label><label class="f full">Ödemenin çıktığı kasa / banka hesabı *${refField('account_id', 'accounts', accs, accs[0]?.id, true)}</label>
       <div class="actions full"><button class="btn primary">Ödemeyi kaydet</button></div></form>`);
+    bindAddRef($('#pf', m.el));
     $('#pf', m.el).onsubmit = guard(async (e) => { e.preventDefault(); const f = e.target;
       await POST(`/api/payables/${b.dataset.pay}/payments`, { amount: f.amount.value, date: f.date.value, account_id: f.account_id.value }); m.close(); toast('Ödeme kaydedildi'); route(); });
   }); });
+  if ($('#newpay', el)) $('#newpay', el).onclick = () => openForm('payables', null, {
+    defaults: { date: today(), due_date: today(), kdv_rate: S.meta.settings.default_kdv }, onSaved: () => route() });
   await crud($('#pl', el), 'payables', { defaults: { date: today(), due_date: today(), kdv_rate: S.meta.settings.default_kdv }, onChange: () => route() });
 };
 
@@ -767,6 +810,22 @@ async function settingsForm(c, keys, note) {
   });
 }
 
+function fxCard(c) {
+  const s = S.meta.settings;
+  c.insertAdjacentHTML('beforeend', `<div class="card mt"><h2>USD / TRY kuru</h2>
+    <div class="kv"><div>Güncel kur</div><div class="strong num">1 USD = ${fmtN(s.usd_try, 4)} ₺</div><div>Kaynak</div><div>${esc(fxInfo().replace('Kaynak: ', ''))}</div></div>
+    ${canFin() ? `<div class="row mt"><label class="f check"><input type="checkbox" id="fxauto"${s.usd_auto_update === '1' ? ' checked' : ''}> Her gün TCMB'den otomatik güncelle</label><span class="grow"></span>
+      <button class="btn primary" id="fxnow">TCMB'den şimdi güncelle</button></div>` : ''}
+    <div class="small muted mt">TCMB gösterge kurlarından ABD Doları döviz satış kuru alınır (tcmb.gov.tr/kurlar). İnternet yoksa son kur korunur; kuru yukarıdan elle de girebilirsiniz.</div></div>`);
+  if ($('#fxnow', c)) $('#fxnow', c).onclick = guard(async () => {
+    S.meta.settings = await POST('/api/fx/update'); toast(`Kur güncellendi: 1 USD = ${fmtN(S.meta.settings.usd_try, 4)} ₺`); shell(); route();
+  });
+  if ($('#fxauto', c)) $('#fxauto', c).onchange = guard(async (e) => {
+    S.meta.settings = await PUT('/api/settings', { usd_auto_update: e.target.checked ? '1' : '0' });
+    toast(e.target.checked ? 'Kur her gün otomatik güncellenecek' : 'Otomatik kur güncellemesi kapatıldı');
+  });
+}
+
 /* ---- Simülasyon */
 PAGES.simulasyon = async (el) => {
   const scenarios = await GET('/api/e/scenarios');
@@ -917,9 +976,10 @@ async function bookings(camp) {
 PAGES.ayarlar = async (el) => {
   const admin = S.user.role === 'admin';
   const defs = [
-    ['gen', 'Genel', (c) => settingsForm(c, [['company_name', 'Şirket adı'], ['usd_try', 'USD/TRY kuru (1 USD kaç TL)'], ['display_currency', 'Varsayılan görüntüleme para birimi (TRY/USD)'],
+    ['gen', 'Genel', async (c) => { await settingsForm(c, [['company_name', 'Şirket adı'], ['usd_try', 'USD/TRY kuru (1 USD kaç TL)'], ['display_currency', 'Varsayılan görüntüleme para birimi (TRY/USD)'],
       ['default_kdv', 'Varsayılan KDV %'], ['corporate_tax_pct', 'Kurumlar vergisi % (tahmini vergi)'], ['monthly_hours_divisor', 'Aylık çalışma saati böleni (fazla mesai)'], ['payroll_day', 'Maaş ödeme günü']],
-      'Kur değişikliği, yeni USD kayıtlarına ve raporların USD görünümüne uygulanır; mevcut kayıtlar kendi kurlarıyla saklanır.')],
+      'Kur değişikliği, yeni USD kayıtlarına ve raporların USD görünümüne uygulanır; mevcut kayıtlar kendi kurlarıyla saklanır.');
+      fxCard(c); }],
     ['quote', 'Teklif belgesi', (c) => settingsForm(c, [['quote_validity', 'Teklif geçerlilik süresi'], ['contact_email', 'İletişim e-postası'], ['contact_web', 'Web sitesi'],
       ['contact_instagram', 'Instagram'], ['brand_tagline', 'Slogan']],
       'Bu bilgiler PDF teklifin alt bilgisinde görünür. Varsayılanlar “PiXeL X Ajans Hizmetleri 2026” belgesinden alınmıştır.')],
@@ -939,7 +999,7 @@ PAGES.ayarlar = async (el) => {
       $('#dels', c).onclick = guard(async () => {
         if (!(await confirmBox('Tüm ÖRNEK kayıtlar kalıcı olarak silinecek. Önce otomatik yedek alınması önerilir. Devam edilsin mi?'))) return;
         await POST('/api/backups'); const r = await POST('/api/sample/delete');
-        toast(`Silindi: ${Object.values(r).reduce((a, b) => a + b, 0)} kayıt`); S.opts = {}; route();
+        toast(`Silindi: ${Object.values(r).reduce((a, b) => a + b, 0)} kayıt`); S.opts = {}; S.meta = await GET('/api/meta'); shell(); route();
       });
     }],
   );

@@ -11,7 +11,7 @@ from fastapi import Body, Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import __version__, backup, crud, db, exports, finance as fin, security, seed, services
+from . import __version__, backup, crud, db, exports, finance as fin, fx, security, seed, services
 from .money import D, jsonable
 from .schema import ADMIN, CATEGORY_KINDS, ENTITIES, FINANCE, ROLES, SALES, VIEWER
 
@@ -28,7 +28,7 @@ SETTING_RULES = {  # anahtar: (izinli roller, tip)
     "target_margin_pct": (FIN, "dec"), "target_occupancy_pct": (FIN, "dec"), "sales_commission_pct": (FIN, "dec"),
     "include_sample": (FIN, "bool"), "backup_hour": (ADM, "int"), "backup_keep": (ADM, "int"), "payroll_day": (FIN, "int"),
     "quote_validity": (FIN, "str"), "contact_email": (FIN, "str"), "contact_web": (FIN, "str"),
-    "contact_instagram": (FIN, "str"), "brand_tagline": (FIN, "str"),
+    "contact_instagram": (FIN, "str"), "brand_tagline": (FIN, "str"), "usd_auto_update": (FIN, "bool"),
 }
 
 
@@ -41,13 +41,16 @@ async def lifespan(app: FastAPI):
     if os.environ.get("PIXEL_SAMPLE_DATA", "1") == "1":
         seed.seed_sample(conn)
     app.state.conn = conn
-    auto = None
+    workers = []
     if os.environ.get("PIXEL_AUTO_BACKUP", "1") == "1":
-        auto = backup.AutoBackup(conn)
-        auto.start()
+        workers.append(backup.AutoBackup(conn))
+    if os.environ.get("PIXEL_AUTO_FX", "1") == "1":
+        workers.append(fx.AutoFx(conn))
+    for w in workers:
+        w.start()
     yield
-    if auto:
-        auto.stop_event.set()
+    for w in workers:
+        w.stop_event.set()
     conn.close()
 
 
@@ -157,7 +160,17 @@ def meta(request: Request, user=Depends(ANY)):
     conn = C(request)
     return J({"version": __version__, "user": user, "roles": ROLES, "entities": ENTITIES, "category_kinds": CATEGORY_KINDS,
               "settings": db.get_settings(conn), "sim": {"defaults": fin.SIM_DEFAULTS, "labels": fin.SIM_LABELS, "groups": fin.SIM_GROUPS},
-              "today": db.today()})
+              "today": db.today(), "sample_count": seed.sample_count(conn)})
+
+
+@app.post("/api/fx/update")
+def fx_update(request: Request, user=Depends(FIN)):
+    """USD/TRY kurunu TCMB'den günceller."""
+    try:
+        fx.update_usd(C(request), user, ip(request))
+    except fx.FxError as exc:
+        raise HTTPException(502, str(exc))
+    return J(db.get_settings(C(request)))
 
 
 @app.put("/api/settings")
@@ -190,6 +203,8 @@ def update_settings(request: Request, body: dict = Body(...), user=Depends(ANY))
         except (ValueError, TypeError, ArithmeticError):
             raise HTTPException(422, f"Geçersiz değer: {k}")
         clean[k] = v
+    if "usd_try" in clean and clean["usd_try"] != db.get_setting(conn, "usd_try"):
+        clean.update(usd_try_date=db.today().isoformat(), usd_try_source="Elle girildi")
     with db.tx(conn):
         before = db.get_settings(conn)
         for k, v in clean.items():

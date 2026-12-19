@@ -241,6 +241,11 @@ SAMPLE_TABLES = ["work_logs", "payroll_items", "bookings", "invoice_payments", "
                  "payables", "campaigns", "budgets", "recurring", "employees", "assets", "customers", "units", "accounts", "branches"]
 
 
+def sample_count(conn) -> int:
+    """Veritabanında kalan ÖRNEK kayıt sayısı (arayüzdeki örnek veri göstergeleri için)."""
+    return sum(conn.execute(f"SELECT count(*) FROM {t} WHERE is_sample = 1").fetchone()[0] for t in SAMPLE_TABLES)
+
+
 def delete_sample(conn, user) -> dict:
     """Tüm ÖRNEK kayıtları siler; gerçek kayıtlara dokunmaz."""
     import sqlite3

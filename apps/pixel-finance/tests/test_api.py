@@ -13,7 +13,7 @@ def client(tmp_path_factory):
     import os
 
     d = tmp_path_factory.mktemp("pxdata")
-    os.environ.update(PIXEL_DATA_DIR=str(d), PIXEL_ADMIN_PASSWORD=PW, PIXEL_AUTO_BACKUP="0", PIXEL_SAMPLE_DATA="1")
+    os.environ.update(PIXEL_DATA_DIR=str(d), PIXEL_ADMIN_PASSWORD=PW, PIXEL_AUTO_BACKUP="0", PIXEL_AUTO_FX="0", PIXEL_SAMPLE_DATA="1")
     os.environ.pop("PIXEL_DB", None)
     from app.main import app
 
@@ -237,3 +237,31 @@ def test_settings_validation(client):
     assert client.put("/api/settings", json={"bilinmeyen": "1"}, headers=H).status_code == 422
     s = ok(client.put("/api/settings", json={"usd_try": "35.10"}, headers=H))
     assert s["usd_try"] == "35.10"
+
+
+TCMB_XML = """<?xml version="1.0" encoding="UTF-8"?>
+<Tarih_Date Tarih="19.12.2026" Date="12/19/2026" Bulten_No="2026/240">
+  <Currency CrossOrder="0" Kod="USD" CurrencyCode="USD"><Unit>1</Unit><Isim>ABD DOLARI</Isim>
+    <ForexBuying>42.5012</ForexBuying><ForexSelling>42.5778</ForexSelling></Currency>
+  <Currency CrossOrder="9" Kod="JPY" CurrencyCode="JPY"><Unit>100</Unit><ForexSelling>27.1000</ForexSelling></Currency>
+</Tarih_Date>""".encode()
+
+
+def test_tcmb_parse_and_update(client, monkeypatch):
+    from app import fx
+    rate, day = fx.parse_tcmb(TCMB_XML)
+    assert str(rate) == "42.5778" and day == "2026-12-19"
+    assert str(fx.parse_tcmb(TCMB_XML, "JPY")[0]) == "0.2710"  # 100 birim üzerinden bölünür
+    monkeypatch.setattr(fx, "fetch_tcmb", lambda timeout=10: fx.parse_tcmb(TCMB_XML))
+    monkeypatch.setattr(fx.update_usd, "__defaults__", (None, None, fx.fetch_tcmb))
+    st = ok(client.post("/api/fx/update", headers=H))
+    assert st["usd_try"] == "42.5778" and st["usd_try_date"] == "2026-12-19" and st["usd_try_source"] == "TCMB döviz satış"
+
+    def boom(timeout=10):
+        raise fx.FxError("TCMB'ye bağlanılamadı")
+    monkeypatch.setattr(fx.update_usd, "__defaults__", (None, None, boom))
+    r = client.post("/api/fx/update", headers=H)
+    assert r.status_code == 502 and "TCMB" in r.json()["detail"]
+    assert ok(client.get("/api/meta"))["settings"]["usd_try"] == "42.5778"  # hata halinde kur korunur
+    st = ok(client.put("/api/settings", json={"usd_try": "43.10"}, headers=H))
+    assert st["usd_try_source"] == "Elle girildi"

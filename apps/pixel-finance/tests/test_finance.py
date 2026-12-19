@@ -158,3 +158,19 @@ def test_derive_scenarios():
     opt, pes = fin.derive_scenario(base, "iyimser"), fin.derive_scenario(base, "kotumser")
     assert opt["walk_occupancy_pct"] == Dec("58.50") and pes["walk_occupancy_pct"] == Dec("27.00")
     assert fin.simulate(opt)["net_profit"] > fin.simulate(base)["net_profit"] > fin.simulate(pes)["net_profit"]
+
+
+def test_income_statement_rows_consistent_to_the_kurus():
+    """Her ara toplam, tablodaki yuvarlanmış satırlardan kuruşu kuruşuna çıkmalı."""
+    from decimal import Decimal as Dc
+    import random
+    rnd = random.Random(7)
+    for _ in range(500):
+        vals = [Dc(rnd.randint(0, 10**9)) / Dc(1000) for _ in range(5)]
+        p = fin.income_statement(*vals, tax_pct="25")
+        g = {k: Dc(str(v)) for k, v in p.items() if k in ("revenue", "direct_costs", "gross_profit", "operating_expenses", "depreciation",
+                                                     "operating_profit", "finance_costs", "profit_before_tax", "tax", "net_profit")}
+        assert g["gross_profit"] == g["revenue"] - g["direct_costs"]
+        assert g["operating_profit"] == g["gross_profit"] - g["operating_expenses"] - g["depreciation"]
+        assert g["profit_before_tax"] == g["operating_profit"] - g["finance_costs"]
+        assert g["net_profit"] == g["profit_before_tax"] - g["tax"]

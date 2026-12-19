@@ -200,8 +200,10 @@ def income_statement(revenue, direct_costs, operating_expenses, depreciation, fi
     Vergi = kayıtlı vergi varsa o, yoksa max(0, VÖK) × kurumlar vergisi oranı (tahmini)
     Net kâr = VÖK − Vergi
     """
-    revenue, direct = D(revenue), D(direct_costs)
-    opex, dep, fin = D(operating_expenses), D(depreciation), D(finance_costs)
+    # Kalemler önce kuruşa yuvarlanır, ara toplamlar yuvarlanmış kalemlerden hesaplanır;
+    # böylece tablodaki her satır kendi içinde tutarlıdır (ör. Net kâr = VÖK − Vergi, kuruşu kuruşuna).
+    revenue, direct = money(revenue), money(direct_costs)
+    opex, dep, fin = money(operating_expenses), money(depreciation), money(finance_costs)
     gross = revenue - direct
     ebit = gross - opex - dep
     ebt = ebit - fin
@@ -209,6 +211,7 @@ def income_statement(revenue, direct_costs, operating_expenses, depreciation, fi
         tax, tax_estimated = D(recorded_tax), False
     else:
         tax, tax_estimated = (ebt * pct(tax_pct) if ebt > 0 and tax_pct is not None else ZERO), True
+    tax = money(tax)
     net = ebt - tax
     return {
         "revenue": money(revenue),

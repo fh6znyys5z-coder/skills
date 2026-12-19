@@ -341,6 +341,8 @@ CREATE TABLE IF NOT EXISTS payable_payments (
 DEFAULT_SETTINGS = {
     "company_name": "PiXeL Digital Display Network",
     "usd_try": "34.50",
+    "usd_auto_update": "1",  # USD/TRY her gün TCMB'den otomatik güncellenir (app/fx.py)
+    "usd_try_source": "Varsayılan (güncellenmedi)",
     "display_currency": "TRY",
     "default_kdv": "20",
     "corporate_tax_pct": "25",
