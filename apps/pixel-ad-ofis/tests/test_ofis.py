@@ -149,6 +149,23 @@ class Hook(Yardimci):
         self.assertEqual(d["tamamlanan"], 1)
         self.assertEqual(d["son_gorev"]["ozet"], "5 slogan yazdım")
 
+    def test_alt_klasorden_ve_arka_plan_ajani(self):
+        alt = self.hafiza / "projeler" / "p1"
+        alt.mkdir(parents=True)
+        ortak = {"cwd": str(alt), "tool_name": "Agent", "tool_use_id": "toolu_bg"}
+        arac = {"subagent_type": "sanal-reklam-ajansi:strateji-arastirmaci", "description": "Trend taraması"}
+        self.calistir({**ortak, "hook_event_name": "PreToolUse", "tool_input": arac}, "hook")
+        # bayraksız otomatik arka plan: PostToolUse hemen gelir, ajan hâlâ çalışıyordur
+        self.calistir({**ortak, "hook_event_name": "PostToolUse", "tool_input": arac,
+                       "tool_response": {"status": "async_launched", "content": [
+                           {"type": "text", "text": "Async agent launched successfully."}]}}, "hook")
+        self.assertEqual(self.durum()["strateji-arastirmaci"]["durum"], "calisiyor")
+        self.calistir({"cwd": str(self.hafiza), "hook_event_name": "SubagentStop",
+                       "agent_type": "sanal-reklam-ajansi:strateji-arastirmaci",
+                       "last_assistant_message": "Rapor hazır"}, "hook")
+        d = self.durum()["strateji-arastirmaci"]
+        self.assertEqual((d["durum"], d["son_gorev"]["ozet"]), ("bitti", "Rapor hazır"))
+
     def test_hook_baska_ajanlari_ve_bozuk_girdiyi_yok_sayar(self):
         self.calistir({"cwd": self.tmp.name, "hook_event_name": "PreToolUse",
                        "tool_input": {"subagent_type": "Explore", "description": "kod ara"}}, "hook")
@@ -158,11 +175,12 @@ class Hook(Yardimci):
         self.assertEqual(r.returncode, 0)
 
     def test_hafiza_yoksa_hook_yazmaz(self):
-        bos = Path(self.tmp.name) / "bos"
-        bos.mkdir()
-        self.calistir({"cwd": str(bos), "hook_event_name": "PreToolUse",
-                       "tool_input": {"subagent_type": "sanal-reklam-ajansi:metin-yazari"}}, "hook")
-        self.assertFalse((bos / "ajans-hafiza").exists())
+        with tempfile.TemporaryDirectory() as bos:
+            alt = Path(bos) / "alt"
+            alt.mkdir()
+            self.calistir({"cwd": str(alt), "hook_event_name": "PreToolUse",
+                           "tool_input": {"subagent_type": "sanal-reklam-ajansi:metin-yazari"}}, "hook")
+            self.assertEqual([p.name for p in Path(bos).rglob("*")], ["alt"])
 
     def test_elle_kayit(self):
         r = subprocess.run([sys.executable, str(OFIS_DURUM), "basla", "--ajan", "ajans-muduru", "--gorev", "Plan",
