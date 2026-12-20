@@ -114,6 +114,213 @@ def tl(v, cur="TRY") -> str:
     return f"{s} {'TL' if cur == 'TRY' else cur}"
 
 
+def brand_header(pdf, conn, title: str, number: str, date_str: str, validity: str):
+    """Kurumsal başlık: koyu zemin, logo, belge türü, numara, tarih, geçerlilik ve geçişli şerit."""
+    reg, bold = _fonts()
+    w, h = A4
+    company = db.get_setting(conn, "company_name") or ""
+    pdf.setFillColor(INK)
+    pdf.rect(0, h - 42 * mm, w, 42 * mm, fill=1, stroke=0)
+    draw_logo(pdf, 18 * mm, h - 21 * mm, 42 * mm)
+    pdf.setFillColor(colors.HexColor("#9AA4BD"))
+    pdf.setFont(reg, 6.5)
+    pdf.drawString(18 * mm, h - 26 * mm, "D I G I T A L   D I S P L A Y   N E T W O R K")
+    pdf.setFillColor(CYAN)
+    pdf.setFont(bold, 8)
+    pdf.drawString(18 * mm, h - 34 * mm, title)
+    pdf.setFillColor(colors.white)
+    pdf.setFont(reg, 8.5)
+    pdf.drawString(18 * mm + pdfmetrics.stringWidth(title + "  ", bold, 8), h - 34 * mm, f"·  {company}")
+    pdf.setFont(bold, 10)
+    pdf.drawRightString(w - 18 * mm, h - 15 * mm, number)
+    pdf.setFont(reg, 8.5)
+    pdf.setFillColor(colors.HexColor("#CFD6E6"))
+    pdf.drawRightString(w - 18 * mm, h - 21 * mm, f"Tarih: {date_str}")
+    pdf.drawRightString(w - 18 * mm, h - 26 * mm, f"Geçerlilik: {validity}")
+    gradient_bar(pdf, 0, h - 43.2 * mm, w, 1.2 * mm)
+
+
+def brand_footer(pdf, conn, page: str = ""):
+    """Alt bilgi: slogan ve iletişim (Ayarlar > Teklif belgesi)."""
+    reg, bold = _fonts()
+    w, _ = A4
+    setting = lambda k, d="": db.get_setting(conn, k, d) or d  # noqa: E731
+    pdf.setFillColor(INK)
+    pdf.rect(0, 0, w, 20 * mm, fill=1, stroke=0)
+    gradient_bar(pdf, 0, 20 * mm, w, 1 * mm)
+    pdf.setFillColor(colors.white)
+    pdf.setFont(bold, 9)
+    pdf.drawString(18 * mm, 11 * mm, setting("brand_tagline", "Görünürlük Gelecektir."))
+    pdf.setFont(reg, 7.5)
+    pdf.setFillColor(colors.HexColor("#CFD6E6"))
+    contacts = "   ·   ".join(v for v in (setting("contact_email"), setting("contact_web"), setting("contact_instagram")) if v)
+    pdf.drawRightString(w - 18 * mm, 11 * mm, contacts)
+    pdf.setFillColor(colors.HexColor("#9AA4BD"))
+    pdf.setFont(reg, 6.5)
+    pdf.drawString(18 * mm, 6 * mm, "Bu belge bilgi amaçlı bir fiyat teklifidir; fatura veya resmi muhasebe belgesi yerine geçmez.")
+    if page:
+        pdf.drawRightString(w - 18 * mm, 6 * mm, page)
+
+
+def _fit(text: str, font: str, size: float, width: float) -> str:
+    """Metni verilen genişliğe sığacak şekilde kısaltır."""
+    if pdfmetrics.stringWidth(text, font, size) <= width:
+        return text
+    while text and pdfmetrics.stringWidth(text + "…", font, size) > width:
+        text = text[:-1]
+    return text + "…"
+
+
+KIND_TITLES = {"satis": "SATIŞ TEKLİFİ", "kiralama": "KİRALAMA TEKLİFİ", "ajans": "AJANS HİZMETLERİ TEKLİFİ", "karma": "FİYAT TEKLİFİ"}
+UNIT_SHORT = {"adet": "adet", "gun_adet": "adet", "ay": "ay", "paket": "paket"}
+
+
+def catalog_quote_pdf(conn, qid: int) -> bytes:
+    """Katalog teklifi (LED satış / kiralama / ajans) – kurumsal PDF."""
+    from . import catalog  # döngüsel içe aktarmayı önlemek için
+
+    q = crud.get(conn, "quotes", qid)
+    cust = crud.get(conn, "customers", q["customer_id"])
+    r = catalog.compute(conn, q)
+    cur = q["currency"]
+    reg, bold = _fonts()
+    buf = io.BytesIO()
+    pdf = canvas.Canvas(buf, pagesize=A4)
+    w, h = A4
+    pdf.setTitle(f"Teklif {q['number']} - {cust['name']}")
+    fmt_d = lambda s: date.fromisoformat(s).strftime("%d.%m.%Y") if s else "–"  # noqa: E731
+    title = KIND_TITLES.get(r["kind"], "FİYAT TEKLİFİ")
+    validity = fmt_d(q.get("valid_until")) if q.get("valid_until") else (db.get_setting(conn, "quote_validity") or "")
+    pages = [1]
+
+    def new_page():
+        brand_footer(pdf, conn, f"Sayfa {pages[0]}")
+        pdf.showPage()
+        pages[0] += 1
+        brand_header(pdf, conn, title, q["number"], fmt_d(q["date"]), validity)
+        return h - 54 * mm
+
+    brand_header(pdf, conn, title, q["number"], fmt_d(q["date"]), validity)
+    x0, x1 = 18 * mm, w - 18 * mm
+    y = h - 54 * mm
+    pdf.setFillColor(BLUE)
+    pdf.setFont(bold, 8)
+    pdf.drawString(x0, y, "MÜŞTERİ")
+    info = []
+    if q.get("event_start"):
+        info.append(("Etkinlik / kiralama", f"{fmt_d(q['event_start'])} – {fmt_d(q.get('event_end') or q['event_start'])}"
+                     + (f" ({r['days']} gün)" if r.get("days") else "")))
+    info.append(("Ödeme", q.get("payment_terms") or "–"))
+    if any(ln["currency"] != cur for ln in r["lines"]):
+        info.append(("Kur (TCMB, USD/TRY)", to_str(D(r["fx_rate"]).quantize(D("0.0001")))))
+    pdf.drawString(x0 + 95 * mm, y, "TEKLİF BİLGİLERİ")
+    pdf.setFillColor(INK)
+    pdf.setFont(reg, 10)
+    yy = y
+    tax = " / ".join(v for v in (cust.get("tax_office"), cust.get("tax_no")) if v)
+    for line in [cust["name"], cust.get("contact") or "", f"VD/VKN: {tax}" if tax else ""]:
+        if line:
+            yy -= 5.5 * mm
+            pdf.drawString(x0, yy, _fit(line, reg, 10, 88 * mm))
+    yi = y
+    pdf.setFont(reg, 8.5)
+    for k, v in info:
+        yi -= 5.5 * mm
+        pdf.setFillColor(GREY)
+        pdf.drawString(x0 + 95 * mm, yi, k)
+        pdf.setFillColor(INK)
+        pdf.drawRightString(x1, yi, v)
+    y = min(yy, yi) - 12 * mm
+
+    cols = [("ÜRÜN / HİZMET", x0 + 2 * mm, "l"), ("MİKTAR", x0 + 104 * mm, "r"), ("GÜN", x0 + 117 * mm, "r"),
+            ("BİRİM FİYAT", x0 + 145 * mm, "r"), ("TUTAR", x1 - 2 * mm, "r")]
+    show_days = any(ln.get("days") for ln in r["lines"])
+
+    def table_head(y):
+        pdf.setFillColor(colors.HexColor("#F1F4FA"))
+        pdf.rect(x0, y - 2.5 * mm, x1 - x0, 8 * mm, fill=1, stroke=0)
+        pdf.setFillColor(GREY)
+        pdf.setFont(bold, 7)
+        for label, x, al in cols:
+            if label == "GÜN" and not show_days:
+                continue
+            (pdf.drawString if al == "l" else pdf.drawRightString)(x, y, label)
+        return y - 9 * mm
+
+    y = table_head(y)
+    for ln in r["lines"]:
+        if y < 70 * mm:
+            y = table_head(new_page())
+        lcur = ln["currency"]
+        pdf.setFillColor(INK)
+        pdf.setFont(bold, 9)
+        pdf.drawString(x0 + 2 * mm, y, _fit(ln["name"], bold, 9, 95 * mm))
+        pdf.setFont(reg, 9)
+        pdf.drawRightString(cols[1][1], y, f"{to_str(D(ln['qty']))} {UNIT_SHORT.get(ln['unit'], '')}")
+        if ln.get("days"):
+            pdf.drawRightString(cols[2][1], y, to_str(D(ln["days"])))
+        pdf.drawRightString(cols[3][1], y, tl(ln["unit_price"], lcur))
+        pdf.setFont(bold, 9)
+        pdf.drawRightString(cols[4][1], y, tl(ln["amount"], cur))
+        sub = ln.get("spec") or ""
+        if D(ln["discount_pct"]) > 0:
+            sub = (sub + "  ·  " if sub else "") + f"%{to_str(D(ln['discount_pct']))} indirim"
+        if lcur != cur:
+            sub = (sub + "  ·  " if sub else "") + f"{lcur} fiyat, teklif kuruyla {('TL' if cur == 'TRY' else cur)}'ye çevrildi"
+        if sub:
+            pdf.setFillColor(GREY)
+            pdf.setFont(reg, 7.5)
+            pdf.drawString(x0 + 2 * mm, y - 4.2 * mm, _fit(sub, reg, 7.5, 120 * mm))
+        pdf.setStrokeColor(RULE)
+        pdf.line(x0, y - 7 * mm, x1, y - 7 * mm)
+        y -= 12 * mm
+
+    if y < 80 * mm:
+        y = new_page()
+    y -= 2 * mm
+    rows = [("Ara toplam", tl(r["subtotal"], cur))]
+    if r["discount"] > 0:
+        rows.append((f"Genel indirim (%{to_str(D(q['discount_pct']))})", "−" + tl(r["discount"], cur)))
+    rows += [("Toplam (KDV hariç)", tl(r["net"], cur)), ("KDV", tl(r["kdv"], cur))]
+    pdf.setFont(reg, 10)
+    for k, v in rows:
+        pdf.setFillColor(GREY)
+        pdf.drawString(x0 + 95 * mm, y, k)
+        pdf.setFillColor(INK)
+        pdf.drawRightString(x1, y, v)
+        y -= 6.5 * mm
+    y -= 3 * mm
+    pdf.setFillColor(INK)
+    pdf.roundRect(x0, y - 4.5 * mm, x1 - x0, 12 * mm, 2 * mm, fill=1, stroke=0)
+    pdf.setFillColor(BLUE)
+    pdf.rect(x0, y - 4.5 * mm, 1.6 * mm, 12 * mm, fill=1, stroke=0)
+    pdf.setFillColor(colors.white)
+    pdf.setFont(bold, 12)
+    pdf.drawString(x0 + 4 * mm, y, "GENEL TOPLAM (KDV dahil)")
+    pdf.drawRightString(x1 - 4 * mm, y, tl(r["total"], cur))
+    y -= 16 * mm
+    notes = [f"Fiyatlar {'Türk Lirası' if cur == 'TRY' else cur} cinsindendir; KDV ayrıca gösterilmiştir. Ödeme: {q.get('payment_terms') or '-'}."]
+    if r["kinds"].get("kiralama"):
+        notes.append(db.get_setting(conn, "rental_note", "") or "")
+    if any(ln["currency"] != cur for ln in r["lines"]):
+        notes.append(f"Döviz fiyatlı kalemler 1 USD = {to_str(D(r['fx_rate']).quantize(D('0.0001')))} TL kuruyla çevrilmiştir.")
+    if q.get("notes"):
+        notes += [t for t in q["notes"].splitlines() if t.strip()]
+    pdf.setFillColor(GREY)
+    pdf.setFont(reg, 7.5)
+    for line in [n for n in notes if n]:
+        if y < 28 * mm:
+            y = new_page()
+            pdf.setFillColor(GREY)
+            pdf.setFont(reg, 7.5)
+        pdf.drawString(x0, y, _fit(line, reg, 7.5, x1 - x0))
+        y -= 4.5 * mm
+    brand_footer(pdf, conn, f"Sayfa {pages[0]}" if pages[0] > 1 else "")
+    pdf.showPage()
+    pdf.save()
+    return buf.getvalue()
+
+
 def quote_pdf(conn, campaign_id: int) -> bytes:
     c = crud.get(conn, "campaigns", campaign_id)
     cust = crud.get(conn, "customers", c["customer_id"])
@@ -125,25 +332,8 @@ def quote_pdf(conn, campaign_id: int) -> bytes:
     w, h = A4
     pdf.setTitle(f"Teklif - {c['name']}")
     setting = lambda k, d="": db.get_setting(conn, k, d) or d  # noqa: E731
-    pdf.setFillColor(INK)
-    pdf.rect(0, h - 42 * mm, w, 42 * mm, fill=1, stroke=0)
-    draw_logo(pdf, 18 * mm, h - 21 * mm, 42 * mm)
-    pdf.setFillColor(colors.HexColor("#9AA4BD"))
-    pdf.setFont(reg, 6.5)
-    pdf.drawString(18 * mm, h - 26 * mm, "D I G I T A L   D I S P L A Y   N E T W O R K")
-    pdf.setFillColor(CYAN)
-    pdf.setFont(bold, 8)
-    pdf.drawString(18 * mm, h - 34 * mm, "REKLAM TEKLİFİ")
-    pdf.setFillColor(colors.white)
-    pdf.setFont(reg, 8.5)
-    pdf.drawString(18 * mm + pdfmetrics.stringWidth("REKLAM TEKLİFİ  ", bold, 8), h - 34 * mm, f"·  {company}")
-    pdf.setFont(bold, 10)
-    pdf.drawRightString(w - 18 * mm, h - 15 * mm, f"TKL-{c['id']:05d}")
-    pdf.setFont(reg, 8.5)
-    pdf.setFillColor(colors.HexColor("#CFD6E6"))
-    pdf.drawRightString(w - 18 * mm, h - 21 * mm, f"Tarih: {db.today().strftime('%d.%m.%Y')}")
-    pdf.drawRightString(w - 18 * mm, h - 26 * mm, f"Geçerlilik: {setting('quote_validity', '3 iş günü')}")
-    gradient_bar(pdf, 0, h - 43.2 * mm, w, 1.2 * mm)
+    brand_header(pdf, conn, "REKLAM TEKLİFİ", f"TKL-{c['id']:05d}", db.today().strftime('%d.%m.%Y'),
+                 setting('quote_validity', '3 iş günü'))
 
     y = h - 54 * mm
     pdf.setFillColor(BLUE)
@@ -212,20 +402,7 @@ def quote_pdf(conn, campaign_id: int) -> bytes:
         if line:
             pdf.drawString(18 * mm, y, line[:130])
             y -= 4.5 * mm
-    # Alt bilgi: iletişim (Ayarlar > Teklif belgesi)
-    pdf.setFillColor(INK)
-    pdf.rect(0, 0, w, 20 * mm, fill=1, stroke=0)
-    gradient_bar(pdf, 0, 20 * mm, w, 1 * mm)
-    pdf.setFillColor(colors.white)
-    pdf.setFont(bold, 9)
-    pdf.drawString(18 * mm, 11 * mm, setting("brand_tagline", "Görünürlük Gelecektir."))
-    pdf.setFont(reg, 7.5)
-    pdf.setFillColor(colors.HexColor("#CFD6E6"))
-    contacts = "   ·   ".join(v for v in (setting("contact_email"), setting("contact_web"), setting("contact_instagram")) if v)
-    pdf.drawRightString(w - 18 * mm, 11 * mm, contacts)
-    pdf.setFillColor(colors.HexColor("#9AA4BD"))
-    pdf.setFont(reg, 6.5)
-    pdf.drawString(18 * mm, 6 * mm, "Bu belge bilgi amaçlı bir fiyat teklifidir; fatura veya resmi muhasebe belgesi yerine geçmez.")
+    brand_footer(pdf, conn)
     pdf.showPage()
     pdf.save()
     return buf.getvalue()

@@ -265,3 +265,50 @@ def test_tcmb_parse_and_update(client, monkeypatch):
     assert ok(client.get("/api/meta"))["settings"]["usd_try"] == "42.5778"  # hata halinde kur korunur
     st = ok(client.put("/api/settings", json={"usd_try": "43.10"}, headers=H))
     assert st["usd_try_source"] == "Elle girildi"
+
+
+def test_catalog_seeded_from_documents(client):
+    items = ok(client.get("/api/e/catalog_items"))
+    by = {i["name"]: i for i in items}
+    assert len(items) >= 40
+    assert Dec(by["Indoor P1.86 GOB LED Poster 192×64"]["price"]) == Dec("2300.00") and by["Indoor P1.86 GOB LED Poster 192×64"]["currency"] == "USD"
+    assert Dec(by["Outdoor P3 A Duba LED Poster 96×64"]["price"]) == Dec("1560.00")
+    assert Dec(by["Kiralık LED Poster · Katlanabilir / birleştirilebilir (P1.86 GOB)"]["price"]) == Dec("12000.00")
+    assert Dec(by["Sosyal medya Paket D"]["price"]) == Dec("67500.00")
+    assert Dec(by["Kurumsal e-ticaret web sitesi"]["price"]) == Dec("60000.00")
+    assert all(i["is_sample"] == 0 for i in items)  # gerçek fiyatlar; örnek veri silinince kaybolmaz
+
+
+def test_catalog_quote_rental_sale_agency_to_invoice(client):
+    from datetime import date
+    items = {i["name"]: i for i in ok(client.get("/api/e/catalog_items"))}
+    cust = ok(client.post("/api/e/customers", json={"name": "Etkinlik Müşterisi A.Ş."}, headers=H))
+    ok(client.put("/api/settings", json={"usd_try": "50"}, headers=H))
+    rent = items["Kiralık LED Poster · Tekli düz (P1.86 GOB)"]
+    sale = items["Outdoor P3 LED Poster 192×64"]
+    agency = items["Sosyal medya Paket A"]
+    body = {"customer_id": cust["id"], "date": "2026-12-18", "currency": "TRY", "event_start": "2026-12-24", "event_end": "2026-12-26",
+            "discount_pct": "10", "lines": [{"item_id": rent["id"], "qty": "2"}, {"item_id": sale["id"], "qty": "1"},
+                                            {"item_id": agency["id"], "qty": "1", "discount_pct": "20"}]}
+    pv = ok(client.post("/api/quotes/preview", json=body, headers=H))
+    # 2 adet × 3 gün × 10.000 = 60.000 ; 1 × 2.000 USD × 50 = 100.000 ; 37.500 × 0,8 = 30.000
+    assert Dec(pv["subtotal"]) == Dec("190000.00") and Dec(pv["discount"]) == Dec("19000.00") and Dec(pv["net"]) == Dec("171000.00")
+    assert Dec(pv["kdv"]) == Dec("34200.00") and Dec(pv["total"]) == Dec("205200.00") and pv["kind"] == "karma" and pv["days"] == 3
+    q = ok(client.post("/api/e/quotes", json=body, headers=H))
+    assert q["number"].startswith("TKL-2026-") and Dec(q["total_amount"]) == Dec("205200.00")
+    assert q["valid_until"] == "2026-12-23"  # 3 iş günü: Cuma + Pzt, Salı, Çarşamba
+    pdf = client.get(f"/api/quotes/{q['id']}/quote.pdf")
+    assert pdf.status_code == 200 and pdf.content[:4] == b"%PDF"
+    inv = ok(client.post(f"/api/quotes/{q['id']}/invoice", headers=H))
+    assert Dec(inv["net_amount"]) == Dec("171000") and Dec(inv["kdv_rate"]) == Dec("20")
+    assert client.post(f"/api/quotes/{q['id']}/invoice", headers=H).status_code == 409
+    q2 = ok(client.get("/api/e/quotes"))
+    assert next(x for x in q2 if x["id"] == q["id"])["status"] == "faturalandi"
+    edit = client.put(f"/api/e/quotes/{q['id']}", json={**body, "discount_pct": "0"}, headers=H)
+    assert edit.status_code == 409  # faturalanmış teklifin tutarı değişmez
+    today = date.today().isoformat()
+    pnl = ok(client.get(f"/api/pnl?start={today}&end={today}"))
+    names = {ln["name"] for ln in pnl["lines"]}
+    assert "LED ekran satış geliri" in names  # en büyük pay (100.000 TL) satış
+    bad = client.post("/api/quotes/preview", json={**body, "lines": []}, headers=H)
+    assert bad.status_code == 422

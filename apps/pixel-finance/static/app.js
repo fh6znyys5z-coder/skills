@@ -109,7 +109,7 @@ function renderChangePassword(forced) {
 const NAV = [
   ['FİNANS', [['panel', 'Finans kontrol merkezi'], ['gelir-tablosu', 'Gelir tablosu'], ['hareketler', 'Kasa ve banka'], ['alacaklar', 'Alacaklar ve tahsilat'], ['borclar', 'Borçlar ve ödemeler'], ['takvim', 'Ödeme takvimi ve nakit'], ['butce', 'Bütçe / gerçekleşen']]],
   ['OPERASYON', [['yatirim', 'Yatırım ve envanter'], ['personel', 'Personel giderleri'], ['fiyatlandirma', 'Fiyatlandırma motoru'], ['simulasyon', 'Simülasyon merkezi']]],
-  ['TİCARİ', [['musteriler', 'Müşteriler'], ['kampanyalar', 'Kampanya ve teklifler']]],
+  ['TİCARİ', [['musteriler', 'Müşteriler'], ['teklifler', 'Teklifler'], ['katalog', 'Ürün ve hizmet kataloğu'], ['kampanyalar', 'Reklam kampanyaları']]],
   ['SİSTEM', [['ayarlar', 'Ayarlar ve yönetim']]],
 ];
 const TITLES = Object.fromEntries(NAV.flatMap(([, items]) => items));
@@ -972,6 +972,143 @@ async function bookings(camp) {
   draw();
 }
 
+/* ---- Ürün ve hizmet kataloğu (LED satış, kiralama, ajans) */
+const fieldOpts = (entity, name) => S.meta.entities[entity].fields.find((x) => x.name === name).options;
+async function catalogItems() { return GET('/api/e/catalog_items'); }
+
+PAGES.katalog = async (el) => tabs(el, [
+  ['liste', 'Fiyat listesi', async (c) => {
+    const items = await catalogItems();
+    const secs = fieldOpts('catalog_items', 'section'), units = fieldOpts('catalog_items', 'unit');
+    const rate = num(S.meta.settings.usd_try);
+    const groups = Object.entries(secs).map(([k, label]) => [label, items.filter((i) => i.section === k)]).filter(([, l]) => l.length);
+    c.innerHTML = `<div class="row" style="margin-bottom:12px"><span class="grow small muted">Fiyatlar KDV hariçtir. USD fiyatların TL karşılığı güncel kurla (1 USD = ${fmtN(rate, 4)} ₺) gösterilir.
+      Kaynak: PiXeL X 2026 satış fiyat listesi, LED kiralama kataloğu ve ajans hizmetleri belgeleri. Fiyatı değiştirmek için “Katalog kayıtları” sekmesini kullanın.</span>
+      ${can(S.meta.entities.quotes.write) ? '<button class="btn primary" id="nq">+ Yeni teklif</button>' : ''}</div>
+      ${groups.map(([label, list]) => `<div class="card mt"><h2>${esc(label)}</h2>${tableHTML(['Ürün / hizmet', 'Ölçü / kapsam', 'Birim', 'Fiyat', 'TL karşılığı', ''],
+        list.map((i) => `<tr${i.active ? '' : ' class="muted"'}><td><b>${esc(i.name)}</b>${i.active ? '' : ' <span class="pill">satışta değil</span>'}</td><td class="wrap">${esc(i.spec || '')}</td><td>${esc(units[i.unit] || i.unit)}</td>
+          <td class="num"><b>${Mraw(i.price, i.currency)}</b></td><td class="num muted">${i.currency === 'USD' ? Mraw(num(i.price) * rate, 'TRY') : ''}</td>
+          <td>${i.active && can(S.meta.entities.quotes.write) ? `<button class="btn sm" data-q="${i.id}">Teklife ekle</button>` : ''}</td></tr>`))}</div>`).join('')}`;
+    if ($('#nq', c)) $('#nq', c).onclick = () => openQuote(null);
+    $$('[data-q]', c).forEach((b) => { b.onclick = () => openQuote(null, { lines: [{ item_id: Number(b.dataset.q) }] }); });
+  }],
+  ['kayit', 'Katalog kayıtları', (c) => crud(c, 'catalog_items', { defaults: { currency: 'TRY', unit: 'adet', kdv_rate: S.meta.settings.default_kdv, active: 1 } })],
+]);
+
+/* ---- Teklifler */
+const QUOTE_STATUS_PILL = { taslak: '', gonderildi: 'blue', kabul: 'good', red: 'bad', faturalandi: 'good' };
+PAGES.teklifler = async (el) => {
+  const rows = await GET('/api/e/quotes');
+  const st = fieldOpts('quotes', 'status'), kinds = fieldOpts('quotes', 'kind');
+  const open = rows.filter((r) => ['taslak', 'gonderildi', 'kabul'].includes(r.status));
+  const tot = (list) => list.reduce((a, r) => a + num(r.net_amount) * (r.currency === 'USD' ? num(r.fx_rate) : 1), 0);
+  const writable = can(S.meta.entities.quotes.write);
+  el.innerHTML = `<div class="grid g3"><div class="card kpi accent"><div class="l">Açık teklifler (KDV hariç)</div><div class="v">${M(tot(open), 0)}</div><div class="l">${open.length} teklif</div></div>
+      <div class="card kpi"><div class="l">Kabul edilen, faturalanmamış</div><div class="v">${M(tot(rows.filter((r) => r.status === 'kabul')), 0)}</div></div>
+      <div class="card kpi"><div class="l">Faturalanan</div><div class="v">${M(tot(rows.filter((r) => r.status === 'faturalandi')), 0)}</div></div></div>
+    <div class="row mt"><input class="grow" placeholder="Ara…" id="qq" style="max-width:320px"><span class="grow small muted">LED ekran satışı, LED kiralama ve ajans hizmetleri için katalogdan teklif hazırlayın; PDF olarak indirin, kabul edilince tek tıkla faturalayın.</span>
+      ${writable ? '<button class="btn primary" id="nq">+ Yeni teklif</button>' : ''}</div>
+    <div class="mt">${tableHTML(['Teklif no', 'Müşteri', 'Tarih', 'Geçerlilik', 'Tür', 'Durum', 'Toplam (KDV dahil)', ''], rows.map((r, i) => `<tr data-i="${i}">
+      <td><b>${esc(r.number)}</b></td><td>${esc(r._labels?.customer_id || '')}</td><td>${D(r.date)}</td><td>${D(r.valid_until)}${r.valid_until && r.valid_until < S.meta.today && ['taslak', 'gonderildi'].includes(r.status) ? ' <span class="pill warn">Süresi doldu</span>' : ''}</td>
+      <td>${esc(kinds[r.kind] || '')}</td><td><span class="pill ${QUOTE_STATUS_PILL[r.status] || ''}">${esc(st[r.status])}</span></td><td class="num"><b>${Mraw(r.total_amount, r.currency)}</b></td>
+      <td><div class="inline"><button class="btn sm" data-e="${i}">${writable && r.status !== 'faturalandi' ? 'Düzenle' : 'Görüntüle'}</button><a class="btn sm" href="/api/quotes/${r.id}/quote.pdf" download>PDF</a>
+        ${canFin() && !r.invoice_id && r.status !== 'red' ? `<button class="btn sm primary" data-inv="${r.id}">Faturala</button>` : ''}${r.invoice_id ? `<span class="small muted">${esc(r._labels?.invoice_id || '')}</span>` : ''}</div></td></tr>`))}</div>`;
+  $('#qq', el).oninput = (e) => { const q = e.target.value.toLocaleLowerCase('tr'); $$('tbody tr', el).forEach((tr) => { tr.style.display = tr.textContent.toLocaleLowerCase('tr').includes(q) ? '' : 'none'; }); };
+  if ($('#nq', el)) $('#nq', el).onclick = () => openQuote(null);
+  $$('[data-e]', el).forEach((b) => { b.onclick = () => openQuote(rows[b.dataset.e]); });
+  $$('[data-inv]', el).forEach((b) => { b.onclick = guard(async () => {
+    if (!(await confirmBox('Teklif faturaya dönüştürülsün mü? Alacak kaydı ve gelir oluşur; teklifin tutarı bundan sonra değiştirilemez.'))) return;
+    const inv = await POST(`/api/quotes/${b.dataset.inv}/invoice`);
+    toast(`Fatura oluşturuldu: ${inv.number}. Tahsilatı “Alacaklar ve tahsilat” ekranından işleyebilirsiniz.`); route();
+  }); });
+};
+
+async function openQuote(row, preset = {}) {
+  const [items, custs] = await Promise.all([catalogItems(), options('customers')]);
+  const secs = fieldOpts('catalog_items', 'section'), units = fieldOpts('catalog_items', 'unit');
+  const st = fieldOpts('quotes', 'status');
+  const s = S.meta.settings;
+  const locked = row?.status === 'faturalandi' || !can(S.meta.entities.quotes.write);
+  const q = row ? { ...row } : { date: today(), status: 'taslak', currency: 'TRY', fx_rate: s.usd_try, discount_pct: '0', payment_terms: s.quote_payment_terms || 'Peşin', ...preset };
+  let lines = (typeof q.lines === 'string' ? JSON.parse(q.lines || '[]') : (q.lines || [])).map((l) => ({ ...l }));
+  const byId = Object.fromEntries(items.map((i) => [i.id, i]));
+  const fromItem = (it) => ({ item_id: it.id, section: it.section, name: it.name, spec: it.spec || '', unit: it.unit, qty: '1', days: '', unit_price: it.price, currency: it.currency, discount_pct: '0' });
+  lines = lines.map((l) => (l.name ? l : (byId[l.item_id] ? { ...fromItem(byId[l.item_id]), ...l, name: byId[l.item_id].name } : l)));
+  const dis = locked ? ' disabled' : '';
+  const m = modal(row ? `Teklif ${row.number}` : 'Yeni teklif', `
+    <form class="form cols3" id="qf">
+      <label class="f">Müşteri *${refField('customer_id', 'customers', custs, q.customer_id, true)}</label>
+      <label class="f">Teklif tarihi *<input type="date" name="date" value="${esc(q.date)}" required${dis}></label>
+      <label class="f">Geçerlilik sonu<input type="date" name="valid_until" value="${esc(q.valid_until || '')}"${dis}><span class="small muted">Boşsa “${esc(s.quote_validity || '3 iş günü')}” ile hesaplanır</span></label>
+      <label class="f">Durum<select name="status"${row?.status === 'faturalandi' ? ' disabled' : ''}>${Object.entries(st).filter(([k]) => k !== 'faturalandi' || row?.status === 'faturalandi').map(([k, l]) => `<option value="${k}"${q.status === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="f">Teklif para birimi<select name="currency"${dis}><option value="TRY"${q.currency === 'TRY' ? ' selected' : ''}>TL</option><option value="USD"${q.currency === 'USD' ? ' selected' : ''}>USD</option></select></label>
+      <label class="f">USD/TRY kuru<input type="number" step="any" name="fx_rate" value="${esc(q.fx_rate || s.usd_try)}"${dis}></label>
+      <label class="f">Etkinlik / kiralama başlangıcı<input type="date" name="event_start" value="${esc(q.event_start || '')}"${dis}></label>
+      <label class="f">Etkinlik / kiralama bitişi<input type="date" name="event_end" value="${esc(q.event_end || '')}"${dis}><span class="small muted">Kiralama gün sayısı bu tarihlerden hesaplanır</span></label>
+      <label class="f">Genel indirim %<input type="number" step="any" name="discount_pct" value="${esc(q.discount_pct || '0')}"${dis}></label>
+      <label class="f">Ödeme koşulu<input name="payment_terms" value="${esc(q.payment_terms || '')}"${dis}></label>
+      <label class="f full">Notlar (PDF'te görünür)<textarea name="notes" rows="2"${dis}>${esc(q.notes || '')}</textarea></label>
+      <div class="full"><h4 style="margin:6px 0 8px">Kalemler</h4><div id="ql"></div>
+        ${locked ? '' : `<div class="row mt"><select id="qadd" class="grow"><option value="">Katalogdan ürün / hizmet ekle…</option>${Object.entries(secs).map(([k, l]) => {
+          const list = items.filter((i) => i.section === k && i.active); return list.length ? `<optgroup label="${esc(l)}">${list.map((i) => `<option value="${i.id}">${esc(i.name)} – ${Mraw(i.price, i.currency)}${i.unit === 'gun_adet' ? ' / gün' : i.unit === 'ay' ? ' / ay' : ''}</option>`).join('')}</optgroup>` : '';
+        }).join('')}</select><button type="button" class="btn" id="qfree">+ Serbest kalem</button></div>`}</div>
+      <div class="full" id="qsum"></div>
+      <div class="actions full">${row && !locked ? '<button type="button" class="btn danger" id="qdel">Sil</button>' : ''}${row ? `<a class="btn" href="/api/quotes/${row.id}/quote.pdf" download>PDF indir</a>` : ''}<span class="grow"></span>
+        <button type="button" class="btn" id="qcn">Kapat</button>${can(S.meta.entities.quotes.write) && (row?.status !== 'faturalandi') ? '<button class="btn primary">Kaydet</button>' : ''}</div>
+    </form>`, { wide: true });
+  const form = $('#qf', m.el);
+  bindAddRef(form);
+  $('#qcn', m.el).onclick = m.close;
+  const payload = () => {
+    const f = Object.fromEntries(new FormData(form));
+    return { ...f, status: f.status || q.status, lines: lines.map(({ amount, ...l }) => l) };
+  };
+  let timer;
+  const preview = () => { clearTimeout(timer); timer = setTimeout(async () => {
+    const box = $('#qsum', m.el);
+    if (!lines.length) { box.innerHTML = '<div class="alert info"><span class="ic">ℹ</span><div>Teklife katalogdan en az bir kalem ekleyin.</div></div>'; return; }
+    try {
+      const r = await POST('/api/quotes/preview', payload());
+      r.lines.forEach((l, i) => { const cell = $(`[data-amt="${i}"]`, m.el); if (cell) cell.textContent = Mraw(l.amount, r.currency); });
+      if (r.days) $$('[data-days]', m.el).forEach((inp) => { inp.placeholder = String(r.days); });
+      box.innerHTML = `<div class="grid g2"><div></div><div class="card"><div class="kv">
+        <div>Ara toplam</div><div class="num">${Mraw(r.subtotal, r.currency)}</div>
+        ${num(r.discount) > 0 ? `<div>Genel indirim</div><div class="num">−${Mraw(r.discount, r.currency)}</div>` : ''}
+        <div>Toplam (KDV hariç)</div><div class="num">${Mraw(r.net, r.currency)}</div><div>KDV</div><div class="num">${Mraw(r.kdv, r.currency)}</div>
+        <div class="strong">Genel toplam</div><div class="num strong">${Mraw(r.total, r.currency)}</div>
+        ${r.profit !== null ? `<div>Maliyet / kâr</div><div class="num">${Mraw(r.cost, r.currency)} / <b>${Mraw(r.profit, r.currency)}</b></div>` : ''}</div></div></div>`;
+    } catch (e) { box.innerHTML = `<div class="alert warning"><span class="ic">⚠</span><div>${esc(e.message)}</div></div>`; }
+  }, 250); };
+  const renderLines = () => {
+    $('#ql', m.el).innerHTML = tableHTML(['Ürün / hizmet', 'Miktar', 'Gün', 'Birim fiyat', 'İndirim %', 'Tutar', ''], lines.map((l, i) => `<tr>
+      <td class="wrap">${l.item_id ? `<b>${esc(l.name)}</b>` : `<input data-k="name" data-i="${i}" value="${esc(l.name || '')}" placeholder="Kalem adı"${dis}>`}<div class="small muted">${esc(l.spec || '')}${l.unit ? ' · ' + esc(units[l.unit] || l.unit) : ''}</div></td>
+      <td><input type="number" step="any" min="0" style="width:80px" data-k="qty" data-i="${i}" value="${esc(l.qty || '1')}"${dis}></td>
+      <td>${l.unit === 'gun_adet' ? `<input type="number" step="1" min="1" style="width:70px" data-k="days" data-days data-i="${i}" value="${esc(l.days || '')}"${dis}>` : '<span class="muted">–</span>'}</td>
+      <td><div class="inline"><input type="number" step="0.01" min="0" style="width:120px" data-k="unit_price" data-i="${i}" value="${esc(l.unit_price || '')}"${dis}>
+        ${l.item_id ? `<span class="small muted">${l.currency === 'USD' ? 'USD' : 'TL'}</span>` : `<select data-k="currency" data-i="${i}" style="width:80px"${dis}><option value="TRY"${l.currency !== 'USD' ? ' selected' : ''}>TL</option><option value="USD"${l.currency === 'USD' ? ' selected' : ''}>USD</option></select>`}</div></td>
+      <td><input type="number" step="any" min="0" max="100" style="width:70px" data-k="discount_pct" data-i="${i}" value="${esc(l.discount_pct || '0')}"${dis}></td>
+      <td class="num" data-amt="${i}">–</td><td>${locked ? '' : `<button type="button" class="btn sm danger" data-rm="${i}" aria-label="Kalemi kaldır">✕</button>`}</td></tr>`));
+    $$('[data-k]', m.el).forEach((inp) => { inp.addEventListener('input', () => { lines[inp.dataset.i][inp.dataset.k] = inp.value; preview(); }); });
+    $$('[data-rm]', m.el).forEach((b) => { b.onclick = () => { lines.splice(Number(b.dataset.rm), 1); renderLines(); }; });
+    preview();
+  };
+  renderLines();
+  form.addEventListener('input', (e) => { if (!e.target.dataset.k) preview(); });
+  if ($('#qadd', m.el)) $('#qadd', m.el).onchange = (e) => { const it = byId[e.target.value]; if (it) { lines.push(fromItem(it)); renderLines(); } e.target.value = ''; };
+  if ($('#qfree', m.el)) $('#qfree', m.el).onclick = () => { lines.push({ item_id: null, section: 'diger', name: '', spec: '', unit: 'adet', qty: '1', unit_price: '', currency: 'TRY', discount_pct: '0' }); renderLines(); };
+  form.onsubmit = guard(async (e) => {
+    e.preventDefault();
+    const data = payload();
+    const saved = row ? await PUT(`/api/e/quotes/${row.id}`, data) : await POST('/api/e/quotes', data);
+    m.close(); toast(`Teklif kaydedildi: ${saved.number}`);
+    if (location.hash !== '#/teklifler') location.hash = '#/teklifler'; else route();
+  });
+  if ($('#qdel', m.el)) $('#qdel', m.el).onclick = guard(async () => {
+    if (!(await confirmBox('Teklif silinsin mi? İşlem geçmişine kaydedilir.'))) return;
+    await DEL(`/api/e/quotes/${row.id}`); m.close(); toast('Silindi'); route();
+  });
+}
+
 /* ---- Ayarlar ve yönetim */
 PAGES.ayarlar = async (el) => {
   const admin = S.user.role === 'admin';
@@ -980,8 +1117,8 @@ PAGES.ayarlar = async (el) => {
       ['default_kdv', 'Varsayılan KDV %'], ['corporate_tax_pct', 'Kurumlar vergisi % (tahmini vergi)'], ['monthly_hours_divisor', 'Aylık çalışma saati böleni (fazla mesai)'], ['payroll_day', 'Maaş ödeme günü']],
       'Kur değişikliği, yeni USD kayıtlarına ve raporların USD görünümüne uygulanır; mevcut kayıtlar kendi kurlarıyla saklanır.');
       fxCard(c); }],
-    ['quote', 'Teklif belgesi', (c) => settingsForm(c, [['quote_validity', 'Teklif geçerlilik süresi'], ['contact_email', 'İletişim e-postası'], ['contact_web', 'Web sitesi'],
-      ['contact_instagram', 'Instagram'], ['brand_tagline', 'Slogan']],
+    ['quote', 'Teklif belgesi', (c) => settingsForm(c, [['quote_validity', 'Teklif geçerlilik süresi'], ['quote_payment_terms', 'Varsayılan ödeme koşulu'], ['contact_email', 'Satış e-postası'],
+      ['contact_info_email', 'Genel iletişim e-postası'], ['contact_web', 'Web sitesi'], ['contact_instagram', 'Instagram'], ['brand_tagline', 'Slogan'], ['rental_note', 'Kiralama tekliflerine eklenen not']],
       'Bu bilgiler PDF teklifin alt bilgisinde görünür. Varsayılanlar “PiXeL X Ajans Hizmetleri 2026” belgesinden alınmıştır.')],
     ['cats', 'Gelir / gider kategorileri', (c) => crud(c, 'categories')],
     ['audit', 'İşlem geçmişi', async (c) => { c.innerHTML = auditTable(await GET('/api/audit?limit=300')); }],

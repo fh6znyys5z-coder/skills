@@ -11,7 +11,7 @@ from fastapi import Body, Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import __version__, backup, crud, db, exports, finance as fin, fx, security, seed, services
+from . import __version__, backup, catalog, crud, db, exports, finance as fin, fx, security, seed, services
 from .money import D, jsonable
 from .schema import ADMIN, CATEGORY_KINDS, ENTITIES, FINANCE, ROLES, SALES, VIEWER
 
@@ -29,6 +29,7 @@ SETTING_RULES = {  # anahtar: (izinli roller, tip)
     "include_sample": (FIN, "bool"), "backup_hour": (ADM, "int"), "backup_keep": (ADM, "int"), "payroll_day": (FIN, "int"),
     "quote_validity": (FIN, "str"), "contact_email": (FIN, "str"), "contact_web": (FIN, "str"),
     "contact_instagram": (FIN, "str"), "brand_tagline": (FIN, "str"), "usd_auto_update": (FIN, "bool"),
+    "contact_info_email": (FIN, "str"), "quote_payment_terms": (FIN, "str"), "rental_note": (FIN, "str"),
 }
 
 
@@ -37,6 +38,7 @@ async def lifespan(app: FastAPI):
     conn = db.connect()
     db.create_schema(conn)
     seed.seed_config(conn)
+    catalog.seed_catalog(conn)
     seed.ensure_admin(conn)
     if os.environ.get("PIXEL_SAMPLE_DATA", "1") == "1":
         seed.seed_sample(conn)
@@ -424,6 +426,27 @@ def campaign_pdf(cid: int, request: Request, user=Depends(ANY)):
     pdf = exports.quote_pdf(C(request), cid)
     return Response(pdf, media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="PiXeL_teklif_{cid}.pdf"'})
+
+
+# --- Katalog teklifleri (LED satış, kiralama, ajans) ----------------------------------------------
+
+@app.post("/api/quotes/preview")
+def quote_preview(request: Request, body: dict = Body(...), user=Depends(ANY)):
+    """Kaydetmeden teklif toplamlarını hesaplar (formdaki canlı özet için)."""
+    return J(catalog.compute(C(request), body))
+
+
+@app.post("/api/quotes/{qid}/invoice")
+def quote_invoice(qid: int, request: Request, user=Depends(FIN)):
+    return J(catalog.to_invoice(C(request), qid, user, ip(request)))
+
+
+@app.get("/api/quotes/{qid}/quote.pdf")
+def quote_doc_pdf(qid: int, request: Request, user=Depends(ANY)):
+    q = crud.get(C(request), "quotes", qid)
+    pdf = exports.catalog_quote_pdf(C(request), qid)
+    return Response(pdf, media_type="application/pdf",
+                    headers={"Content-Disposition": f'attachment; filename="PiXeL_{q["number"]}.pdf"'})
 
 
 # --- Simülasyon -------------------------------------------------------------------------------

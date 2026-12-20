@@ -289,6 +289,7 @@ ENTITIES: dict[str, dict] = {
             f("number", "Fatura no", required=True, unique=True),
             f("customer_id", "Müşteri", "ref", ref="customers", required=True),
             f("campaign_id", "Kampanya", "ref", ref="campaigns"),
+            f("category_id", "Gelir türü", "ref", ref="categories", list=False, help="Boşsa reklam satış geliri sayılır"),
             f("date", "Tarih", "date", required=True),
             f("due_date", "Vade (ilk taksit)", "date", required=True),
             f("net_amount", "Tutar (KDV hariç)", "money", required=True),
@@ -297,6 +298,47 @@ ENTITIES: dict[str, dict] = {
             f("fx_rate", "Kur", "dec", default="1", list=False),
             f("installments", "Taksit sayısı (vadeli)", "int", default=1, list=False),
             f("note", "Not", list=False),
+        ],
+    },
+    "catalog_items": {
+        "label": "Ürün ve hizmet kataloğu", "write": W_FIN, "sample": False, "order": "section, id",
+        "fields": [
+            f("section", "Bölüm", "enum", required=True, options=None),  # CATALOG_SECTIONS aşağıda atanır
+            f("name", "Ürün / hizmet", required=True, unique=True),
+            f("spec", "Ölçü / kapsam"),
+            f("unit", "Birim", "enum", required=True, options=None, default="adet"),
+            f("price", "Birim fiyat (KDV hariç)", "money", required=True),
+            f("currency", "Para birimi", "enum", options=CURRENCIES, default="TRY"),
+            f("cost", "Birim maliyet (isteğe bağlı)", "money", list=False, help="Girilirse tekliflerde kâr marjı hesaplanır"),
+            f("kdv_rate", "KDV %", "dec", default="20", list=False),
+            f("active", "Satışta", "bool", default=1),
+            f("description", "Açıklama", "text", list=False),
+            f("source", "Kaynak belge", list=False),
+        ],
+    },
+    "quotes": {
+        "label": "Teklifler", "write": W_SALES, "sample": False, "order": "date desc, id desc",
+        "fields": [
+            f("number", "Teklif no", unique=True, help="Boş bırakılırsa otomatik verilir"),
+            f("customer_id", "Müşteri", "ref", ref="customers", required=True),
+            f("date", "Teklif tarihi", "date", required=True),
+            f("valid_until", "Geçerlilik sonu", "date"),
+            f("status", "Durum", "enum", required=True, options={"taslak": "Taslak", "gonderildi": "Gönderildi", "kabul": "Kabul edildi",
+                                                                  "red": "Reddedildi", "faturalandi": "Faturalandı"}, default="taslak"),
+            f("kind", "Tür", "enum", options={"satis": "Satış", "kiralama": "Kiralama", "ajans": "Ajans", "karma": "Karma"}, computed=True),
+            f("currency", "Teklif para birimi", "enum", options=CURRENCIES, default="TRY"),
+            f("fx_rate", "USD/TRY kuru", "dec", list=False),
+            f("event_start", "Etkinlik / kiralama başlangıcı", "date", list=False),
+            f("event_end", "Etkinlik / kiralama bitişi", "date", list=False),
+            f("discount_pct", "Genel indirim %", "dec", default="0", list=False),
+            f("payment_terms", "Ödeme koşulu", list=False),
+            f("lines", "Kalemler", "json", required=True, list=False),
+            f("net_amount", "Tutar (KDV hariç)", "money", computed=True),
+            f("kdv_amount", "KDV", "money", computed=True, list=False),
+            f("total_amount", "Genel toplam", "money", computed=True),
+            f("cost_amount", "Maliyet", "money", computed=True, list=False),
+            f("invoice_id", "Fatura", "ref", ref="invoices", computed=True, list=False),
+            f("notes", "Notlar", "text", list=False),
         ],
     },
     "scenarios": {
@@ -309,6 +351,23 @@ ENTITIES: dict[str, dict] = {
         ],
     },
 }
+
+CATALOG_SECTIONS = {
+    "satis_ic": "Satış · İç mekân LED Poster",
+    "satis_dis": "Satış · Dış mekân LED Poster",
+    "satis_kup": "Satış · Küp LED Box",
+    "kiralama": "Kiralama · LED ekran",
+    "ajans_sosyal": "Ajans · Sosyal medya paketi",
+    "ajans_produksiyon": "Ajans · Video, drone ve fotoğraf",
+    "ajans_tasarim": "Ajans · Tasarım, reklam ve web",
+    "diger": "Diğer",
+}
+CATALOG_UNITS = {"adet": "Adet", "gun_adet": "Gün × adet", "ay": "Ay", "paket": "Paket"}
+for _f in ENTITIES["catalog_items"]["fields"]:
+    if _f["name"] == "section":
+        _f["options"] = CATALOG_SECTIONS
+    elif _f["name"] == "unit":
+        _f["options"] = CATALOG_UNITS
 
 SYSTEM_TABLES = """
 CREATE TABLE IF NOT EXISTS users (
@@ -367,4 +426,7 @@ DEFAULT_SETTINGS = {
     "contact_web": "www.pixelxnetwork.com",
     "contact_instagram": "@pixelxnetwork",
     "brand_tagline": "Görünürlük Gelecektir.",
+    "contact_info_email": "info@pixelxnetwork.com",
+    "quote_payment_terms": "Peşin",  # Ajans Hizmetleri 2026: "Tarifeler ön ödemelidir"
+    "rental_note": "Çoklu ekran ve uzun süreli kiralamalar için özel fiyatlandırma.",
 }

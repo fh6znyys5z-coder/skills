@@ -303,6 +303,12 @@ BEFORE_SAVE = {
     "payables": _payable_before, "time_bands": _band_before, "work_logs": _worklog_before, "units": _unit_before,
     "scenarios": _scenario_before, "bookings": _bookings_before, "payroll_items": _payroll_before,
 }
+def _quote_before(conn, data, existing):
+    from . import catalog  # döngüsel içe aktarmayı önlemek için
+    return catalog.before_save(conn, data, existing)
+
+
+BEFORE_SAVE["quotes"] = _quote_before
 AFTER_SAVE = {"invoices": _invoice_after, "payroll_items": _payroll_after}
 BEFORE_DELETE = {"invoices": _invoice_delete, "payables": _payable_delete, "payroll_items": _payroll_delete,
                  "transactions": _tx_delete}
@@ -646,8 +652,13 @@ def pnl(conn, start: date, end: date) -> dict:
                 fixed += amount
 
     sales_cat = conn.execute("SELECT id FROM categories WHERE name = 'Reklam satış geliri'").fetchone()
-    for inv in conn.execute(f"SELECT * FROM invoices t WHERE date BETWEEN ? AND ?{sf}", (s, e)):
-        add(sales_cat["id"] if sales_cat else None, "Reklam satış geliri", "gelir", "degisken", D(inv["net_amount"]) * D(inv["fx_rate"] or 1))
+    for inv in conn.execute(f"SELECT t.*, c.name cname FROM invoices t LEFT JOIN categories c ON c.id = t.category_id "
+                            f"WHERE t.date BETWEEN ? AND ?{sf}", (s, e)):
+        amount = D(inv["net_amount"]) * D(inv["fx_rate"] or 1)
+        if inv["category_id"] and inv["cname"]:  # faturada gelir türü seçiliyse (ör. LED satış, kiralama, ajans)
+            add(inv["category_id"], inv["cname"], "gelir", "degisken", amount)
+        else:
+            add(sales_cat["id"] if sales_cat else None, "Reklam satış geliri", "gelir", "degisken", amount)
     for t in conn.execute(f"SELECT t.*, c.name cname, c.kind, c.behavior FROM transactions t JOIN categories c ON c.id = t.category_id "
                           f"WHERE t.date BETWEEN ? AND ? AND c.kind IN ('gelir','direkt','faaliyet','finansman','vergi'){sf}", (s, e)):
         net = fin.net_from_gross(t["amount"], t["kdv_rate"] or 0) * D(t["fx_rate"] or 1)

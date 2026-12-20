@@ -341,6 +341,28 @@ apps/pixel-finance/
 * **Arayüz:** derleme gerektirmeyen tek sayfa uygulama; masaüstü, iPad ve iPhone için duyarlı tasarım.
   Grafikler SVG, harici CDN yok.
 
+### Ürün ve hizmet kataloğu, teklifler
+
+**Ürün ve hizmet kataloğu** ekranı PiXeL X'in 2026 belgelerindeki fiyatlarla gelir (`app/catalog.py`, rakamlar belgelerden birebir):
+
+| Belge | İçerik | Fiyat |
+|---|---|---|
+| Satış Fiyat Listesi 2026 | 6 iç mekân, 9 dış mekân LED Poster, 4 Küp LED Box | USD / adet, KDV hariç |
+| LED Kiralama Kataloğu 2026 | P1.86 GOB iç mekân LED Poster: tekli düz 10.000 TL, katlanabilir 12.000 TL | TL / gün / adet, KDV hariç |
+| Ajans Hizmetleri 2026 | Sosyal medya Paket A–D, video/drone/fotoğraf, tasarım ve web | TL, KDV hariç, peşin |
+
+Katalog yalnızca boşken bir kez yüklenir ve gerçek kayıt sayılır (örnek veri silinince kaybolmaz); her kalem düzenlenebilir,
+isteğe bağlı birim maliyet girilirse tekliflerde kâr gösterilir. **Teklifler** ekranında katalogdan satış, kiralama ve ajans kalemleri
+tek teklifte birleştirilir; kiralama gün sayısı etkinlik tarihlerinden hesaplanır, USD fiyatlar teklif kuruyla TL'ye çevrilir.
+Teklif kurumsal PDF olarak indirilir; kabul edilince “Faturala” alacak faturası oluşturur ve gelir, en büyük payı taşıyan türün
+kategorisine (LED ekran satış / kiralama / ajans hizmet geliri) yazılır. Faturalanmış teklifin tutarı değiştirilemez.
+
+```
+Satır tutarı = miktar × gün (yalnız günlük kiralama) × birim fiyat × (1 − satır indirimi) × kur (para birimi farklıysa)
+Toplam (KDV hariç) = Σ satır − genel indirim;  KDV = Σ satır payı × KDV oranı;  Genel toplam = toplam + KDV
+Geçerlilik sonu = teklif tarihi + Ayarlar'daki süre (“3 iş günü”: hafta sonu sayılmaz)
+```
+
 ### Döviz kuru (TCMB)
 
 USD/TRY kuru her gün TCMB gösterge kurlarından (`tcmb.gov.tr/kurlar/today.xml`, ABD Doları döviz satış) otomatik çekilir
@@ -367,7 +389,7 @@ Mavi–mor ve mavi–camgöbeği çiftleri bu testten geçemediği için veri se
 
 ## 9. Test sonuçları
 
-`python3 -m pytest` → **33 passed** (Python 3.13.18, FastAPI 0.165, 2026-12-08).
+`python3 -m pytest` → **35 passed** (Python 3.13.18, FastAPI 0.165, 2026-12-08).
 
 | Dosya | Test | Doğrulanan |
 |---|---|---|
@@ -399,6 +421,8 @@ Mavi–mor ve mavi–camgöbeği çiftleri bu testten geçemediği için veri se
 | | test_simulation_endpoints | Simülasyon ve karşılaştırma uçları |
 | | test_exports | Excel (.xlsx) ve PDF teklif |
 | | test_quote_pdf_brand_and_editable_contact | PDF teklifte kurumsal Poppins yazı tipi gömülü; geçerlilik ve iletişim Ayarlar'dan değişir |
+| | test_catalog_seeded_from_documents | Katalog fiyatları belgelerle birebir, örnek veri değil |
+| | test_catalog_quote_rental_sale_agency_to_invoice | Kiralama+satış+ajans teklifi, kur, indirim, KDV, geçerlilik, PDF, faturalama, gelir türü |
 | | test_tcmb_parse_and_update | TCMB bülteninden USD kuru, hata halinde eski kurun korunması, elle giriş kaynağı |
 | | test_sample_toggle_and_delete_and_backup_restore | Örnek veri filtresi, yedek, geri yükleme, yol geçişi engeli |
 | | test_settings_validation | Ayar doğrulaması |
