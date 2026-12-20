@@ -30,8 +30,19 @@ if [ "$(cat .venv/.req 2>/dev/null)" != "$REQ_SUM" ]; then
   echo "$REQ_SUM" > .venv/.req
 fi
 
-# 3) İlk kurulumda yönetici şifresi
-if [ ! -f data/pixel_finance.db ]; then
+# 3) Veri klasörü: uygulama klasöründen ayrı, Belgeler'de sabit bir yer.
+#    Uygulama klasörü silinse veya yeni sürümle değiştirilse de kayıtlar korunur.
+DATA_DIR="${PIXEL_DATA_DIR:-$HOME/Documents/PiXeL FINANCE Veri}"
+mkdir -p "$DATA_DIR" || fail "Veri klasörü oluşturulamadı: $DATA_DIR"
+if [ ! -f "$DATA_DIR/pixel_finance.db" ] && [ -f data/pixel_finance.db ]; then
+  say "Kayıtlarınız kalıcı veri klasörüne kopyalanıyor…"
+  cp -R data/. "$DATA_DIR/" || fail "Veriler kopyalanamadı."
+  echo "  Eski kopya yerinde bırakıldı: $(pwd)/data"
+fi
+export PIXEL_DATA_DIR="$DATA_DIR"
+
+# 4) İlk kurulumda yönetici şifresi
+if [ ! -f "$DATA_DIR/pixel_finance.db" ]; then
   say "İlk kurulum: 'admin' kullanıcısı için bir şifre belirleyin (en az 10 karakter)."
   while true; do
     read -r -s -p "Şifre: " P1; echo
@@ -43,12 +54,13 @@ if [ ! -f data/pixel_finance.db ]; then
   export PIXEL_ADMIN_PASSWORD="$P1"
 fi
 
-# 4) Adresler
+# 5) Adresler
 IP="$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null)"
 say "PiXeL FINANCE açılıyor"
 echo "  Bu Mac'te : http://localhost:$PORT"
 [ -n "$IP" ] && echo "  iPad/iPhone (aynı Wi-Fi): http://$IP:$PORT"
 echo "  Kullanıcı : admin"
+echo "  Verileriniz: $DATA_DIR (yedekler: backups alt klasörü)"
 echo "  Durdurmak için bu pencerede Ctrl+C"
 (sleep 3; open "http://localhost:$PORT") &
 

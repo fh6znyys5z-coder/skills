@@ -68,6 +68,9 @@ python3 -m pytest          # 30 test
    (veya Finder'da dosyaya sağ tıklayıp **Aç**).
 3. İlk seferde Python ortamı kurulur ve `admin` için şifre sorulur. Sonraki seferlerde doğrudan açılır.
 4. Betik, iPad/iPhone için yerel ağ adresini de yazar (ör. `http://192.168.1.20:8000`).
+5. Kayıtlar uygulama klasöründe değil, **Belgeler → PiXeL FINANCE Veri** klasöründe tutulur (yedekler `backups` alt klasöründe).
+   Uygulama klasörü silinse veya yeni sürümle değiştirilse de veriler korunur; güncellemek için yeni sürümü indirip başlatmak yeterlidir.
+   Eski sürümlerdeki `data` klasörü ilk açılışta buraya otomatik kopyalanır.
 
 ### Bilgisayar olmadan, internette çalıştırma (Render.com – iPad'den yapılabilir)
 

@@ -63,6 +63,10 @@ def seed_sample(conn) -> None:
     """Uygulamanın tüm ekranlarını göstermek için ÖRNEK veri (is_sample=1)."""
     if db.get_setting(conn, "sample_seeded") == "1":
         return
+    if sample_count(conn):  # örnekler zaten var (ör. bayrak kaybolmuş bir kopya): tekrar yükleme
+        with db.tx(conn):
+            conn.execute("INSERT OR REPLACE INTO settings(key, value) VALUES ('sample_seeded', '1')")
+        return
     today = db.today()
     start = fin.add_months(fin.month_start(today), -4)
     cat = {r["name"]: r["id"] for r in conn.execute("SELECT id, name FROM categories")}

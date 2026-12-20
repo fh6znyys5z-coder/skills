@@ -53,6 +53,10 @@ async def lifespan(app: FastAPI):
     yield
     for w in workers:
         w.stop_event.set()
+    try:  # kapanışta WAL günlüğünü ana dosyaya yaz: veritabanı tek dosya olarak kopyalanabilir kalsın
+        conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    except Exception as exc:  # kapanışı engellememeli
+        print(f"[kapanış] {exc}")
     conn.close()
 
 
