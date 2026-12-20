@@ -80,6 +80,13 @@ Tüm hafıza düz metindir: okuyabilir, düzenleyebilir, `git` ile sürümleyebi
 Ajanlar eklentinin kendi dosyalarını değiştirmez; öğrendiklerini yalnızca `ajans-hafiza/`
 içine yazar.
 
+## Sanal ofis (PiXeL Ad)
+
+Ajanları kendi odalarında, çalışırken görmek için: `apps/pixel-ad-ofis` (çalıştırma:
+`python3 apps/pixel-ad-ofis/server.py --hafiza <klasör>/ajans-hafiza`, ayrıntı o klasörün README'sinde).
+Eklentideki `hooks/hooks.json`, ajan çağrılarını `ajans-hafiza/ofis/olaylar.jsonl` dosyasına kaydeder;
+ofis bu dosyadan her ajanın durumunu (boşta / çalışıyor / bitti) ve son görevini gösterir.
+
 ## Sınırlar (dürüstçe)
 
 - Yapay zeka video modelleri (Sora, Veo, Kling, Runway ...) için ortamda API anahtarı ve
@@ -96,9 +103,10 @@ plugins/sanal-reklam-ajansi/
   .claude-plugin/plugin.json
   agents/        6 ajan
   commands/      /ajans, /ajans-rapor, /ajans-gelistir
+  hooks/         hooks.json: ajan çağrılarını sanal ofis için kaydeder
   skills/reklam-ajansi/
     SKILL.md     koordinatör iş akışı
     references/  iş akışları, gelişim döngüsü
-    scripts/     hafiza_baslat.py, metrik_kaydet.py, html_to_png.py, video_araclari.py
+    scripts/     hafiza_baslat.py, metrik_kaydet.py, html_to_png.py, video_araclari.py, ofis_durum.py
     templates/   brief şablonu, ajans-hafiza başlangıç dosyaları
 ```

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PiXeL Ad · Sanal Ofis</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="ust">
+    <div class="marka">
+      <span class="logo">PiXeL <b>Ad</b></span>
+      <span class="alt">Sanal Ofis</span>
+    </div>
+    <div class="sayaclar" id="sayaclar" aria-live="polite"></div>
+    <div class="baglanti" id="baglanti"><span class="nokta"></span><span id="baglanti-metin">Bağlanıyor…</span></div>
+  </header>
+
+  <div class="uyari" id="uyari" hidden></div>
+
+  <main class="yerlesim">
+    <section class="kat" aria-label="Ofis odaları">
+      <div class="odalar" id="odalar"></div>
+    </section>
+    <aside class="akis" aria-label="Ofis akışı">
+      <h2>Ofis akışı</h2>
+      <ol id="akis"></ol>
+    </aside>
+  </main>
+
+  <dialog id="ayrinti" class="ayrinti">
+    <form method="dialog"><button class="kapat" aria-label="Kapat">✕</button></form>
+    <div id="ayrinti-icerik"></div>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>

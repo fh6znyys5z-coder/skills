@@ -29,6 +29,10 @@ koordinasyon sende.
 
 Ajanlar (subagent) mevcut değilse (ör. eklenti olmadan yalnızca skill yüklendiyse), ajan
 dosyalarını `../../agents/*.md` içinden okuyup o rolü kendin üstlen; adımları aynı sırayla uygula.
+Bu durumda sanal ofisin (`apps/pixel-ad-ofis`) ajanı doğru göstermesi için rolü üstlenmeden önce
+`python3 <skill>/scripts/ofis_durum.py basla --ajan <ajan> --gorev "<kısa görev>" --proje <proje>`,
+bitince `... bitir --ajan <ajan> --ozet "<tek cümle>"` çalıştır. Ajanları Agent aracıyla
+çağırdığında bunu eklentinin hook'u otomatik yapar; elle yazma.
 
 ## 0. Hafızayı hazırla (her oturumun başında)
 
@@ -126,4 +130,4 @@ dosyasına işle — müşteri geri bildirimi müdürün puanından daha ağırd
 - `references/is-akisi.md` — teslimat türlerine göre hazır iş akışları ve ölçüler
 - `references/gelisim-dongusu.md` — kendini geliştirme ve sürdürülebilirlik döngüsü
 - `scripts/hafiza_baslat.py`, `scripts/metrik_kaydet.py`, `scripts/html_to_png.py`,
-  `scripts/video_araclari.py`
+  `scripts/video_araclari.py`, `scripts/ofis_durum.py` (sanal ofis durum kaydı)
