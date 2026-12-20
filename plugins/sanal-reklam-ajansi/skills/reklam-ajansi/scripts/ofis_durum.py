@@ -87,9 +87,40 @@ def yanit_metni(yanit) -> str:
     return ""
 
 
+def hafiza_bul(girdi: dict) -> Path | None:
+    """Ajans hafızasını bulur. Claude o an `ajans-hafiza/` ya da bir alt klasörüne geçmiş
+    olabilir, bu yüzden cwd'den ve proje kökünden yukarı doğru aranır."""
+    if os.environ.get("AJANS_HAFIZA"):
+        yol = Path(os.environ["AJANS_HAFIZA"]).expanduser()
+        return yol if yol.is_dir() else None
+    baslangiclar = [girdi.get("cwd"), os.environ.get("CLAUDE_PROJECT_DIR")]
+    for bas in filter(None, baslangiclar):
+        yol = Path(bas).expanduser().resolve()
+        for klasor in (yol, *yol.parents):
+            if klasor.name == "ajans-hafiza" and klasor.is_dir():
+                return klasor
+            if (klasor / "ajans-hafiza").is_dir():
+                return klasor / "ajans-hafiza"
+    return None
+
+
+def arka_planda_mi(arac: dict, yanit) -> bool:
+    """Agent çağrısı arka planda mı başladı? O zaman PostToolUse hemen gelir ama ajan
+    sürüyordur; bitişi SubagentStop kaydeder. Claude Code ajanları bayrak olmadan da
+    arka plana alabildiği için yanıt da incelenir."""
+    if arac.get("run_in_background"):
+        return True
+    if isinstance(yanit, dict):
+        durum = str(yanit.get("status", "")).lower()
+        if "async" in durum or "background" in durum or yanit.get("isAsync") or yanit.get("outputFile"):
+            return True
+    metin = yanit_metni(yanit).lower()
+    return "async agent launched" in metin or "working in the background" in metin
+
+
 def hook(girdi: dict) -> None:
-    hafiza = Path(os.environ.get("AJANS_HAFIZA") or Path(girdi.get("cwd") or ".") / "ajans-hafiza")
-    if not hafiza.is_dir():
+    hafiza = hafiza_bul(girdi)
+    if hafiza is None:
         return
     olay_adi = girdi.get("hook_event_name", "")
     arac = girdi.get("tool_input") or {}
@@ -114,7 +145,7 @@ def hook(girdi: dict) -> None:
             "proje": proje_bul(istem),
         })
     elif olay_adi == "PostToolUse":
-        if arac.get("run_in_background"):
+        if arka_planda_mi(arac, girdi.get("tool_response")):
             return  # arka planda sürüyor; bitişi SubagentStop kaydeder
         yaz(hafiza, {"olay": "bitir", "ajan": ajan, "id": kimlik, "kaynak": "hook",
                      "ozet": kisalt(yanit_metni(girdi.get("tool_response")))})
