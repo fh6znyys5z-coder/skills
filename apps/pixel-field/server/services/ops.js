@@ -7,6 +7,7 @@ const crypto = require('node:crypto');
 const db = require('../db');
 const shifts = require('./shifts');
 const hr = require('./hr');
+const field = require('./field');
 const { nowIso, localDate, HttpError } = require('../util');
 const { audit } = require('../auth');
 
@@ -172,6 +173,85 @@ const OPS = {
     const r = db.get().prepare('INSERT INTO messages(client_id, staff_id, sender_id, body, created_at, read_by_staff, read_by_mgmt) VALUES (?,?,?,?,?,1,0)')
       .run(p.client_id || null, user.id, user.id, str(p.body, 2000, 'Mesaj'), p.at ? shifts.resolveTime(p.at).iso : nowIso());
     return db.get().prepare('SELECT * FROM messages WHERE id = ?').get(r.lastInsertRowid);
+  },
+  // Ekran kontrol listesi. Sorunlu maddelerden tek bir arıza kaydı açılır; ekran açılmıyor veya
+  // yanlış içerik oynuyorsa yayın kesintisi olarak bir aksaklık da başlatılır.
+  screen_check(user, p, ctx) {
+    if (p.client_id) {
+      const dup = db.get().prepare('SELECT * FROM screen_checks WHERE client_id = ?').get(p.client_id);
+      if (dup) return dup;
+    }
+    const v = myVehicle(user.id);
+    if (!v) throw new HttpError(400, 'Size atanmış bir ekran / araç yok. Yöneticinize başvurun.');
+    const at = p.at ? shifts.resolveTime(p.at).iso : nowIso();
+    const s = shifts.activeShift(user.id);
+    const { items, failed } = field.validateItems(user.unit_type, p.items);
+    let kind = p.kind;
+    if (!['shift_start', 'periodic', 'shift_end'].includes(kind)) {
+      kind = s && !db.get().prepare('SELECT 1 FROM screen_checks WHERE shift_id = ?').get(s.id) ? 'shift_start' : 'periodic';
+    }
+    const bat = p.battery_pct == null || p.battery_pct === '' ? null : Number(p.battery_pct);
+    if (bat != null && (isNaN(bat) || bat < 0 || bat > 100)) throw new HttpError(400, 'Batarya seviyesi 0–100 arası olmalı.');
+    const note = str(p.note, 1000, 'Not', false);
+    if (failed.length && !note && !p.photo) throw new HttpError(400, 'Sorunlu madde var: kısa bir açıklama yazın veya fotoğraf ekleyin.');
+    const photo = savePhoto(p.photo);
+    return db.tx(() => {
+    let faultId = null;
+    const f = field.faultFromFailed(failed);
+    if (f) {
+      const fault = OPS.fault(user, { category: f.category, severity: f.severity, description: `Ekran kontrolünde sorun: ${f.labels.join('; ')}.${note ? ' ' + note : ''}`, at }, ctx);
+      faultId = fault.id;
+      if (photo) db.get().prepare('UPDATE faults SET photo = ? WHERE id = ?').run(photo, faultId);
+    }
+    const r = db.get().prepare(`INSERT INTO screen_checks(client_id, user_id, vehicle_id, shift_id, kind, items, failed_count, battery_pct, note, photo, lat, lng, fault_id, created_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(p.client_id || null, user.id, v.id, s ? s.id : null, kind, JSON.stringify(items), failed.length,
+      bat, note, photo, p.lat ?? null, p.lng ?? null, faultId, at);
+    const id = Number(r.lastInsertRowid);
+    const broadcastFail = failed.filter(x => x.broadcast);
+    if (broadcastFail.length) {
+      const open = db.get().prepare("SELECT 1 FROM incidents WHERE vehicle_id = ? AND status = 'open' AND category IN ('screen','content')").get(v.id);
+      if (!open) {
+        OPS.incident_open(user, {
+          category: broadcastFail[0].key === 'content' ? 'content' : 'screen', affects_broadcast: true,
+          description: `Ekran kontrolü #${id}: ${broadcastFail.map(x => x.label).join('; ')}`, at, lat: p.lat, lng: p.lng
+        }, ctx);
+      }
+    }
+    audit(user.id, 'screen_check', 'screen_check', id, { failed: failed.length, kind }, ctx.ip);
+    return { ...db.get().prepare('SELECT * FROM screen_checks WHERE id = ?').get(id), fault_id: faultId };
+    });
+  },
+  incident_open(user, p, ctx) {
+    if (p.client_id) {
+      const dup = db.get().prepare('SELECT * FROM incidents WHERE client_id = ?').get(p.client_id);
+      if (dup) return dup;
+    }
+    if (!field.INCIDENT_CATS[p.category]) throw new HttpError(400, 'Aksaklık türünü seçin.');
+    const v = myVehicle(user.id);
+    let start = p.at ? new Date(shifts.resolveTime(p.at).iso) : new Date();
+    const ago = Number(p.minutes_ago || 0);
+    if (isNaN(ago) || ago < 0 || ago > 480) throw new HttpError(400, 'Başlangıç en fazla 8 saat önce olabilir.');
+    start = new Date(start.getTime() - ago * 60000);
+    const affects = p.affects_broadcast === true || p.affects_broadcast === 1 || p.affects_broadcast === '1' || p.affects_broadcast === 'on' ? 1 : 0;
+    const photo = savePhoto(p.photo);
+    const r = db.get().prepare(`INSERT INTO incidents(client_id, user_id, created_by, vehicle_id, category, affects_broadcast, description, photo, lat, lng, started_at, created_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).run(p.client_id || null, user.id, user.id, v ? v.id : null, p.category, affects,
+      str(p.description, 1000, 'Açıklama'), photo, p.lat ?? null, p.lng ?? null, start.toISOString(), nowIso());
+    const id = Number(r.lastInsertRowid);
+    hr.notify(hr.managers(), `Aksaklık #${id}: ${field.INCIDENT_CATS[p.category]}`, `${user.name} · ${v ? v.code : 'araç yok'}${affects ? ' · YAYIN DURDU' : ''} · ${String(p.description).slice(0, 80)}`, affects ? 'danger' : 'warning');
+    audit(user.id, 'incident_open', 'incident', id, { category: p.category, affects }, ctx.ip);
+    return db.get().prepare('SELECT * FROM incidents WHERE id = ?').get(id);
+  },
+  incident_close(user, p, ctx) {
+    const i = db.get().prepare('SELECT * FROM incidents WHERE id = ? AND user_id = ?').get(p.incident_id, user.id);
+    if (!i) throw new HttpError(404, 'Aksaklık kaydı bulunamadı.');
+    if (i.status === 'closed') return i;
+    const at = p.at ? shifts.resolveTime(p.at).iso : nowIso();
+    if (at < i.started_at) throw new HttpError(400, 'Bitiş zamanı başlangıçtan önce olamaz.');
+    db.get().prepare("UPDATE incidents SET status = 'closed', ended_at = ?, resolution = ?, closed_by = ? WHERE id = ?").run(at, str(p.resolution, 500, 'Not', false), user.id, i.id);
+    hr.notify(hr.managers(), `Aksaklık #${i.id} giderildi`, `${user.name}: ${field.INCIDENT_CATS[i.category]} · ${field.incidentDurationMin({ ...i, ended_at: at })} dk`, 'success');
+    audit(user.id, 'incident_close', 'incident', i.id, null, ctx.ip);
+    return db.get().prepare('SELECT * FROM incidents WHERE id = ?').get(i.id);
   },
   sos(user, p, ctx) {
     if (p.client_id) {

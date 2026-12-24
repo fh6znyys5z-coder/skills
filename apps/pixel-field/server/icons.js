@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ICONS = `house list-checks map clock coffee play square circle-stop battery-charging triangle-alert camera wallet
+const ICONS = `clipboard-check octagon-alert calendar-range cloud-rain shield-alert construction car-front zap heart-pulse badge-check circle-alert image file-up palette type traffic-cone list-todo circle-dot sparkles house list-checks map clock coffee play square circle-stop battery-charging triangle-alert camera wallet
 calendar-days megaphone message-circle siren wifi-off wifi bell user log-out sun moon plus check x chevron-right chevron-left
 users bike footprints route radar file-spreadsheet file-text shield settings database download upload refresh-cw activity
 gauge wrench clipboard-list navigation map-pin send history key-round trash-2 pencil eye monitor cpu filter search lock

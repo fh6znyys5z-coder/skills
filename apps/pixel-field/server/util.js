@@ -84,6 +84,26 @@ function inZone(zone, lat, lng) {
   return haversineM(zone.lat, zone.lng, lat, lng) <= zone.radius_m;
 }
 
+// Bir noktanın çoklu çizgiye (güzergâh) en kısa uzaklığı, metre. Şehir ölçeğinde yerel düzlem yaklaşımı.
+function pointToPolylineM(lat, lng, points) {
+  if (!points || !points.length) return Infinity;
+  const R = 6371000, k = Math.cos(lat * Math.PI / 180);
+  const xy = (a, b) => [(b - lng) * Math.PI / 180 * R * k, (a - lat) * Math.PI / 180 * R];
+  if (points.length === 1) { const [x, y] = xy(points[0][0], points[0][1]); return Math.hypot(x, y); }
+  let best = Infinity;
+  for (let i = 1; i < points.length; i++) {
+    const [x1, y1] = xy(points[i - 1][0], points[i - 1][1]);
+    const [x2, y2] = xy(points[i][0], points[i][1]);
+    const dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy;
+    const t = L ? Math.max(0, Math.min(1, -(x1 * dx + y1 * dy) / L)) : 0;
+    best = Math.min(best, Math.hypot(x1 + t * dx, y1 + t * dy));
+  }
+  return best;
+}
+
+// ISO hafta günü (1 = Pazartesi … 7 = Pazar), YYYY-MM-DD için.
+function isoWeekday(ds) { const g = new Date(ds + 'T12:00:00Z').getUTCDay(); return g === 0 ? 7 : g; }
+
 function sha256(s) { return crypto.createHash('sha256').update(s).digest('hex'); }
 function randomToken(bytes = 32) { return crypto.randomBytes(bytes).toString('base64url'); }
 
@@ -95,5 +115,5 @@ class HttpError extends Error {
 
 module.exports = {
   TZ, localParts, localDate, localMonth, zonedToUtc, addDays, daysBetween, monthRange, isoWeekKey,
-  nowIso, haversineM, pathDistanceM, inZone, sha256, randomToken, round2, HttpError
+  nowIso, haversineM, pathDistanceM, inZone, pointToPolylineM, isoWeekday, sha256, randomToken, round2, HttpError
 };

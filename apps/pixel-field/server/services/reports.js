@@ -5,6 +5,7 @@ const ExcelJS = require('exceljs');
 const PDFDocument = require('pdfkit');
 const db = require('../db');
 const hr = require('./hr');
+const field = require('./field');
 const { localParts, zonedToUtc } = require('../util');
 
 const FONT_DIR = path.dirname(require.resolve('dejavu-fonts-ttf/package.json')) + '/ttf';
@@ -128,6 +129,67 @@ const REPORTS = {
           { key: 'reason', label: 'Gerekçe', width: 30 }, { key: 'status', label: 'Durum', width: 11, map: s => LST[s] }
         ],
         rows, summary: [['Toplam talep', rows.length], ['Onaylı', rows.filter(r => r.status === 'approved').length]]
+      };
+    }
+  },
+  compliance: {
+    title: 'Sefer Tarifesi Uyum Raporu',
+    build(from, to) {
+      const rows = field.compliance(from, to).filter(r => r.status !== 'upcoming');
+      const sm = field.complianceSummary(rows);
+      const pctv = v => (v == null ? '—' : v);
+      const src = s => ({ gps: 'GPS', simulation: 'Simülasyon', mixed: 'Karışık', none: '—' }[s] || '—');
+      return {
+        columns: [
+          { key: 'date', label: 'Tarih', width: 11, map: fmtD }, { key: 'vehicle_code', label: 'Ekran', width: 9 },
+          { key: 'start_time', label: 'Sefer', width: 11, map: (v, r) => `${r.start_time}–${r.end_time}` }, { key: 'route_name', label: 'Güzergâh', width: 22, map: v => v || '—' },
+          { key: 'staff', label: 'Personel', width: 20, map: v => v || '—' }, { key: 'coverage_pct', label: 'Mesai %', width: 8, num: true, map: pctv },
+          { key: 'route_pct', label: 'Güzergâh %', width: 9, num: true, map: pctv }, { key: 'screen_pct', label: 'Yayın %', width: 8, num: true, map: pctv },
+          { key: 'downtime_min', label: 'Kesinti dk', width: 9, num: true }, { key: 'start_delay_min', label: 'Geç başl. dk', width: 9, num: true, map: pctv },
+          { key: 'status', label: 'Sonuç', width: 13, map: s => field.COMPLIANCE[s] || s }, { key: 'data_source', label: 'Konum', width: 9, map: src }
+        ],
+        rows,
+        summary: [['Değerlendirilen sefer', sm.evaluated], ['Uyumlu', sm.by_status.ok || 0], ['Kısmi', sm.by_status.partial || 0],
+          ['Gerçekleşmedi', sm.by_status.missed || 0], ['Aksaklık (mazeretli)', sm.by_status.excused || 0], ['Toplam kesinti (dk)', sm.downtime_min],
+          ['Not', 'Simülasyon konumları ayrı işaretlenir; gerçek GPS ile karıştırılmaz.']]
+      };
+    }
+  },
+  incidents: {
+    title: 'Aksaklık ve Yayın Kesintisi Raporu',
+    build(from, to) {
+      const rows = field.listIncidents({ from, to, limit: 5000 });
+      return {
+        columns: [
+          { key: 'id', label: 'No', width: 6, num: true }, { key: 'started_at', label: 'Başlangıç', width: 16, map: fmtDT },
+          { key: 'ended_at', label: 'Bitiş', width: 16, map: v => v ? fmtDT(v) : 'Devam ediyor' }, { key: 'duration_min', label: 'Süre (dk)', width: 9, num: true },
+          { key: 'vehicle_code', label: 'Ekran', width: 9, map: v => v || '—' }, { key: 'category_label', label: 'Tür', width: 20 },
+          { key: 'affects_broadcast', label: 'Yayın', width: 8, map: v => v ? 'Durdu' : 'Etkilenmedi' }, { key: 'description', label: 'Açıklama', width: 30 },
+          { key: 'user_name', label: 'Bildiren', width: 16, map: (v, r) => v || r.created_by_name || '—' }, { key: 'resolution', label: 'Çözüm', width: 20, map: v => v || '' }
+        ],
+        rows,
+        summary: [['Toplam aksaklık', rows.length], ['Açık', rows.filter(r => r.status === 'open').length],
+          ['Yayın kesintisi (dk)', rows.filter(r => r.affects_broadcast).reduce((a, r) => a + r.duration_min, 0)]]
+      };
+    }
+  },
+  checks: {
+    title: 'Ekran Kontrol Raporu',
+    build(from, to) {
+      const rows = field.listChecks({ from, to, limit: 5000 });
+      const label = Object.fromEntries(field.CHECK_ITEMS.map(i => [i.key, i.label]));
+      const KIND = { shift_start: 'Mesai başı', periodic: 'Ara kontrol', shift_end: 'Mesai sonu' };
+      return {
+        columns: [
+          { key: 'created_at', label: 'Zaman', width: 16, map: fmtDT }, { key: 'vehicle_code', label: 'Ekran', width: 9, map: v => v || '—' },
+          { key: 'user_name', label: 'Personel', width: 18 }, { key: 'kind', label: 'Tür', width: 11, map: k => KIND[k] || k },
+          { key: 'failed_count', label: 'Sorunlu', width: 8, num: true },
+          { key: 'items', label: 'Sorunlu maddeler', width: 40, map: it => Object.entries(it || {}).filter(([, v]) => v === 'fail').map(([k]) => label[k] || k).join('; ') || '—' },
+          { key: 'battery_pct', label: 'Batarya %', width: 9, num: true, map: v => v ?? '—' }, { key: 'fault_id', label: 'Arıza no', width: 8, map: v => v ? '#' + v : '' },
+          { key: 'note', label: 'Not', width: 24, map: v => v || '' }
+        ],
+        rows,
+        summary: [['Kontrol sayısı', rows.length], ['Sorunlu kontrol', rows.filter(r => r.failed_count > 0).length]]
       };
     }
   },

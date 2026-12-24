@@ -54,15 +54,23 @@ export const LABEL = {
   faultSt: { open: 'Açık', in_progress: 'İşlemde', resolved: 'Çözüldü' },
   role: { admin: 'Sistem Yöneticisi', manager: 'Yönetici', staff: 'Saha Personeli' },
   att: { on_time: 'Zamanında', late: 'Geç', absent: 'Devamsız', leave: 'İzinli', not_started: 'Başlamadı', upcoming: 'Planlı' },
-  vehicle: { active: 'Aktif', maintenance: 'Bakımda', passive: 'Pasif' }
+  vehicle: { active: 'Aktif', maintenance: 'Bakımda', passive: 'Pasif' },
+  incCat: { weather: 'Hava koşulu', authority: 'Zabıta / polis uyarısı', route_blocked: 'Güzergâh kapalı', traffic: 'Yoğun trafik / kalabalık', vehicle: 'Araç / ünite sorunu', screen: 'Ekran sorunu', content: 'İçerik / yayın sorunu', power: 'Batarya / enerji bitti', health: 'Sağlık / güvenlik', other: 'Diğer' },
+  incSt: { open: 'Devam ediyor', closed: 'Giderildi' },
+  compliance: { ok: 'Uyumlu', partial: 'Kısmi', missed: 'Gerçekleşmedi', excused: 'Mazeretli', no_data: 'Konum yok', upcoming: 'Planlı' },
+  checkKind: { shift_start: 'Mesai başı', periodic: 'Ara kontrol', shift_end: 'Mesai sonu' }
 };
+export const WEEKDAYS = [[1, 'Pzt'], [2, 'Sal'], [3, 'Çar'], [4, 'Per'], [5, 'Cum'], [6, 'Cmt'], [7, 'Paz']];
 export const TONE = {
   task: { assigned: 'gray', in_progress: 'blue', done: 'green', cancelled: 'gray' },
   leaveSt: { pending: 'amber', approved: 'green', rejected: 'red', cancelled: 'gray' },
   sev: { low: 'gray', medium: 'amber', high: 'red', critical: 'red' },
   faultSt: { open: 'red', in_progress: 'amber', resolved: 'green' },
   att: { on_time: 'green', late: 'amber', absent: 'red', leave: 'blue', not_started: 'red', upcoming: 'gray' },
-  vehicle: { active: 'green', maintenance: 'amber', passive: 'gray' }
+  vehicle: { active: 'green', maintenance: 'amber', passive: 'gray' },
+  incSt: { open: 'red', closed: 'green' },
+  compliance: { ok: 'green', partial: 'amber', missed: 'red', excused: 'blue', no_data: 'gray', upcoming: 'gray' },
+  checkKind: { shift_start: 'blue', periodic: 'gray', shift_end: 'gray' }
 };
 export const badge = (group, v) => `<span class="badge ${TONE[group]?.[v] || ''}">${esc(LABEL[group]?.[v] || v)}</span>`;
 export const srcBadge = s => s === 'simulation' ? `<span class="badge sim" title="Simülasyon verisi — gerçek donanım değildir">SİMÜLASYON</span>`
@@ -164,7 +172,25 @@ export function setTheme(t) {
 export const toggleTheme = () => setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
 export const themeIcon = () => icon(document.documentElement.getAttribute('data-theme') === 'light' ? 'moon' : 'sun');
 
-export const brand = (prod = 'FIELD') => `<span class="brand" aria-label="PiXeL ${prod}"><span class="px">Pi<b>X</b>eL</span><span class="prod">${prod}</span></span>`;
+// Kurumsal kimlik: yönetici logo/yazı tipi yüklediyse onlar kullanılır; yoksa yazılı işaret ve sistem fontu.
+export const BRAND = { logo_url: null, font_url: null, font_family: null };
+export async function loadBrand() {
+  try {
+    Object.assign(BRAND, await (await fetch('/api/brand', { credentials: 'same-origin' })).json());
+  } catch { /* çevrimdışı: varsayılan işaret */ }
+  document.getElementById('brand-font')?.remove();
+  if (BRAND.font_url) {
+    const st = document.createElement('style');
+    st.id = 'brand-font';
+    const fam = String(BRAND.font_family || 'PiXeL Kurumsal').replace(/["\\]/g, '');
+    st.textContent = `@font-face{font-family:"${fam}";src:url("${BRAND.font_url}");font-display:swap}:root{--font:"${fam}",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}`;
+    document.head.appendChild(st);
+  }
+  return BRAND;
+}
+export const brand = (prod = 'FIELD') => BRAND.logo_url
+  ? `<span class="brand has-logo" aria-label="PiXeL ${prod}"><img src="${esc(BRAND.logo_url)}" alt="PiXeL"><span class="prod">${prod}</span></span>`
+  : `<span class="brand" aria-label="PiXeL ${prod}"><span class="px">Pi<b>X</b>eL</span><span class="prod">${prod}</span></span>`;
 
 // Fotoğrafı tarayıcıda küçültüp JPEG'e çevirir (veri ve depolama tasarrufu).
 export function compressImage(file, max = 1280, q = 0.8) {

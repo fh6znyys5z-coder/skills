@@ -41,6 +41,7 @@ r.get('/overview', (req, res) => {
     tasks_today: one(`SELECT COUNT(*) total, SUM(status='done') done FROM tasks WHERE due_date = ? AND status <> 'cancelled'`, today),
     open_faults: one("SELECT COUNT(*) n FROM faults WHERE status <> 'resolved'").n,
     pending_leaves: one("SELECT COUNT(*) n FROM leave_requests WHERE status = 'pending'").n,
+    open_incidents: one("SELECT COUNT(*) n FROM incidents WHERE status = 'open'").n,
     open_sos: all(`SELECT s.*, u.name, u.staff_no FROM sos_alerts s JOIN users u ON u.id = s.user_id WHERE s.status <> 'closed' ORDER BY s.created_at DESC`),
     unread_messages: one('SELECT COUNT(*) n FROM messages WHERE read_by_mgmt = 0').n,
     vehicles: one(`SELECT COUNT(*) total, SUM(status='active') active, SUM(status='maintenance') maintenance FROM vehicles`),
@@ -645,7 +646,7 @@ r.put('/settings', adminOnly, (req, res) => {
   const b = req.body || {};
   const changed = {};
   for (const [k, v] of Object.entries(b)) {
-    if (!(k in db.DEFAULT_SETTINGS)) continue;
+    if (!(k in db.DEFAULT_SETTINGS) || k === 'demo_mode') continue;
     if (k !== 'simulation_enabled' && !(Number(v) >= 0)) throw new HttpError(400, `${k} için geçersiz değer.`);
     if (k.endsWith('_retention_days') && Number(v) < 1) throw new HttpError(400, 'Saklama süresi en az 1 gün olmalı.');
     run('UPDATE settings SET value = ? WHERE key = ?', String(v), k);
@@ -692,5 +693,8 @@ r.delete('/api-keys/:id', adminOnly, (req, res) => {
   A(req, 'api_key_revoke', 'api_key', Number(req.params.id));
   res.json({ ok: true });
 });
+
+// Saha kontrol, aktarım, kurumsal kimlik ve sistem uçları
+r.use(require('./admin-field'));
 
 module.exports = r;

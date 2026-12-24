@@ -40,7 +40,21 @@ Terminal'e yapıştırın (yönetici parolası istemez, Node.js'i de kendisi ind
 curl -fsSL https://raw.githubusercontent.com/fh6znyys5z-coder/skills/claude/gifted-fermat-4khgrq/apps/pixel-field/scripts/mac-kur.sh | bash
 ```
 
-Kurulum `~/PiXeL-Field` klasörüne yapılır; masaüstüne **PiXeL FIELD Başlat** ve **PiXeL FIELD iPad Bağlantısı** simgeleri eklenir.
+Kurulum `~/PiXeL-Field` klasörüne yapılır. Kurulumdan sonra:
+
+- **Arka planda çalışır.** Mac her açıldığında sunucu kendiliğinden başlar; Terminal penceresi açık kalmak zorunda değildir (LaunchAgent `com.pixel.field`).
+- **PiXeL FIELD** uygulama simgesi `~/Applications` klasörüne ve masaüstüne eklenir. Dock'a sürükleyebilirsiniz; tıklayınca yönetim paneli açılır. Safari'de *Dosya → Dock'a Ekle* ile ayrı pencere olarak da kullanılabilir.
+- **PiXeL FIELD Güncelle** (masaüstü): verileri koruyarak en son sürümü kurar. Önce yedek alır.
+- **PiXeL FIELD iPad Bağlantısı** (masaüstü): iPad için geçici HTTPS adresi verir.
+- Günlük yedeğin bir kopyası **iCloud Drive → PiXeL FIELD Yedekler** klasörüne yazılır (iCloud yoksa *Belgeler*). macOS gizlilik ayarları buna izin vermezse uyarı *Ayarlar → Sistem* kartında görünür; asıl yedekler `~/PiXeL-Field/data/backups` içinde alınmaya devam eder.
+- Kayıtlar: `~/PiXeL-Field/logs/`. Kaldırmak için: `launchctl bootout gui/$(id -u)/com.pixel.field`, ardından `~/Library/LaunchAgents/com.pixel.field.plist`, `~/Applications/PiXeL FIELD.app` ve `~/PiXeL-Field` silinir.
+
+### Gerçek kullanıma geçiş
+
+1. **Ayarlar → Gerçek kullanıma geç → Demo verilerini temizle**: örnek kişiler ve kayıtlar silinir, sizin hesabınız kalır ve yeni parola belirlersiniz. Önce otomatik yedek alınır.
+2. **Ayarlar → Excel'den aktarım**: şablonu indirin, *Personel* ve *Ekranlar* sayfalarını doldurup yükleyin. Önce kontrol edilir, onaylayınca kaydedilir. Geçici parolalar bir kez gösterilir.
+3. **Görev ve güzergâh**: güzergâhları haritaya çizin. **Sefer tarifesi**: her ekranın gün ve saatlerini girin.
+4. **Ayarlar → Kurumsal kimlik**: logo (SVG/PNG) ve yazı tipi dosyanızı yükleyin.
 
 ### Demo hesapları (örnek veri)
 
@@ -64,6 +78,7 @@ Demo entegrasyon anahtarları (donanım cihazı ve PiXeL FINANCE) `data/demo-ana
 | `PIXEL_DB` | `data/pixel-field.db` | Veritabanı dosyası |
 | `PIXEL_TRUST_PROXY` | — | Ters vekil arkasında vekil sayısı (Render için `1`); HTTPS çerezleri için gerekir |
 | `PIXEL_SIMULATION` | açık | `off` verilirse simülatör hiç çalışmaz ve simülasyon konumu reddedilir |
+| `PIXEL_BACKUP_COPY_DIR` | — | Her yedeğin kopyalanacağı ikinci klasör (ör. iCloud Drive). Son 30 kopya tutulur |
 
 ### Bilgisayarsız deneme (GitHub Codespaces, yalnızca tarayıcıdan)
 
@@ -92,8 +107,8 @@ PWA kurulumu ve konum izni için tarayıcılar **HTTPS** ister (`localhost` hari
 ## Testler
 
 ```bash
-npm test             # 20 API/iş kuralı testi (node:test, geçici veritabanı)
-npm run e2e          # 31 adımlı uçtan uca tarayıcı testi (Playwright + Chromium)
+npm test             # 31 API/iş kuralı testi (node:test, geçici veritabanı)
+npm run e2e          # 36 adımlı uçtan uca tarayıcı testi (Playwright + Chromium)
 ```
 
 `npm run e2e` için Playwright ve Chromium kurulu olmalıdır (`npm i -D playwright && npx playwright install chromium`). Ekran görüntüleri `test-results/screens/` klasörüne yazılır. Son sonuçlar için: [docs/TEST_SONUCLARI.md](docs/TEST_SONUCLARI.md).
@@ -112,16 +127,22 @@ server/            Express API + SQLite
   auth.js          scrypt parola, oturum, rol yetkisi, API anahtarı, denetim kaydı
   routes/          auth, staff (/api/me), admin (/api/admin), integrations (ingest + finance)
   services/        shifts, hr (devam/performans/prim), ops (saha işlemleri + çevrimdışı senkron),
-                   live, reports (xlsx/pdf), simulator, maintenance (KVKK temizliği, yedek)
+                   live, reports (xlsx/pdf), simulator, maintenance (KVKK temizliği, yedek + kopya),
+                   field (sefer tarifesi, uyum hesabı, ekran kontrolü, aksaklık), brand (logo/yazı tipi)
+  routes/admin-field.js  tarife, saha durumu, aksaklık, demo temizliği, Excel aktarımı, kurumsal kimlik
   seed.js          örnek veri
 public/            PWA (derleme adımı yok; ES modülleri)
   js/staff.js      personel uygulaması
   js/admin.js      yönetim paneli
+  js/admin-field.js  saha durumu, sefer tarifesi, kontrol/aksaklık kayıtları, ayarlardaki geçiş araçları
   js/queue.js      IndexedDB çevrimdışı kuyruk (sayfa + Service Worker)
   sw.js            Service Worker
-tests/             api.test.js, e2e/smoke.js
+tests/             api.test.js, field.test.js, e2e/smoke.js
+scripts/mac-kur.sh tek komutla Mac kurulumu, arka plan hizmeti, güncelleme
 ```
 
 ## Kurumsal kimlik notu
 
-Logo ve kurumsal yazı tipi bu çalışmada verilmediği için **yeniden çizilmedi**. Yazılı "PiXeL FIELD" işareti ve uygulama ikonu (`public/icons/`) geçici yer tutuculardır. Yazı tipi sistem fontudur. Renkler verilen kurumsal palettir: siyah, beyaz, #168BFF. Gerçek logo (SVG) ve font dosyası iletildiğinde `public/icons/` ve `public/css/app.css` içindeki `--font` değişkeni güncellenir.
+Logo ve kurumsal yazı tipi verilmediği için **yeniden çizilmedi veya tahmin edilmedi**. Yazılı "PiXeL FIELD" işareti ve uygulama ikonu (`public/icons/`) geçici yer tutuculardır; yazı tipi sistem fontudur. Renkler verilen kurumsal palettir: siyah, beyaz, #168BFF.
+
+Kendi logonuzu ve yazı tipinizi **Ayarlar → Kurumsal kimlik** bölümünden yükleyebilirsiniz; yüklenen dosyalar `data/brand/` klasöründe saklanır ve güncellemelerde korunur. Ana ekran/Dock ikonunun (`public/icons/`) değişmesi için logo dosyasının iletilmesi gerekir.

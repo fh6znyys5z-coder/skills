@@ -10,6 +10,7 @@ const db = require('./db');
 const { hashPassword, createApiKey } = require('./auth');
 const { localDate, addDays, zonedToUtc, nowIso, randomToken, sha256, inZone } = require('./util');
 const simulator = require('./services/simulator');
+const field = require('./services/field');
 
 const DEMO_PASSWORDS = { admin: 'Admin2026!', manager: 'Yonetim2026!', staff: 'Saha2026!' };
 
@@ -77,7 +78,11 @@ function at(date, time, plusMin = 0) {
   return new Date(zonedToUtc(date, time).getTime() + plusMin * 60000).toISOString();
 }
 
-function insertTrack(d, user, shiftId, startIso, endIso, routePts, breaks = []) {
+function itemsJson(unit, override = {}) {
+  return JSON.stringify(Object.fromEntries(field.itemsFor(unit).map(i => [i.key, override[i.key] || 'ok'])));
+}
+
+function insertTrack(d, user, shiftId, startIso, endIso, routePts, breaks = [], detours = []) {
   const ins = d.prepare(`INSERT INTO locations(user_id, shift_id, lat, lng, accuracy_m, speed_kmh, recorded_at, source, in_zone)
     VALUES (?,?,?,?,?,?,?, 'simulation', ?)`);
   const zones = d.prepare('SELECT * FROM zones').all();
@@ -85,6 +90,8 @@ function insertTrack(d, user, shiftId, startIso, endIso, routePts, breaks = []) 
   for (let t = new Date(startIso).getTime(); t <= new Date(endIso).getTime(); t += step) {
     if (breaks.some(b => t >= new Date(b[0]).getTime() && t < new Date(b[1]).getTime())) continue;
     const p = simulator.positionAt(routePts, user.unit_type, (t - new Date(startIso).getTime()) / 1000, user.id);
+    // Güzergâh dışına sapma (sefer uyumu raporunda "kısmi" görünmesi için örnek)
+    if (detours.some(x => t >= new Date(x[0]).getTime() && t < new Date(x[1]).getTime())) { p.lat += 0.0045; p.lng += 0.002; }
     ins.run(user.id, shiftId, p.lat, p.lng, 6 + rnd() * 6, p.speed_kmh, new Date(t).toISOString(), zones.some(z => inZone(z, p.lat, p.lng)) ? 1 : 0);
   }
 }
@@ -129,6 +136,14 @@ function seed({ days = 21 } = {}) {
     d.prepare("INSERT INTO devices(code, kind, vehicle_id, source, api_key_hash) VALUES ('HW-PLAYER-TEST', 'player', NULL, 'hardware', ?)").run(sha256(hwKey));
     out.keys.hardware_device = hwKey;
 
+    // Sefer tarifesi: her ekran Pzt–Cmt iki sefer (örnek saatler; yönetim panelinden değiştirilebilir)
+    const SLOTS = { walk: [['09:30', '12:30'], ['14:00', '17:30']], moto: [['10:30', '13:30'], ['15:00', '18:30']] };
+    const insTT = d.prepare(`INSERT INTO timetable_entries(vehicle_id, route_id, title, weekdays, start_time, end_time, valid_from, created_by, created_at)
+      VALUES (?,?,?,?,?,?,?,?,?)`);
+    for (const u of users) {
+      SLOTS[u.unit].forEach(([a1, b1], k) => insTT.run(u.vehicle_id, u.route_id, k ? 'Öğleden sonra seferi' : 'Sabah seferi', '1,2,3,4,5,6', a1, b1, addDays(today, -days), adminId, at(addDays(today, -days), '08:00')));
+    }
+
     // Geçmiş + bugün + gelecek 7 gün vardiya planları
     const insPlan = d.prepare('INSERT INTO shift_plans(user_id, date, start_time, end_time, zone_id) VALUES (?,?,?,?,?)');
     const isSunday = ds => new Date(ds + 'T12:00:00Z').getUTCDay() === 0;
@@ -154,6 +169,7 @@ function seed({ days = 21 } = {}) {
       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`);
     const insSwap = d.prepare('INSERT INTO battery_swaps(user_id, vehicle_id, old_level_pct, battery_code, note, created_at) VALUES (?,?,?,?,?,?)');
     const insReport = d.prepare('INSERT INTO field_reports(user_id, task_id, note, lat, lng, created_at) VALUES (?,?,?,?,?,?)');
+    const insCheck = d.prepare(`INSERT INTO screen_checks(user_id, vehicle_id, shift_id, kind, items, failed_count, battery_pct, note, created_at) VALUES (?,?,?,?,?,?,?,?,?)`);
     const planQ = d.prepare('SELECT * FROM shift_plans WHERE user_id = ? AND date = ?');
     const leaveQ = d.prepare("SELECT 1 FROM leave_requests WHERE user_id = ? AND status = 'approved' AND start_date <= ? AND end_date >= ?");
 
@@ -180,7 +196,13 @@ function seed({ days = 21 } = {}) {
         const bs = at(ds, u.unit === 'walk' ? '12:30' : '13:30', between(-10, 20));
         const be = new Date(new Date(bs).getTime() + between(45, 62) * 60000).toISOString();
         insBreak.run(sid, bs, be);
-        insertTrack(d, u, sid, startIso, endIso, u.routePts, [[bs, be]]);
+        const det = rnd() < 0.12 ? (() => { const x = new Date(new Date(startIso).getTime() + between(40, 300) * 60000); return [[x.toISOString(), new Date(x.getTime() + between(45, 80) * 60000).toISOString()]]; })() : [];
+        insertTrack(d, u, sid, startIso, endIso, u.routePts, [[bs, be]], det);
+        const okItems = itemsJson(u.unit);
+        const dirty = rnd() < 0.06;
+        insCheck.run(u.id, u.vehicle_id, sid, 'shift_start', dirty ? itemsJson(u.unit, { clean: 'fail' }) : okItems, dirty ? 1 : 0, between(88, 100),
+          dirty ? 'Ekran tozluydu, silindi.' : null, new Date(new Date(startIso).getTime() + between(3, 9) * 60000).toISOString());
+        if (rnd() < 0.6) insCheck.run(u.id, u.vehicle_id, sid, 'periodic', okItems, 0, between(35, 70), null, new Date(new Date(be).getTime() + between(5, 30) * 60000).toISOString());
         const done = rnd() < 0.93;
         const doneAt = at(ds, plan.end_time, between(-90, -10));
         const tid = Number(insTask.run(title, 'Atanmış güzergâhı takip edin; yoğun noktalarda 5–10 dk bekleyin.', 'daily', u.id, u.vehicle_id, u.route_id, ds,
@@ -210,6 +232,18 @@ function seed({ days = 21 } = {}) {
     insFault.run(w5.id, w5.vehicle_id, w5.vehicle_id, 'player', 'player', 'medium', 'Oynatıcı yeniden başlıyor, kampanya döngüsü yarıda kalıyor.', 'resolved', 'Teknik ekip', 'Oynatıcı yazılımı güncellendi.', at(addDays(today, -11), '13:20'), at(addDays(today, -10), '10:00'), at(addDays(today, -10), '10:00'));
     d.prepare("INSERT INTO maintenance(vehicle_id, kind, scheduled_on, note) VALUES (?, 'LED modül değişimi', ?, 'Arıza kaydına bağlı')").run(m3.vehicle_id, addDays(today, 1));
     d.prepare("INSERT INTO maintenance(vehicle_id, kind, scheduled_on, done_on, cost, note) VALUES (?, 'Periyodik bakım', ?, ?, 1250, 'Fren ve zincir kontrolü')").run(m1.vehicle_id, addDays(today, -12), addDays(today, -12));
+
+    // Aksaklıklar (yayın kesintisi olanlar sefer uyumunda "mazeret" olarak hesaba katılır)
+    const insInc = d.prepare(`INSERT INTO incidents(user_id, created_by, vehicle_id, category, affects_broadcast, description, started_at, ended_at, status, resolution, closed_by, created_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`);
+    const w3 = users.find(u => u.no === 'PW003'), m2 = users.find(u => u.no === 'PM002'), m4 = users.find(u => u.no === 'PM004');
+    const ago = min => new Date(now.getTime() - min * 60000).toISOString();
+    const minIso = (a1, b1) => (a1 < b1 ? a1 : b1);
+    insInc.run(w3.id, w3.id, w3.vehicle_id, 'weather', 1, 'Sağanak yağmur; ekran korunmak için saçak altına alındı.', at(addDays(today, -3), '14:20'), at(addDays(today, -3), '15:05'), 'closed', 'Yağmur dinince rotaya dönüldü.', w3.id, at(addDays(today, -3), '14:20'));
+    insInc.run(m2.id, m2.id, m2.vehicle_id, 'authority', 0, 'Zabıta durdurdu, reklam izni belgesi soruldu.', at(addDays(today, -5), '11:00'), at(addDays(today, -5), '11:25'), 'closed', 'Belge gösterildi, devam edildi.', m2.id, at(addDays(today, -5), '11:00'));
+    insInc.run(w2.id, w2.id, w2.vehicle_id, 'power', 1, 'Batarya beklenenden erken bitti, ekran kapandı.', at(addDays(today, -1), '16:10'), at(addDays(today, -1), '16:45'), 'closed', 'Merkezden yedek batarya alındı.', w2.id, at(addDays(today, -1), '16:10'));
+    insInc.run(m3.id, m3.id, m3.vehicle_id, 'screen', 1, 'LED Box sol alt modülde piksel kaybı; görüntü kesik kesik.', minIso(at(today, '10:40'), ago(40)), null, 'open', null, null, minIso(at(today, '10:40'), ago(40)));
+    insInc.run(m4.id, m4.id, m4.vehicle_id, 'route_blocked', 0, 'Güzergâhta yol çalışması; paralel sokaktan devam ediliyor.', ago(25), null, 'open', null, null, ago(25));
 
     // Avans ve ek prim
     const period = today.slice(0, 7);
@@ -283,7 +317,7 @@ function ensureDemoDay() {
     let start = todayPlan ? new Date(at(today, todayPlan.start_time, u.staff_no === 'PM002' ? 18 : -3)) : new Date(now.getTime() - 2 * 3600000);
     if (start > now || (todayPlan && now > new Date(at(today, todayPlan.end_time)))) start = new Date(now.getTime() - 2 * 3600000);
     const late = todayPlan ? Math.max(0, Math.floor((start - zonedToUtc(today, todayPlan.start_time)) / 60000)) : 0;
-    const pts = JSON.parse(d.prepare('SELECT points FROM routes WHERE id = ?').get(route.id).points);
+    const pts = (veh && field.currentRoutePoints(veh.id)) || JSON.parse(d.prepare('SELECT points FROM routes WHERE id = ?').get(route.id).points);
     const p0 = simulator.positionAt(pts, u.unit_type, 0, u.id);
     const sid = Number(d.prepare(`INSERT INTO shifts(user_id, vehicle_id, start_at, start_lat, start_lng, start_accuracy, start_zone_id, start_in_zone, location_source, plan_id, late_minutes)
       VALUES (?,?,?,?,?,8,?,1,'simulation',?,?)`).run(u.id, veh ? veh.id : null, start.toISOString(), p0.lat, p0.lng, u.zone_id, todayPlan ? todayPlan.id : null, late > db.settingNum('late_tolerance_min') ? late : 0).lastInsertRowid);
@@ -291,6 +325,12 @@ function ensureDemoDay() {
     for (let t = start.getTime(); t <= now.getTime(); t += 120000) {
       const p = simulator.positionAt(pts, u.unit_type, (t - start.getTime()) / 1000, u.id);
       ins.run(u.id, sid, p.lat, p.lng, 8, p.speed_kmh, new Date(t).toISOString());
+    }
+    d.prepare(`INSERT INTO screen_checks(user_id, vehicle_id, shift_id, kind, items, failed_count, battery_pct, created_at) VALUES (?,?,?,'shift_start',?,0,?,?)`)
+      .run(u.id, veh ? veh.id : null, sid, itemsJson(u.unit_type), 95, new Date(start.getTime() + 4 * 60000).toISOString());
+    if (u.staff_no !== 'PW005' && now - start > 4.5 * 3600000) {
+      d.prepare(`INSERT INTO screen_checks(user_id, vehicle_id, shift_id, kind, items, failed_count, battery_pct, created_at) VALUES (?,?,?,'periodic',?,0,?,?)`)
+        .run(u.id, veh ? veh.id : null, sid, itemsJson(u.unit_type), 58, new Date(now.getTime() - 50 * 60000).toISOString());
     }
     if (ON_BREAK_TODAY.includes(u.staff_no)) d.prepare('INSERT INTO breaks(shift_id, start_at) VALUES (?,?)').run(sid, new Date(now.getTime() - 12 * 60000).toISOString());
     else if (['PW002', 'PM001', 'PM003'].includes(u.staff_no)) {

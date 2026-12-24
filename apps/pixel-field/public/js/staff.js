@@ -82,15 +82,18 @@ export function mount(root, user, { logout }) {
     await window.PXQueue.add(type, { ...payload, at }, user.id);
     try { const reg = await navigator.serviceWorker?.ready; await reg?.sync?.register('pxf-sync'); } catch { /* Background Sync desteklenmiyor: kuyruk 'online' olayıyla gönderilir */ }
     await refreshQueue();
-    applyOptimistic(type, at);
+    applyOptimistic(type, at, payload);
     return { ok: true, queued: true };
   }
-  function applyOptimistic(type, at) {
+  function applyOptimistic(type, at, payload = {}) {
     if (!S.dash) return;
     if (type === 'shift_start') S.dash.shift = { id: 'pending', start_at: at, breaks: [], on_break: false, location_source: 'none', pending: true };
     if (type === 'shift_end') S.dash.shift = null;
     if (type === 'break_start' && S.dash.shift) { S.dash.shift.breaks.push({ start_at: at, end_at: null }); S.dash.shift.on_break = true; }
     if (type === 'break_end' && S.dash.shift) { const b = S.dash.shift.breaks.find(x => !x.end_at); if (b) b.end_at = at; S.dash.shift.on_break = false; }
+    if (type === 'screen_check' && S.dash.check) S.dash.check = { ...S.dash.check, due: false, pending: true };
+    if (type === 'incident_open') S.dash.open_incidents = [...(S.dash.open_incidents || []), { id: null, pending: true, category: payload.category, affects_broadcast: payload.affects_broadcast ? 1 : 0, started_at: at }];
+    if (type === 'incident_close') S.dash.open_incidents = (S.dash.open_incidents || []).filter(i => i.id !== payload.incident_id);
     saveCache();
   }
 
@@ -177,6 +180,8 @@ export function mount(root, user, { logout }) {
       body: `<div class="choice-grid">
         <button class="choice" data-a="report">${icon('camera', 'ic-lg')}Saha raporu</button>
         <button class="choice" data-a="battery">${icon('battery-charging', 'ic-lg')}Batarya değişimi</button>
+        <button class="choice" data-a="check">${icon('clipboard-check', 'ic-lg')}Ekran kontrolü</button>
+        <button class="choice" data-a="incident">${icon('octagon-alert', 'ic-lg')}Aksaklık bildir</button>
         <button class="choice" data-a="fault">${icon('triangle-alert', 'ic-lg')}Arıza bildir</button>
         <button class="choice" data-a="leave">${icon('calendar-days', 'ic-lg')}İzin talebi</button>
         ${s ? `<button class="choice" data-a="break">${icon('coffee', 'ic-lg')}${s.on_break ? 'Molayı bitir' : 'Mola başlat'}</button>` : ''}
@@ -185,7 +190,7 @@ export function mount(root, user, { logout }) {
     });
     on(m.el, 'click', '[data-a]', (e, b) => {
       m.close();
-      ({ report: () => reportForm(), battery: () => batteryForm(), fault: () => faultForm(), leave: () => leaveForm(),
+      ({ report: () => reportForm(), battery: () => batteryForm(), fault: () => faultForm(), leave: () => leaveForm(), check: () => checkForm(), incident: () => incidentForm(),
         break: () => toggleBreak(), msg: () => navigate('/personel/mesajlar') })[b.dataset.a]();
     });
   }
@@ -274,6 +279,104 @@ export function mount(root, user, { logout }) {
           if (!f.description.trim()) throw new Error('Açıklama yazın.');
           const r = await op('fault', { ...f, photo: body._photo || null });
           toast(r.queued ? 'Arıza bildirimi çevrimdışı saklandı.' : `Arıza bildirimi #${r.data.id} oluşturuldu. Yönetim bilgilendirildi.`, r.queued ? 'warn' : 'ok');
+        }
+      }]
+    });
+  }
+
+  // ---------- Saha kontrol: ekran kontrol listesi ve aksaklık ----------
+  async function fieldMeta() {
+    if (S.meta) return S.meta;
+    const key = `pxf-meta-${user.id}`;
+    try { S.meta = await api.get('/api/me/field/meta'); localStorage.setItem(key, JSON.stringify(S.meta)); }
+    catch (e) { S.meta = JSON.parse(localStorage.getItem(key) || 'null'); if (!S.meta) throw e; }
+    return S.meta;
+  }
+
+  async function checkForm() {
+    const v = S.dash?.vehicle;
+    if (!v) return toast('Size atanmış bir ekran yok. Yöneticinize başvurun.', 'warn');
+    let meta;
+    try { meta = await fieldMeta(); } catch (e) { return toast(e.message, 'err'); }
+    const bat = S.dash.devices?.find(d => d.kind === 'battery');
+    const due = S.dash.check;
+    modal({
+      title: 'Ekran kontrol listesi',
+      body: `<p class="muted small" style="margin-top:0">${esc(v.label)} · <span class="mono">${esc(v.code)}</span>${due?.reason === 'shift_start' ? ' · <b>mesai başı kontrolü</b>' : ''}</p>
+        <div class="row between mb"><span class="small">Her maddeyi işaretleyin.</span><button type="button" class="btn sm" data-allok>${icon('check', 'ic-sm')} Tümü tamam</button></div>
+        <div class="chk">${meta.check_items.map(it => `<div class="chk-row" data-k="${it.key}"><span class="small">${esc(it.label)}</span>
+          <div class="seg" role="radiogroup" aria-label="${esc(it.label)}"><button type="button" data-v="ok">Tamam</button><button type="button" data-v="fail">Sorun</button><button type="button" data-v="na" title="Uygulanamaz">Yok</button></div></div>`).join('')}</div>
+        <div class="field mt"><label>Batarya seviyesi (%)</label><input class="input" type="number" inputmode="numeric" min="0" max="100" name="battery_pct" value="${bat?.battery_pct != null ? Math.round(bat.battery_pct) : ''}"></div>
+        <div class="field"><label>Not <span class="muted tiny">(sorun varsa zorunlu, ya da fotoğraf ekleyin)</span></label><textarea class="input" name="note" maxlength="1000" placeholder="Ne gördünüz?"></textarea></div>
+        ${photoField()}
+        <p class="tiny muted">“Sorun” işaretlenen maddeler için yönetime otomatik arıza kaydı açılır. Ekran açılmıyor ya da içerik yanlışsa yayın kesintisi (aksaklık) da başlatılır.</p>`,
+      onOpen(body) {
+        bindPhoto(body);
+        body._items = {};
+        const set = (row, val) => { body._items[row.dataset.k] = val; row.classList.toggle('bad', val === 'fail'); row.querySelectorAll('[data-v]').forEach(b => { b.classList.toggle('on', b.dataset.v === val); b.setAttribute('aria-pressed', b.dataset.v === val); }); };
+        on(body, 'click', '.chk-row [data-v]', (e, b) => set(b.closest('.chk-row'), b.dataset.v));
+        body.querySelector('[data-allok]').onclick = () => body.querySelectorAll('.chk-row').forEach(r => { if (!body._items[r.dataset.k] || body._items[r.dataset.k] === 'na') set(r, 'ok'); });
+      },
+      actions: [{ label: 'Vazgeç' }, {
+        label: `${icon('send')} Kaydet`, kind: 'primary', async onClick(body) {
+          const missing = meta.check_items.filter(it => !body._items[it.key]);
+          if (missing.length) throw new Error(`Yanıtlanmayan madde: ${missing[0].label}`);
+          const f = formValues(body);
+          const failed = meta.check_items.filter(it => body._items[it.key] === 'fail');
+          if (failed.length && !f.note.trim() && !body._photo) throw new Error('Sorunlu madde var: kısa bir açıklama yazın veya fotoğraf ekleyin.');
+          const pos = await quickPos();
+          const r = await op('screen_check', { items: body._items, battery_pct: f.battery_pct === '' ? null : Number(f.battery_pct), note: f.note, photo: body._photo || null, lat: pos.lat, lng: pos.lng });
+          toast(r.queued ? 'Kontrol cihazda saklandı, bağlantı gelince gönderilecek.' : failed.length ? `Kontrol kaydedildi. ${r.data.fault_id ? `Arıza #${r.data.fault_id} açıldı, ` : ''}yönetim bilgilendirildi.` : 'Ekran kontrolü kaydedildi. Her şey yolunda.', r.queued ? 'warn' : failed.length ? 'warn' : 'ok');
+          loadDash().then(() => S.view === 'home' && renderHome()).catch(() => S.view === 'home' && renderHome());
+        }
+      }]
+    });
+  }
+
+  async function incidentForm() {
+    let meta;
+    try { meta = await fieldMeta(); } catch (e) { return toast(e.message, 'err'); }
+    const ics = { weather: 'cloud-rain', authority: 'shield-alert', route_blocked: 'construction', traffic: 'traffic-cone', vehicle: user.unit_type === 'moto' ? 'bike' : 'footprints', screen: 'monitor', content: 'circle-x', power: 'battery-low', health: 'heart-pulse', other: 'ellipsis' };
+    modal({
+      title: 'Aksaklık bildir',
+      body: `<p class="muted small" style="margin-top:0">Seferi veya yayını etkileyen her durumu bildirin. Sorun geçince “Giderildi” ile kapatırsınız; süre otomatik hesaplanır.</p>
+        <div class="field"><label>Ne oldu?</label><div class="choice-grid">${Object.entries(meta.incident_categories).map(([k, l]) => `<label class="choice" data-cat><input type="radio" name="category" value="${k}" class="sr-only">${icon(ics[k] || 'circle-alert', 'ic-lg')}${esc(l)}</label>`).join('')}</div></div>
+        <div class="field"><label>Ekran yayını durdu mu?</label><div class="seg" role="radiogroup"><label><input type="radio" name="affects" value="1" class="sr-only"><button type="button" data-aff="1">Evet, yayın durdu</button></label><label><input type="radio" name="affects" value="0" class="sr-only"><button type="button" data-aff="0">Hayır, yayın sürüyor</button></label></div></div>
+        <div class="field"><label>Ne zaman başladı?</label><select class="input" name="minutes_ago"><option value="0">Şimdi</option><option value="5">5 dk önce</option><option value="15">15 dk önce</option><option value="30">30 dk önce</option><option value="60">1 saat önce</option><option value="120">2 saat önce</option></select></div>
+        <div class="field"><label>Açıklama</label><textarea class="input" name="description" maxlength="1000" placeholder="Kısaca yazın: nerede, ne oldu?"></textarea></div>
+        ${photoField()}`,
+      onOpen(body) {
+        bindPhoto(body);
+        on(body, 'change', '[data-cat] input', () => body.querySelectorAll('[data-cat]').forEach(c => c.classList.toggle('on', c.querySelector('input').checked)));
+        on(body, 'click', '[data-aff]', (e, b) => { body.querySelector(`input[name=affects][value="${b.dataset.aff}"]`).checked = true; body.querySelectorAll('[data-aff]').forEach(x => x.classList.toggle('on', x === b)); });
+      },
+      actions: [{ label: 'Vazgeç' }, {
+        label: `${icon('send')} Bildir`, kind: 'primary', async onClick(body) {
+          const f = formValues(body);
+          if (!f.category) throw new Error('Aksaklık türünü seçin.');
+          if (f.affects == null) throw new Error('Yayının durup durmadığını seçin.');
+          if (!f.description.trim()) throw new Error('Kısa bir açıklama yazın.');
+          const pos = await quickPos();
+          const r = await op('incident_open', { category: f.category, affects_broadcast: f.affects === '1', minutes_ago: Number(f.minutes_ago), description: f.description, photo: body._photo || null, lat: pos.lat, lng: pos.lng });
+          toast(r.queued ? 'Aksaklık cihazda saklandı, bağlantı gelince gönderilecek.' : `Aksaklık #${r.data.id} bildirildi. Yönetim bilgilendirildi.`, 'warn');
+          loadDash().then(() => S.view === 'home' && renderHome()).catch(() => S.view === 'home' && renderHome());
+        }
+      }]
+    });
+  }
+
+  function closeIncident(id) {
+    const i = (S.dash?.open_incidents || []).find(x => x.id === id);
+    if (!i) return;
+    modal({
+      title: 'Aksaklık giderildi',
+      body: `<p class="small" style="margin-top:0"><b>${esc(LABEL.incCat[i.category] || i.category)}</b> · ${fmt.ago(i.started_at)} başladı</p>
+        <div class="field"><label>Nasıl çözüldü? (isteğe bağlı)</label><input class="input" name="resolution" maxlength="500" placeholder="Örn. yağmur dindi, rotaya dönüldü"></div>`,
+      actions: [{ label: 'Vazgeç' }, {
+        label: `${icon('check')} Giderildi`, kind: 'primary', async onClick(body) {
+          const r = await op('incident_close', { incident_id: id, ...formValues(body) });
+          toast(r.queued ? 'Kapatma cihazda saklandı.' : 'Aksaklık kapatıldı. Süre kaydedildi.', r.queued ? 'warn' : 'ok');
+          loadDash().then(() => S.view === 'home' && renderHome()).catch(() => S.view === 'home' && renderHome());
         }
       }]
     });
@@ -418,6 +521,16 @@ export function mount(root, user, { logout }) {
           </div>`}
       </section>
 
+      ${(d.open_incidents || []).map(i => `<div class="inc-banner">${icon('octagon-alert', 'ic-lg')}<div class="grow"><b>Aksaklık devam ediyor: ${esc(LABEL.incCat[i.category] || i.category)}</b>
+        <div class="small muted">${fmt.ago(i.started_at)} başladı${i.affects_broadcast ? ' · yayın durdu' : ''}</div></div>
+        ${i.id ? `<button class="btn sm primary" data-closeinc="${i.id}">Giderildi</button>` : '<span class="badge amber">Senkron bekliyor</span>'}</div>`).join('')}
+      ${s && d.check?.due ? `<section class="card due-card"><div class="row"><span style="color:var(--blue)">${icon('clipboard-check', 'ic-lg')}</span><div class="grow"><b>Ekran kontrolü bekliyor</b>
+        <div class="small muted">${d.check.reason === 'shift_start' ? 'Sahaya çıkmadan önce ekranın kontrol listesini doldurun.' : `Son kontrol ${fmt.ago(d.check.last?.created_at)} yapıldı.`}</div></div></div>
+        <button class="btn primary block mt" id="qCheck2">${icon('clipboard-check')} Kontrol listesini aç</button></section>` : ''}
+      ${(d.timetable || []).length ? `<section class="card"><div class="card-title"><h3>Bugünkü sefer tarifem</h3><a href="/personel/harita" data-link class="small">Haritada</a></div>
+        ${d.timetable.map(t => `<div class="slot ${t.state}"><span class="tm">${t.start_time}–${t.end_time}</span><div class="grow"><b class="small">${esc(t.route_name || 'Güzergâh tanımsız')}</b>${t.title ? `<div class="tiny muted">${esc(t.title)}</div>` : ''}</div>
+          ${t.state === 'now' ? '<span class="badge blue">Şimdi</span>' : t.state === 'past' ? '<span class="badge gray">Bitti</span>' : '<span class="badge">Sırada</span>'}</div>`).join('')}</section>` : ''}
+
       <section class="card">
         <div class="card-title"><h3>Bugünkü görevler</h3><a href="/personel/gorevler" data-link class="small">Tümü</a></div>
         <div class="list">${d.tasks.filter(t => t.due_date <= d.today).slice(0, 4).map(taskItem).join('') || '<div class="empty">Bugün için açık görev yok.</div>'}</div>
@@ -431,7 +544,8 @@ export function mount(root, user, { logout }) {
           <div class="kpi"><span class="l">Oynatıcı</span><span class="v" style="font-size:20px">${{ playing: 'Yayında', idle: 'Beklemede', error: 'Arıza', unknown: 'Veri yok' }[player?.status] || '—'}</span>
             <span class="tiny muted">Son veri: ${fmt.ago(player?.last_seen_at)}</span></div>
         </div>
-        <div class="grid g2 mt"><button class="btn" id="qBat">${icon('battery-charging')} Batarya değişimi</button><button class="btn" id="qFault">${icon('triangle-alert')} Arıza bildir</button></div>` : '<p class="muted small">Yöneticiniz araç atadığında burada görünecek.</p>'}
+        <div class="grid g2 mt"><button class="btn" id="qCheck">${icon('clipboard-check')} Ekran kontrolü</button><button class="btn" id="qInc">${icon('octagon-alert')} Aksaklık bildir</button>
+          <button class="btn" id="qBat">${icon('battery-charging')} Batarya değişimi</button><button class="btn" id="qFault">${icon('triangle-alert')} Arıza bildir</button></div>` : '<p class="muted small">Yöneticiniz araç atadığında burada görünecek.</p>'}
       </section>
 
       <section class="grid g3" style="grid-template-columns:repeat(3,1fr)">
@@ -449,6 +563,10 @@ export function mount(root, user, { logout }) {
     view.querySelector('#break')?.addEventListener('click', toggleBreak);
     view.querySelector('#qBat')?.addEventListener('click', batteryForm);
     view.querySelector('#qFault')?.addEventListener('click', faultForm);
+    view.querySelector('#qCheck')?.addEventListener('click', checkForm);
+    view.querySelector('#qCheck2')?.addEventListener('click', checkForm);
+    view.querySelector('#qInc')?.addEventListener('click', incidentForm);
+    view.querySelectorAll('[data-closeinc]').forEach(b => b.addEventListener('click', () => closeIncident(Number(b.dataset.closeinc))));
     if (s) S.viewTimers.push(setInterval(() => {
       const t = view.querySelector('#timer'); if (t) t.textContent = fmt.dur(workedMs(S.dash.shift));
       const bt = view.querySelector('#btimer'); const ob = S.dash.shift?.breaks?.find(b => !b.end_at);
@@ -638,6 +756,10 @@ export function mount(root, user, { logout }) {
       view.querySelector('#rc').innerHTML = `
         <section class="card"><h3>Arıza bildirimlerim</h3><div class="list">${r.faults.map(f => `<div class="item"><div class="grow"><b>#${f.id} ${LABEL.faultCat[f.category]}</b> ${badge('sev', f.severity)}<div class="small muted">${esc(f.description)}</div>
           <div class="tiny muted">${fmt.dt(f.created_at)} · ${esc(f.vehicle_code || '')}${f.resolution ? ` · Çözüm: ${esc(f.resolution)}` : ''}</div></div><div class="col" style="align-items:flex-end">${badge('faultSt', f.status)}${ph(f.photo)}</div></div>`).join('') || '<div class="empty">Kayıt yok.</div>'}</div></section>
+        <section class="card"><h3>Ekran kontrollerim</h3><div class="list">${(r.screen_checks || []).slice(0, 15).map(c => `<div class="item"><div class="grow"><b>${fmt.dt(c.created_at)}</b> ${badge('checkKind', c.kind)}<div class="tiny muted">${esc(c.vehicle_code || '')}${c.battery_pct != null ? ` · batarya %${Math.round(c.battery_pct)}` : ''}${c.note ? ` · ${esc(c.note)}` : ''}</div></div>
+          ${c.failed_count ? `<span class="badge red">${c.failed_count} sorun</span>` : '<span class="badge green">Tamam</span>'}</div>`).join('') || '<div class="empty">Kayıt yok.</div>'}</div></section>
+        <section class="card"><h3>Aksaklıklarım</h3><div class="list">${(r.incidents || []).slice(0, 15).map(i => `<div class="item"><div class="grow"><b>#${i.id} ${esc(LABEL.incCat[i.category] || i.category)}</b>${i.affects_broadcast ? ' <span class="badge red">Yayın durdu</span>' : ''}<div class="small muted">${esc(i.description)}</div>
+          <div class="tiny muted">${fmt.dt(i.started_at)} · ${i.duration_min} dk${i.resolution ? ` · ${esc(i.resolution)}` : ''}</div></div>${badge('incSt', i.status)}</div>`).join('') || '<div class="empty">Kayıt yok.</div>'}</div></section>
         <section class="card"><h3>Batarya değişimleri</h3><div class="list">${r.battery_swaps.slice(0, 15).map(b => `<div class="item"><div class="grow">${fmt.dt(b.created_at)}<div class="tiny muted">${esc(b.vehicle_code)} · ${esc(b.battery_code || '—')}</div></div><span class="badge">${b.old_level_pct != null ? Math.round(b.old_level_pct) + '%' : '—'}</span></div>`).join('') || '<div class="empty">Kayıt yok.</div>'}</div></section>
         <section class="card"><h3>Saha raporları</h3><div class="list">${r.field_reports.slice(0, 15).map(x => `<div class="item"><div class="grow">${esc(x.note)}<div class="tiny muted">${fmt.dt(x.created_at)}${x.task_title ? ` · ${esc(x.task_title)}` : ''}</div></div>${ph(x.photo)}</div>`).join('') || '<div class="empty">Kayıt yok.</div>'}</div></section>`;
     } catch (e) { view.querySelector('#rc').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
@@ -649,8 +771,12 @@ export function mount(root, user, { logout }) {
     if (!S.map) return;
     const d = S.dash || await loadDash();
     if (d.zone) { zoneLayer([d.zone]).addTo(S.map); S.map.setView([d.zone.lat, d.zone.lng], 14); }
+    const tt = (d.timetable || []).filter(x => x.route);
+    const slot = tt.find(x => x.state === 'now') || tt.find(x => x.state === 'upcoming') || tt[tt.length - 1];
     const t = d.tasks.find(x => x.route && x.status === 'in_progress') || d.tasks.find(x => x.route);
-    if (t) { routeLayer(t.route.points).addTo(S.map); S.map.fitBounds(L.polyline(t.route.points).getBounds(), { padding: [30, 30] }); }
+    const pts = slot ? slot.route : t ? t.route.points : null;
+    if (pts) { routeLayer(pts).addTo(S.map); S.map.fitBounds(L.polyline(pts).getBounds(), { padding: [30, 30] }); }
+    if (slot) view.querySelector('#bigmap').insertAdjacentHTML('afterend', `<p class="small"><b>${esc(slot.route_name)}</b> · ${slot.start_time}–${slot.end_time} ${slot.state === 'now' ? '<span class="badge blue">Şimdi</span>' : ''}</p>`);
     if (d.shift?.location_source === 'gps') getPosition(8000).then(p => { if (S.map) meMarker([p.lat, p.lng]).addTo(S.map); }).catch(() => {});
   }
 
@@ -661,7 +787,7 @@ export function mount(root, user, { logout }) {
         <div class="grow"><b style="font-size:17px">${esc(user.name)}</b><div class="small muted">Personel no: <span class="mono">${esc(user.staff_no)}</span> · ${LABEL.unit[user.unit_type]}</div>
         <div class="small muted">${d?.vehicle ? esc(d.vehicle.label) : 'Araç yok'}${d?.zone ? ` · ${esc(d.zone.name)}` : ''}</div></div></div></section>
       <section class="card"><div class="list">
-        ${[['/personel/harita', 'map', 'Güzergâhım'], ['/personel/mesai', 'clock', 'Mesai kayıtlarım ve vardiya planı'], ['/personel/izin', 'calendar-days', 'İzinlerim'], ['/personel/kayitlar', 'clipboard-list', 'Arıza, batarya ve rapor kayıtlarım'],
+        ${[['/personel/harita', 'map', 'Güzergâhım'], ['/personel/mesai', 'clock', 'Mesai kayıtlarım ve vardiya planı'], ['/personel/izin', 'calendar-days', 'İzinlerim'], ['/personel/kayitlar', 'clipboard-list', 'Kontrol, aksaklık, arıza ve rapor kayıtlarım'],
           ['/personel/duyurular', 'megaphone', 'Şirket duyuruları'], ['/personel/mesajlar', 'message-circle', 'Yöneticiyle mesajlaşma']].map(([h, ic, l]) => `<a class="item click" href="${h}" data-link style="color:var(--text)">${icon(ic)}<span class="grow">${l}</span>${icon('chevron-right', 'ic-sm')}</a>`).join('')}
       </div></section>
       <section class="card"><div class="list">

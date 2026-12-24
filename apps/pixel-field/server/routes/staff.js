@@ -5,6 +5,7 @@ const db = require('../db');
 const ops = require('../services/ops');
 const shifts = require('../services/shifts');
 const hr = require('../services/hr');
+const field = require('../services/field');
 const { requireAuth, requireRole, publicUser, audit } = require('../auth');
 const { localDate, localMonth, addDays, monthRange, zonedToUtc, HttpError } = require('../util');
 
@@ -51,12 +52,20 @@ r.get('/dashboard', (req, res) => {
     },
     announcements: d.prepare(`SELECT * FROM announcements WHERE audience IN ('all', ?) ORDER BY pinned DESC, created_at DESC LIMIT 3`).all(u.unit_type),
     open_sos: d.prepare("SELECT * FROM sos_alerts WHERE user_id = ? AND status <> 'closed' ORDER BY created_at DESC LIMIT 1").get(u.id) || null,
+    timetable: field.myTimetable(vehicle ? vehicle.id : null, today),
+    check: field.checkStatus(u, s),
+    open_incidents: field.listIncidents({ status: 'open', userId: u.id, limit: 10 }),
     config: {
       moto_motion_lock_kmh: db.settingNum('moto_motion_lock_kmh'),
       simulation_enabled: db.setting('simulation_enabled') === '1',
-      location_interval_s: 30
+      location_interval_s: 30,
+      check_interval_hours: db.settingNum('check_interval_hours')
     }
   });
+});
+
+r.get('/field/meta', (req, res) => {
+  res.json({ check_items: field.itemsFor(req.user.unit_type).map(({ key, label, fault }) => ({ key, label, creates_fault: !!fault })), incident_categories: field.INCIDENT_CATS });
 });
 
 r.post('/ops/:type', (req, res) => {
@@ -131,7 +140,9 @@ r.get('/records', (req, res) => {
   res.json({
     faults: d.prepare('SELECT f.*, v.code vehicle_code FROM faults f LEFT JOIN vehicles v ON v.id = f.vehicle_id WHERE user_id = ? ORDER BY created_at DESC LIMIT 50').all(id),
     battery_swaps: d.prepare('SELECT b.*, v.code vehicle_code FROM battery_swaps b JOIN vehicles v ON v.id = b.vehicle_id WHERE user_id = ? ORDER BY created_at DESC LIMIT 50').all(id),
-    field_reports: d.prepare('SELECT r.*, t.title task_title FROM field_reports r LEFT JOIN tasks t ON t.id = r.task_id WHERE user_id = ? ORDER BY created_at DESC LIMIT 50').all(id)
+    field_reports: d.prepare('SELECT r.*, t.title task_title FROM field_reports r LEFT JOIN tasks t ON t.id = r.task_id WHERE user_id = ? ORDER BY created_at DESC LIMIT 50').all(id),
+    screen_checks: field.listChecks({ userId: id, limit: 30 }),
+    incidents: field.listIncidents({ userId: id, limit: 30 })
   });
 });
 
@@ -152,6 +163,8 @@ r.get('/my-data', (req, res) => {
     leave_requests: d.prepare('SELECT * FROM leave_requests WHERE user_id = ?').all(id),
     advances: d.prepare('SELECT * FROM advances WHERE user_id = ?').all(id),
     messages: d.prepare('SELECT body, created_at, sender_id FROM messages WHERE staff_id = ?').all(id),
+    screen_checks: d.prepare('SELECT * FROM screen_checks WHERE user_id = ?').all(id),
+    incidents: d.prepare('SELECT * FROM incidents WHERE user_id = ?').all(id),
     retention: {
       location_days: db.settingNum('location_retention_days'), message_days: db.settingNum('message_retention_days')
     }

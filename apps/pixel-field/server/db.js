@@ -357,6 +357,68 @@ CREATE TABLE IF NOT EXISTS api_keys (
   revoked_at  TEXT
 );
 
+
+-- ===== Saha kontrol altyapısı =====
+-- Sefer tarifesi: hangi ekran (araç) hangi günlerde, hangi saat aralığında, hangi güzergâhta olmalı.
+CREATE TABLE IF NOT EXISTS timetable_entries (
+  id          INTEGER PRIMARY KEY,
+  vehicle_id  INTEGER NOT NULL REFERENCES vehicles(id) ON DELETE CASCADE,
+  route_id    INTEGER REFERENCES routes(id) ON DELETE SET NULL,
+  title       TEXT,
+  weekdays    TEXT NOT NULL,          -- ISO gün numaraları: "1,2,3,4,5,6" (1 = Pazartesi)
+  start_time  TEXT NOT NULL,          -- HH:MM (Europe/Istanbul)
+  end_time    TEXT NOT NULL,
+  valid_from  TEXT NOT NULL,          -- YYYY-MM-DD
+  valid_to    TEXT,                   -- boşsa süresiz
+  corridor_m  REAL,                   -- güzergâha izin verilen uzaklık; boşsa ayardaki değer
+  active      INTEGER NOT NULL DEFAULT 1,
+  note        TEXT,
+  created_by  INTEGER REFERENCES users(id),
+  created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_timetable_vehicle ON timetable_entries(vehicle_id);
+
+-- Ekran kontrol listesi (personel doldurur). items: {"screen_on":"ok"|"fail"|"na", ...}
+CREATE TABLE IF NOT EXISTS screen_checks (
+  id           INTEGER PRIMARY KEY,
+  client_id    TEXT UNIQUE,
+  user_id      INTEGER NOT NULL REFERENCES users(id),
+  vehicle_id   INTEGER REFERENCES vehicles(id),
+  shift_id     INTEGER REFERENCES shifts(id),
+  kind         TEXT NOT NULL CHECK (kind IN ('shift_start','periodic','shift_end')),
+  items        TEXT NOT NULL,
+  failed_count INTEGER NOT NULL DEFAULT 0,
+  battery_pct  REAL,
+  note         TEXT,
+  photo        TEXT,
+  lat REAL, lng REAL,
+  fault_id     INTEGER REFERENCES faults(id),
+  created_at   TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_checks_vehicle ON screen_checks(vehicle_id, created_at);
+
+-- Aksaklıklar: sahada yayını ya da seferi etkileyen olaylar (hava, zabıta, yol kapalı, araç, ekran…).
+-- affects_broadcast = 1 ise başlangıç–bitiş arası "yayın kesintisi" sayılır.
+CREATE TABLE IF NOT EXISTS incidents (
+  id                INTEGER PRIMARY KEY,
+  client_id         TEXT UNIQUE,
+  user_id           INTEGER REFERENCES users(id),
+  created_by        INTEGER REFERENCES users(id),
+  vehicle_id        INTEGER REFERENCES vehicles(id),
+  category          TEXT NOT NULL CHECK (category IN ('weather','authority','route_blocked','traffic','vehicle','screen','content','power','health','other')),
+  affects_broadcast INTEGER NOT NULL DEFAULT 1,
+  description       TEXT NOT NULL,
+  photo             TEXT,
+  lat REAL, lng REAL,
+  started_at        TEXT NOT NULL,
+  ended_at          TEXT,
+  status            TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','closed')),
+  resolution        TEXT,
+  closed_by         INTEGER REFERENCES users(id),
+  created_at        TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_incidents_vehicle ON incidents(vehicle_id, started_at);
+
 CREATE TABLE IF NOT EXISTS settings (
   key   TEXT PRIMARY KEY,
   value TEXT NOT NULL
@@ -377,7 +439,11 @@ const DEFAULT_SETTINGS = {
   audit_retention_days: '730',
   offline_after_min: '10',             // bu süre konum gelmezse "çevrim dışı"
   moto_motion_lock_kmh: '8',           // bu hızın üzerinde motosiklet ekranı kilitlenir
-  simulation_enabled: '1'
+  simulation_enabled: '1',
+  route_corridor_m: '150',             // sefer uyumu: güzergâha en fazla bu kadar uzak konum "güzergâhta" sayılır
+  check_interval_hours: '4',           // mesai içinde ekran kontrolü bu kadar saatte bir istenir
+  compliance_ok_pct: '80',             // sefer "uyumlu" sayılması için güzergâhta/yayında kalma oranı (%)
+  demo_mode: '1'                       // 0: demo verileri temizlendi, gerçek kullanım
 };
 
 let db = null;

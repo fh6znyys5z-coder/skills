@@ -4,9 +4,11 @@ import {
   toggleTheme, themeIcon, brand, todayLocal, addDays, download
 } from './core.js';
 import { createMap, zoneLayer, routeLayer, personMarker, STATUS_COLOR } from './map.js';
+import { fieldPages } from './admin-field.js';
 
 const NAV = [
   ['Operasyon', [['/yonetim', 'layout-dashboard', 'Genel bakış'], ['/yonetim/harita', 'radar', 'Canlı saha haritası'], ['/yonetim/gorevler', 'list-checks', 'Görev ve güzergâh'], ['/yonetim/vardiya', 'calendar-clock', 'Vardiya planı']]],
+  ['Saha kontrol', [['/yonetim/saha', 'clipboard-check', 'Saha durumu', 'incidents'], ['/yonetim/tarife', 'calendar-range', 'Sefer tarifesi'], ['/yonetim/kontrol', 'list-todo', 'Kontrol ve aksaklıklar']]],
   ['Personel', [['/yonetim/personel', 'users', 'Personel'], ['/yonetim/mesai', 'clock', 'Mesai ve devam'], ['/yonetim/performans', 'trending-up', 'Performans'], ['/yonetim/izinler', 'calendar-days', 'İzin onayları', 'leaves'], ['/yonetim/hakedis', 'banknote', 'Maaş ve prim']]],
   ['Saha ekipmanı', [['/yonetim/araclar', 'bike', 'Araç ve cihazlar'], ['/yonetim/ariza', 'wrench', 'Arıza ve bakım', 'faults']]],
   ['İletişim ve rapor', [['/yonetim/iletisim', 'megaphone', 'Duyuru ve mesajlar', 'messages'], ['/yonetim/raporlar', 'file-spreadsheet', 'Raporlar (Excel/PDF)']]],
@@ -47,6 +49,7 @@ export function mount(root, user, { logout }) {
       const o = await api.get('/api/admin/overview');
       S.cache.overview = o;
       const set = (k, n) => { const el = side.querySelector(`[data-cnt=${k}]`); if (el) { el.textContent = n; el.classList.toggle('hidden', !n); } };
+      set('incidents', o.open_incidents || 0);
       set('leaves', o.pending_leaves); set('faults', o.open_faults); set('messages', o.unread_messages);
       const bar = root.querySelector('#sosBar');
       bar.innerHTML = o.open_sos.length ? `<div style="padding:12px 24px 0">${o.open_sos.map(s => `<div class="sos-banner mb">${icon('siren', 'ic-lg')}<div class="grow"><b>ACİL DURUM — ${esc(s.name)} (${esc(s.staff_no)})</b>
@@ -83,7 +86,9 @@ export function mount(root, user, { logout }) {
     return S.cache.users;
   }
   const staffOptions = (list, sel) => list.filter(u => u.role === 'staff' && u.active).map(u => `<option value="${u.id}" ${String(sel) === String(u.id) ? 'selected' : ''}>${esc(u.staff_no)} · ${esc(u.name)} (${u.unit_type === 'moto' ? 'Moto' : 'Walk'})</option>`).join('');
+  let FP;
   const dateRange = (from, to) => `<label class="row small">Başlangıç <input class="input" type="date" name="from" value="${from}" style="width:auto"></label><label class="row small">Bitiş <input class="input" type="date" name="to" value="${to}" style="width:auto"></label>`;
+  FP = fieldPages({ view, setView, S, table, loading, fail, isAdmin, dateRange, user });
   const statusDot = s => `<span class="row small" style="gap:6px"><span class="dot st-${s}"></span>${LABEL.status[s]}</span>`;
 
   // ---------- Genel bakış ----------
@@ -712,6 +717,7 @@ export function mount(root, user, { logout }) {
   function renderReports() {
     const t = todayLocal();
     const types = [['attendance', 'clock', 'Geç kalma ve devamsızlık'], ['performance', 'trending-up', 'Personel performansı, çalışma saati ve mesafe'], ['payroll', 'banknote', 'Hak ediş ve prim (aylık)'],
+      ['compliance', 'clipboard-check', 'Sefer tarifesi uyumu'], ['incidents', 'octagon-alert', 'Aksaklık ve yayın kesintisi'], ['checks', 'list-todo', 'Ekran kontrolleri'],
       ['faults', 'wrench', 'Arıza ve bakım'], ['leaves', 'calendar-days', 'İzinler'], ...(isAdmin ? [['audit', 'scroll-text', 'İşlem geçmişi / denetim kayıtları']] : [])];
     setView('/yonetim/raporlar', `<div class="grid g3">${types.map(([k, ic, l]) => `<label class="card choice" style="align-items:flex-start;text-align:left;padding:16px" data-rt><input type="radio" name="rt" value="${k}" class="sr-only" ${k === 'attendance' ? 'checked' : ''}><span style="color:var(--blue)">${icon(ic, 'ic-lg')}</span><span>${l}</span></label>`).join('')}</div>
       <div class="toolbar card"><form class="row wrap" id="rf">${dateRange(addDays(t, -30), t)}</form><span class="grow"></span>
@@ -757,13 +763,15 @@ export function mount(root, user, { logout }) {
     const F = [['Devam ve mesai', [['late_tolerance_min', 'Geç kalma toleransı (dk)'], ['weekly_hours_limit', 'Haftalık çalışma sınırı (saat)'], ['overtime_multiplier', 'Fazla mesai çarpanı'], ['monthly_hours_divisor', 'Aylık saat böleni (saatlik ücret)'], ['offline_after_min', 'Çevrim dışı sayılma süresi (dk)']]],
       ['Prim kuralları', [['task_bonus_tl', 'Görev başına prim (₺)'], ['punctuality_bonus_tl', 'Aylık dakiklik primi (₺)'], ['moto_km_bonus_tl', 'Moto km primi (₺/km, yalnız gerçek GPS)']]],
       ['KVKK saklama süreleri (gün)', [['location_retention_days', 'Konum kayıtları'], ['telemetry_retention_days', 'Cihaz telemetrisi'], ['message_retention_days', 'Mesajlar'], ['audit_retention_days', 'Denetim kayıtları']]],
-      ['Güvenlik ve saha', [['moto_motion_lock_kmh', 'Motosiklet ekran kilidi hızı (km/sa)']]]];
+      ['Güvenlik ve saha', [['moto_motion_lock_kmh', 'Motosiklet ekran kilidi hızı (km/sa)']]],
+      ['Saha kontrol ve sefer uyumu', [['route_corridor_m', 'Güzergâh toleransı (m)'], ['check_interval_hours', 'Ekran kontrol aralığı (saat)'], ['compliance_ok_pct', '“Uyumlu” sayılma eşiği (%)']]]];
     view.innerHTML = `
       <form class="grid g2 stack-sm" id="sf">${F.map(([g, fs]) => `<section class="card"><h3>${g}</h3>${fs.map(([k, l]) => `<div class="field"><label for="s-${k}">${l}</label><input class="input" id="s-${k}" type="number" step="any" min="0" name="${k}" value="${esc(st[k])}" ${isAdmin ? '' : 'disabled'}></div>`).join('')}</section>`).join('')}
         <section class="card"><h3>Simülasyon</h3><label class="check"><input type="checkbox" name="simulation_enabled" ${st.simulation_enabled === '1' ? 'checked' : ''} ${isAdmin ? '' : 'disabled'}> Simülasyon modu açık (demo konum/telemetri üretimi)</label>
           <p class="tiny muted">Kapatıldığında simülatör durur ve personel uygulaması yalnızca gerçek GPS kabul eder. Simülasyon verileri her zaman <span class="badge sim">SİMÜLASYON</span> etiketiyle ayrı tutulur; gerçek donanım verisiyle karıştırılması veritabanı düzeyinde engellenir.</p></section>
       </form>
       ${isAdmin ? `<div><button class="btn primary" id="save">${icon('check')} Ayarları kaydet</button></div>
+      <div id="sx"></div>
       <div class="grid g2 stack-sm">
         <section class="card"><div class="card-title"><h3>${icon('database', 'ic-sm')} Yedekleme ve geri yükleme</h3><button class="btn sm primary" id="bk">Şimdi yedekle</button></div>
           <p class="tiny muted">Otomatik yedek günde bir alınır (son 14 saklanır). Geri yüklemeden önce mevcut veritabanının güvenlik yedeği otomatik alınır.</p>
@@ -783,6 +791,7 @@ X-Device-Key: &lt;cihaz anahtarı&gt;
           <p class="tiny muted">Yalnızca “gerçek donanım” olarak kayıtlı cihazlar anahtar alabilir. Gerçek donanım bağlantısı henüz yapılmadı — cihaz sağlayıcının protokolü netleşince bu uca bir adaptör yazılacak.</p></section>
       </div>` : '<p class="muted small">Sistem ayarlarını yalnızca sistem yöneticisi değiştirebilir.</p>'}`;
     if (!isAdmin) return;
+    FP.settingsExtras(view.querySelector('#sx'));
     view.querySelector('#save').onclick = async () => {
       const v = formValues(view.querySelector('#sf'));
       v.simulation_enabled = v.simulation_enabled ? '1' : '0';
@@ -818,7 +827,8 @@ X-Device-Key: &lt;cihaz anahtarı&gt;
       '/yonetim/gorevler': renderTasks, '/yonetim/vardiya': () => renderPlan(), '/yonetim/mesai': () => renderShifts('shifts', q.get('user') || ''),
       '/yonetim/performans': renderPerformance, '/yonetim/hakedis': () => renderPayroll(null, q.get('user')), '/yonetim/ariza': renderFaults,
       '/yonetim/izinler': renderLeaves, '/yonetim/iletisim': () => renderComms(q.get('staff')), '/yonetim/raporlar': renderReports,
-      '/yonetim/denetim': isAdmin ? renderAudit : null, '/yonetim/ayarlar': renderSettings
+      '/yonetim/denetim': isAdmin ? renderAudit : null, '/yonetim/ayarlar': renderSettings,
+      '/yonetim/saha': () => FP.renderField(q.get('date') || undefined), '/yonetim/tarife': FP.renderTimetable, '/yonetim/kontrol': () => FP.renderFieldLog(q.get('tab') || 'checks')
     };
     const fn = routes[p];
     if (!fn) return navigate('/yonetim', true);

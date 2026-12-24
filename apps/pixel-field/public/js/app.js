@@ -2,7 +2,7 @@
 //   /            → portal seçimi
 //   /personel/*  → personel mobil uygulaması
 //   /yonetim/*   → yönetici paneli
-import { api, esc, icon, brand, toast, navigate, toggleTheme, themeIcon } from './core.js';
+import { api, esc, icon, brand, toast, navigate, toggleTheme, themeIcon, loadBrand } from './core.js';
 
 const root = document.getElementById('app');
 let session = { user: null, checked: false };
@@ -138,4 +138,4 @@ window.addEventListener('pxf:unauth', () => {
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('/sw.js').catch(() => { /* HTTP (localhost dışı) ortamda SW çalışmaz */ });
 }
-route();
+loadBrand().finally(route);

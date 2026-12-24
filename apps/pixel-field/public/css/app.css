@@ -227,3 +227,35 @@ table.t td.num, table.t th.num { text-align: right; font-variant-numeric: tabula
 @media (max-width: 520px) { .g2.stack-sm { grid-template-columns: 1fr; } .timer { font-size: 38px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media print { .a-side, .a-top, .toolbar, .m-nav, .sos-fab { display: none !important; } .a-app { display: block; } body { background: #fff; color: #000; } }
+
+/* Kurumsal logo (yüklendiyse) */
+.brand.has-logo { align-items: center; gap: 10px; }
+.brand.has-logo img { height: 1.6em; width: auto; max-width: 9em; object-fit: contain; display: block; }
+
+/* Saha kontrol: kontrol listesi, sefer kartları, uyum çubukları */
+.chk { display: flex; flex-direction: column; gap: 8px; }
+.chk-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-2); }
+.chk-row.bad { border-color: var(--red); }
+.chk-row .seg button { padding: 6px 10px; min-height: 40px; }
+.chk-row .seg button.on[data-v=ok] { color: var(--green); }
+.chk-row .seg button.on[data-v=fail] { color: var(--red); }
+@media (max-width: 420px) { .chk-row { grid-template-columns: 1fr; } }
+.slot { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.slot:last-child { border-bottom: 0; }
+.slot .tm { font-variant-numeric: tabular-nums; font-weight: 700; }
+.slot.now .tm { color: var(--blue); }
+.slot.past { opacity: .6; }
+.inc-banner { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--amber); background: color-mix(in srgb, var(--amber) 12%, transparent); }
+.due-card { border-color: var(--blue); }
+.pbar { height: 6px; border-radius: 4px; background: var(--bg-2); overflow: hidden; min-width: 60px; }
+.pbar > i { display: block; height: 100%; background: var(--blue); border-radius: 4px; }
+.days { display: flex; gap: 6px; flex-wrap: wrap; }
+.days label { display: inline-flex; }
+.days input { position: absolute; opacity: 0; pointer-events: none; }
+.days span { display: inline-block; min-width: 44px; text-align: center; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg-2); cursor: pointer; font-weight: 600; }
+.days input:checked + span { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+.days input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+.tt-grid { display: grid; grid-template-columns: 120px repeat(7, minmax(0, 1fr)); gap: 4px; font-size: 12px; }
+.tt-grid .h { font-weight: 700; color: var(--muted); padding: 4px; }
+.tt-grid .c { background: var(--bg-2); border-radius: 8px; padding: 4px; min-height: 34px; display: flex; flex-direction: column; gap: 3px; }
+.tt-grid .c b { background: var(--blue-soft); color: var(--blue); border-radius: 6px; padding: 2px 4px; font-weight: 600; font-variant-numeric: tabular-nums; }

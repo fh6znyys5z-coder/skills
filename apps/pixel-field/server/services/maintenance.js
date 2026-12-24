@@ -38,7 +38,35 @@ function backupNow(label = 'manual') {
   // Otomatik yedeklerden son 14 tanesi tutulur.
   const autos = listBackups().filter(b => b.name.includes('-auto')).slice(14);
   for (const b of autos) fs.rmSync(path.join(backupDir(), b.name), { force: true });
+  copyToMirror(file);
   return { name: path.basename(file), size: fs.statSync(file).size };
+}
+
+// İkinci kopya (ör. iCloud Drive klasörü): PIXEL_BACKUP_COPY_DIR. Son 30 kopya tutulur.
+// Kopyalanamazsa (izin, disk) uygulama çalışmaya devam eder; hata Ayarlar'da gösterilir.
+const mirror = { last_copy_at: null, last_error: null };
+function copyDir() { return process.env.PIXEL_BACKUP_COPY_DIR || null; }
+function copyToMirror(file) {
+  const dir = copyDir();
+  if (!dir) return;
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    fs.copyFileSync(file, path.join(dir, path.basename(file)));
+    const old = fs.readdirSync(dir).filter(f => /^pixel-field-.*\.db$/.test(f)).sort().reverse().slice(30);
+    for (const f of old) fs.rmSync(path.join(dir, f), { force: true });
+    mirror.last_copy_at = nowIso(); mirror.last_error = null;
+  } catch (e) {
+    mirror.last_error = e.code === 'EPERM' || e.code === 'EACCES' ? 'İzin verilmedi (macOS gizlilik ayarı). Ayrıntı: ' + e.message : e.message;
+    console.error('[yedek kopyası]', mirror.last_error);
+  }
+}
+function copyInfo() { return { dir: copyDir(), ...mirror }; }
+
+// Bilgisayar kapalı/uykudayken atlanan günlük yedeği telafi eder: son otomatik yedek 20 saatten eskiyse alır.
+function backupIfDue() {
+  const last = listBackups().find(b => b.name.includes('-auto'));
+  if (!last || Date.now() - new Date(last.created_at).getTime() > 20 * 3600000) return backupNow('auto');
+  return null;
 }
 
 function listBackups() {
@@ -87,10 +115,11 @@ let timers = [];
 function startScheduler() {
   stopScheduler();
   const hourly = setInterval(() => { try { purgeExpired(); } catch (e) { console.error('[purge]', e.message); } }, 3600000);
-  const daily = setInterval(() => { try { backupNow('auto'); } catch (e) { console.error('[backup]', e.message); } }, 24 * 3600000);
-  timers = [hourly, daily];
+  const daily = setInterval(() => { try { backupIfDue(); } catch (e) { console.error('[backup]', e.message); } }, 3600000);
+  const first = setTimeout(() => { try { backupIfDue(); } catch (e) { console.error('[backup]', e.message); } }, 60000);
+  timers = [hourly, daily, first];
   for (const t of timers) t.unref?.();
 }
-function stopScheduler() { for (const t of timers) clearInterval(t); timers = []; }
+function stopScheduler() { for (const t of timers) { clearInterval(t); clearTimeout(t); } timers = []; }
 
-module.exports = { purgeExpired, backupNow, listBackups, backupPath, restoreFromBuffer, startScheduler, stopScheduler };
+module.exports = { purgeExpired, backupNow, backupIfDue, copyInfo, listBackups, backupPath, restoreFromBuffer, startScheduler, stopScheduler };

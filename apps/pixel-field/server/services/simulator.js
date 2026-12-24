@@ -14,6 +14,8 @@ let timers = [];
 
 function routeFor(user) {
   const d = db.get();
+  const veh = d.prepare('SELECT id FROM vehicles WHERE assigned_user_id = ?').get(user.id);
+  if (veh) { const pts = require('./field').currentRoutePoints(veh.id); if (pts) return pts; }
   const t = d.prepare(`SELECT route_id FROM tasks WHERE assigned_user_id = ? AND route_id IS NOT NULL
     AND status IN ('in_progress','assigned') ORDER BY (status='in_progress') DESC, due_date LIMIT 1`).get(user.id);
   let r = t ? d.prepare('SELECT * FROM routes WHERE id = ?').get(t.route_id) : null;

@@ -90,6 +90,30 @@ Ayrım arayüz seviyesinde değil, **veritabanı seviyesinde** zorunludur:
 
 **Ortak:** Konum yalnızca mesai aktifken alınır (sunucu da bunu zorunlu tutar). Gönderim 15–30 sn aralıkla, toplu ve çevrimdışı kuyruklu yapılır. Moto personelinde hız eşiği üzerindeyken arayüz kilitlenir; bildirimler sesli/sade tutulur.
 
+## Saha kontrol ve sefer uyumu
+
+**Veri modeli.** `timetable_entries` (ekran, güzergâh, ISO hafta günleri, başlangıç/bitiş saati, geçerlilik aralığı, isteğe bağlı güzergâh toleransı), `screen_checks` (madde başına `ok`/`fail`/`na`, batarya %, not, fotoğraf, açılan arıza), `incidents` (kategori, yayını etkiledi mi, başlangıç/bitiş, çözüm). Personel işlemleri diğer saha işlemleri gibi `client_id` ile idempotenttir ve çevrimdışı kuyruğa girer.
+
+**Uyum hesabı** (`server/services/field.js → evaluate`), her sefer ve gün için:
+
+1. *Mesai kapsamı*: sefer penceresinin, o ekranla (yoksa ekrana atanmış personelin ekransız) mesaisiyle kesişen kısmı, molalar düşülerek.
+2. *Güzergâhta*: pencere içindeki konum kayıtlarından (doğruluk ≤ 100 m) güzergâh çizgisine uzaklığı toleranstan (varsayılan 150 m) küçük olanların oranı. Uzaklık yerel eşdikdörtgen izdüşümüyle, doğru parçalarına dik iz düşürülerek hesaplanır.
+3. *Yayın*: oynatıcı telemetrisinde `screen_status = on` ve `player_status = playing` olan örneklerin oranı. Telemetri yoksa “—”.
+4. *Kesinti*: “yayın durdu” işaretli aksaklıkların pencereyle kesişen süresi (çakışan aksaklıklar birleştirilerek).
+5. *Sonuç*: kesinti pencerenin yarısını aşarsa veya personel onaylı izindeyse **Mazeretli**; mesai kapsamı %10'un altındaysa **Gerçekleşmedi**; konum yoksa **Konum yok**; kapsam ≥ %90 ve güzergâh/yayın oranları eşiğin (varsayılan %80) üzerindeyse **Uyumlu**; diğer durumlarda **Kısmi**.
+
+Konum kaynağı (`gps` / `simulation` / karışık) her sonuçta ayrıca döner; panel ve raporlar simülasyonu ayrı rozetle gösterir.
+
+**Otomatik bağlantılar.** Sorunlu kontrol maddesi, en ağır maddenin kategorisi ve önceliğiyle tek bir arıza kaydı açar. “Ekran açılıyor” veya “doğru içerik oynuyor” maddesi sorunluysa, o ekran için açık bir ekran/içerik aksaklığı yoksa yayın kesintisi de otomatik başlar. Simülatör, personelin o anki seferindeki güzergâhı izler.
+
+## Mac'te kişisel kullanım
+
+`scripts/mac-kur.sh` her şeyi kullanıcının ev klasörüne kurar (yönetici parolası gerekmez): `~/PiXeL-Field/{node,app,data,logs}`. Sunucu bir **LaunchAgent** (`~/Library/LaunchAgents/com.pixel.field.plist`, `RunAtLoad` + `KeepAlive`) olarak çalışır ve yalnızca `localhost:3000`'de dinler. `~/Applications/PiXeL FIELD.app`, `osacompile` ile üretilmiş küçük bir AppleScript uygulamasıdır: sunucu yanıt vermiyorsa hizmeti yeniden başlatır, ardından tarayıcıda paneli açar. Güncelleme hizmeti durdurur, veritabanının `VACUUM INTO` ile tutarlı bir yedeğini alır, yalnızca `app/` klasörünü yeniler ve hizmeti yeniden yükler; `data/` klasörüne dokunmaz. Şema değişiklikleri `CREATE TABLE IF NOT EXISTS` ve `INSERT OR IGNORE` ile eski veritabanına otomatik eklenir.
+
+**Yedek kopyası.** `PIXEL_BACKUP_COPY_DIR` tanımlıysa her yedek oraya da kopyalanır (son 30). Kurulum betiği iCloud Drive varsa `iCloud Drive/PiXeL FIELD Yedekler`, yoksa `~/Documents/PiXeL FIELD Yedekler` klasörünü ayarlar. macOS, arka plan işlemlerinin bu klasörlere yazmasını gizlilik ayarlarıyla engelleyebilir. Bu durumda hata kaydedilir ve panelde gösterilir; asıl yedekler etkilenmez. Mac uzun süre kapalı kaldıysa günlük yedek, açılıştan bir dakika sonra telafi edilir.
+
+**Gerçek veriye geçiş.** `POST /api/admin/system/clear-demo` (yalnızca sistem yöneticisi, “SİL” onayı ve yeni güçlü parola) önce güvenlik yedeği alır, ardından tek işlemde tüm operasyonel tabloları yabancı anahtar sırasına göre boşaltır, diğer kullanıcıları ve oturumlarını siler, simülasyonu ve demo modunu kapatır.
+
 ## Cihaz entegrasyonu (PiXeL Walk / Moto)
 
 ```

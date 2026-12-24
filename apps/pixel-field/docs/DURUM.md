@@ -52,6 +52,29 @@ Göstergeler:
 | Yedekleme ve geri yükleme | ✅ | Günlük otomatik yedek (son 14), indirme, doğrulamalı geri yükleme |
 | PiXeL FINANCE API | ✅ | Salt okunur, API anahtarlı, yalnızca onaylı dönemler |
 
+## Saha kontrol (sürüm 0.2)
+
+| Özellik | Durum | Not |
+|---|---|---|
+| Sefer/güzergâh tarifesi (hangi ekran, hangi gün, saat kaçta, hangi güzergâhta) | ✅ | Haftalık görünüm, geçerlilik tarihleri, çakışma ve Walk/Moto güzergâh uyumu kontrolü, pasifleştirme |
+| Sefer uyumu (plana uyuldu mu?) | ✅ / 🟦 | Her sefer için mesaide geçen süre, güzergâha yakınlık (tolerans varsayılan 150 m), ekran yayın oranı, yayın kesintisi ve geç başlama hesaplanır. Sonuç: Uyumlu / Kısmi / Gerçekleşmedi / Mazeretli / Konum yok. Örnek verideki konumlar simülasyondur ve `SİMÜLASYON` rozetiyle ayrı gösterilir |
+| Ekran yayın oranı | 🟧 | Oynatıcı telemetrisi gelirse hesaplanır. Gerçek oynatıcı bağlı olmadığı için gerçek kullanımda “—” görünür |
+| Ekran kontrol listesi (mesai başı ve her 4 saatte bir) | ✅ | Walk ve Moto için ayrı maddeler, batarya %, not, fotoğraf. Sorunlu madde otomatik arıza kaydı açar. Ekran açılmıyor veya içerik yanlışsa yayın kesintisi de başlar. Çevrimdışı çalışır |
+| Aksaklık bildirimi (hava, zabıta, yol kapalı, trafik, araç, ekran, içerik, enerji, sağlık, diğer) | ✅ | “Yayın durdu mu?” bilgisi, geriye dönük başlangıç saati, fotoğraf, “Giderildi” ile kapanış. Süre otomatik hesaplanır. Yöneticiye anında bildirim gider |
+| Saha durumu panosu | ✅ | Bugünkü seferler, açık aksaklıklar, kontrolü gecikmiş ekranlar, açık arızalar. 30 saniyede bir yenilenir |
+| Raporlar | ✅ | Sefer tarifesi uyumu, aksaklık ve yayın kesintisi, ekran kontrolleri (Excel/PDF) |
+
+## Gerçek kullanıma geçiş ve Mac kurulumu (sürüm 0.2)
+
+| Özellik | Durum | Not |
+|---|---|---|
+| Demo verilerini temizleme | ✅ | Yalnızca sistem yöneticisi. “SİL” onayı ve yeni güçlü parola zorunlu. Önce otomatik güvenlik yedeği alınır. Bölge ve güzergâhlar isteğe bağlı olarak korunur. Simülasyon kapanır |
+| Excel ile toplu personel ve ekran aktarımı | ✅ | Şablon indirilir. Önce kontrol edilir, hata varken hiçbir şey kaydedilmez. Aktarımdan önce yedek alınır. Geçici parolalar yalnızca bir kez gösterilir |
+| Kurumsal logo ve yazı tipi | ✅ | **Yalnızca yönetici yüklerse kullanılır; tahminle logo veya font eklenmez.** SVG/PNG/JPG/WebP logo (≤2 MB, komut içeren SVG reddedilir), WOFF2/WOFF/TTF/OTF yazı tipi |
+| Mac'te arka planda çalışma | ✅* | LaunchAgent (`com.pixel.field`): oturum açılınca başlar, kapanırsa yeniden başlar. Uygulamalar klasöründe Dock'a sürüklenebilen “PiXeL FIELD” simgesi. *Betik Linux'ta test edildi; gerçek bir Mac'te bu ortamdan denenemedi |
+| Günlük yedeğin iCloud Drive kopyası | ✅* | Her yedek `iCloud Drive/PiXeL FIELD Yedekler` klasörüne de yazılır (son 30). *macOS gizlilik ayarı arka plan işleminin iCloud'a yazmasını engelleyebilir; bu durumda hata Ayarlar → Sistem kartında görünür, yedekler yine `~/PiXeL-Field/data/backups` içinde alınır |
+| Veriyi koruyarak güncelleme | ✅ | Masaüstündeki “PiXeL FIELD Güncelle” simgesi: hizmeti durdurur, yedek alır, yeni sürümü kurar, yeniden başlatır |
+
 ## GPS ve cihaz entegrasyonu
 
 | Özellik | Durum | Not |

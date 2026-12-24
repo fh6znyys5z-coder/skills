@@ -82,7 +82,7 @@ function watch(page, who) {
     await sp.locator('.badge', { hasText: 'Tamamlandı' }).first().waitFor();
   });
   await step('Fotoğraflı arıza bildirimi', async () => {
-    await sp.click('#plus'); await sp.getByRole('button', { name: /Arıza bildir/ }).click();
+    await sp.click('#plus'); await sp.click('[data-a=fault]');
     await sp.locator('[data-cat]').first().click();
     await sp.click('[data-sev=high]');
     await sp.fill('textarea[name=description]', 'Ekranın sağ üst köşesinde titreme var.');
@@ -92,8 +92,30 @@ function watch(page, who) {
     await sp.click('.modal-foot button.primary');
     await sp.getByText(/Arıza bildirimi #\d+ oluşturuldu/).waitFor();
   });
+  await step('Ekran kontrol listesi (mesai başı)', async () => {
+    await sp.click('[data-go="/personel"]'); await sp.getByText('Bugünkü sefer tarifem').waitFor();
+    await sp.click('#qCheck'); await sp.locator('.chk-row').first().waitFor();
+    await sp.click('[data-allok]');
+    await sp.locator('.chk-row[data-k=clean] [data-v=fail]').click();
+    await sp.fill('textarea[name=note]', 'Ekran tozluydu, silindi.');
+    await shot(sp, '08b-ekran-kontrol');
+    await sp.click('.modal-foot button.primary');
+    await sp.getByText(/Kontrol kaydedildi/).waitFor();
+  });
+  await step('Aksaklık bildir ve giderildi olarak kapat', async () => {
+    await sp.click('#plus'); await sp.click('[data-a=incident]');
+    await sp.locator('[data-cat]:has(input[value=route_blocked])').click();
+    await sp.click('[data-aff="0"]');
+    await sp.fill('textarea[name=description]', 'Cadde yol çalışması nedeniyle kapalı.');
+    await shot(sp, '08c-aksaklik');
+    await sp.click('.modal-foot button.primary');
+    await sp.getByText(/Aksaklık #\d+ bildirildi/).waitFor();
+    await sp.locator('[data-closeinc]').first().waitFor(); await shot(sp, '08d-aksaklik-banner');
+    await sp.locator('[data-closeinc]').first().click(); await sp.fill('input[name=resolution]', 'Paralel sokaktan devam edildi');
+    await sp.click('.modal-foot button.primary'); await sp.getByText(/Aksaklık kapatıldı/).waitFor();
+  });
   await step('İzin talebi oluşturma', async () => {
-    await sp.click('#plus'); await sp.getByRole('button', { name: /İzin talebi/ }).click();
+    await sp.click('#plus'); await sp.click('[data-a=leave]');
     await sp.fill('textarea[name=reason]', 'Aile ziyareti');
     await sp.click('.modal-foot button.primary');
     await sp.getByText('İzin talebiniz yöneticinize iletildi.').waitFor();
@@ -101,7 +123,7 @@ function watch(page, who) {
   await step('Çevrimdışı batarya kaydı + otomatik senkronizasyon', async () => {
     await sctx.setOffline(true);
     await sp.evaluate(() => window.dispatchEvent(new Event('offline')));
-    await sp.click('#plus'); await sp.getByRole('button', { name: /Batarya değişimi/ }).click();
+    await sp.click('#plus'); await sp.click('[data-a=battery]');
     await sp.fill('input[name=battery_code]', 'BT-W999');
     await sp.click('.modal-foot button.primary');
     await sp.getByText(/Çevrimdışısınız/).waitFor();
@@ -189,6 +211,25 @@ function watch(page, who) {
     await ap.selectOption('.modal select[name=status]', 'resolved'); await ap.fill('.modal textarea[name=resolution]', 'Modül değiştirildi.');
     await ap.getByRole('button', { name: 'Kaydet' }).click(); await ap.getByText(/Arıza kaydı güncellendi/).waitFor(); await shot(ap, '29-ariza');
   });
+  await step('Saha durumu: sefer uyumu, açık aksaklıklar, kontrol bekleyenler', async () => {
+    await ap.goto(BASE + '/yonetim/saha'); await ap.getByText('Bugünkü seferler').waitFor(); await ap.getByText('Devam eden aksaklıklar').waitFor();
+    await ap.waitForTimeout(300); await shot(ap, '29b-saha-durumu');
+    await ap.locator('[data-inc]').first().click(); await ap.getByRole('button', { name: /Şimdi kapat/ }).click(); await ap.getByText('Aksaklık kapatıldı.').waitFor();
+  });
+  await step('Sefer tarifesi: haftalık görünüm ve yeni sefer', async () => {
+    await ap.goto(BASE + '/yonetim/tarife'); await ap.getByText('Haftalık görünüm').waitFor(); await shot(ap, '29c-sefer-tarifesi');
+    await ap.click('#tNew'); await ap.locator('.days').waitFor();
+    await ap.locator('.days label').nth(0).click(); await ap.locator('.days label').nth(1).click(); await ap.locator('.days label').nth(2).click(); await ap.locator('.days label').nth(3).click(); await ap.locator('.days label').nth(4).click(); await ap.locator('.days label').nth(5).click();
+    await ap.locator('.days label').nth(6).click();
+    await ap.fill('input[name=start_time]', '19:00'); await ap.fill('input[name=end_time]', '21:00'); await ap.fill('input[name=title]', 'Akşam seferi');
+    await ap.click('.modal-foot button.primary'); await ap.getByText('Sefer kaydedildi.').waitFor();
+    await ap.getByText('Akşam seferi').waitFor();
+  });
+  await step('Kontrol ve aksaklık kayıtları, sefer uyumu sekmesi', async () => {
+    await ap.goto(BASE + '/yonetim/kontrol'); await ap.getByText('Ekran tozluydu').first().waitFor(); await shot(ap, '29d-kontroller');
+    await ap.click('[data-tab=incidents]'); await ap.getByText('Cadde yol çalışması').first().waitFor();
+    await ap.click('[data-tab=compliance]'); await ap.locator('#cv').waitFor(); await shot(ap, '29e-sefer-uyumu');
+  });
   await step('Prim hesaplama, avans ve dönem onayı', async () => {
     await ap.goto(BASE + '/yonetim/hakedis'); await ap.getByText('Toplam net hak ediş').waitFor();
     await ap.click('#adv'); await ap.fill('.modal input[name=amount]', '500'); await ap.fill('.modal input[name=note]', 'E2E avans');
@@ -214,7 +255,7 @@ function watch(page, who) {
   });
   await step('Araç ve cihaz telemetrisi (simülasyon/gerçek ayrımı)', async () => { await ap.goto(BASE + '/yonetim/araclar'); await ap.getByText('HW-PLAYER-TEST').waitFor(); await shot(ap, '33-araclar'); });
   await step('Ayarlar, yedekleme ve denetim kaydı', async () => {
-    await ap.goto(BASE + '/yonetim/ayarlar'); await ap.click('#bk'); await ap.getByText(/Yedek alındı/).waitFor(); await shot(ap, '34-ayarlar');
+    await ap.goto(BASE + '/yonetim/ayarlar'); await ap.getByText('Gerçek kullanıma geç').waitFor(); await ap.getByText('Kurumsal kimlik').waitFor(); await ap.click('#bk'); await ap.getByText(/Yedek alındı/).waitFor(); await shot(ap, '34-ayarlar');
     await ap.goto(BASE + '/yonetim/denetim'); await ap.getByText('payroll_approve').first().waitFor(); await shot(ap, '35-denetim');
   });
   await step('Tablet görünümü (iPad)', async () => {

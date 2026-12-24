@@ -33,6 +33,16 @@ function createApp() {
   app.use(express.json({ limit: '8mb' }));
 
   app.get('/api/health', (req, res) => res.json({ ok: true, app: 'PiXeL FIELD', version: require('../package.json').version, time: new Date().toISOString(), tz: 'Europe/Istanbul' }));
+  const brand = require('./services/brand');
+  app.get('/api/brand', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.json(brand.publicInfo()); });
+  app.get('/brand/:name', (req, res) => {
+    const f = brand.filePath(req.params.name);
+    if (!f) throw new HttpError(404, 'Dosya bulunamadı.');
+    // Yüklenen SVG doğrudan açılsa bile komut çalıştıramaz.
+    res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.type(f.type).sendFile(f.path);
+  });
   app.use('/api/auth', require('./routes/auth'));
   app.use('/api/me', require('./routes/staff'));
   app.use('/api/admin', require('./routes/admin'));
@@ -45,8 +55,9 @@ function createApp() {
     const name = req.params.name;
     if (!/^[0-9a-f-]{36}\.(jpg|png|webp)$/.test(name)) throw new HttpError(404, 'Dosya bulunamadı.');
     if (req.user.role === 'staff') {
-      const own = db.get().prepare('SELECT 1 FROM faults WHERE photo = ? AND user_id = ? UNION SELECT 1 FROM field_reports WHERE photo = ? AND user_id = ?')
-        .get(name, req.user.id, name, req.user.id);
+      const own = db.get().prepare(`SELECT 1 FROM faults WHERE photo = ?1 AND user_id = ?2 UNION SELECT 1 FROM field_reports WHERE photo = ?1 AND user_id = ?2
+        UNION SELECT 1 FROM screen_checks WHERE photo = ?1 AND user_id = ?2 UNION SELECT 1 FROM incidents WHERE photo = ?1 AND user_id = ?2`)
+        .get(name, req.user.id);
       if (!own) throw new HttpError(403, 'Bu dosyaya erişim yetkiniz yok.');
     }
     const p = path.join(ops.UPLOAD_DIR(), name);

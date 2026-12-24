@@ -3,10 +3,10 @@
 // - API isteklerini ASLA önbelleğe almaz (kişisel veri cihazda kalıcı tutulmaz).
 // - Background Sync destekleyen tarayıcılarda kuyruğu arka planda gönderir.
 importScripts('/js/queue.js');
-const VERSION = 'pxf-v1';
+const VERSION = 'pxf-v2';
 const SHELL = [
   '/', '/index.html', '/css/app.css', '/js/app.js', '/js/core.js', '/js/queue.js', '/js/theme-init.js', '/js/map.js',
-  '/js/staff.js', '/js/admin.js', '/vendor/leaflet/leaflet.js', '/vendor/leaflet/leaflet.css', '/vendor/icons.svg',
+  '/js/staff.js', '/js/admin.js', '/js/admin-field.js', '/vendor/leaflet/leaflet.js', '/vendor/leaflet/leaflet.css', '/vendor/icons.svg',
   '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png'
 ];
 
