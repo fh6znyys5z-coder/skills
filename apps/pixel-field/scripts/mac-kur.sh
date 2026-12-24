@@ -149,7 +149,9 @@ if [ "$OS_NAME" = "Darwin" ]; then
   say "Arka plan hizmeti kuruluyor (oturum açılınca otomatik başlar)"
   PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
   mkdir -p "$HOME/Library/LaunchAgents"
-  launchctl bootout "gui/$(id -u)/$LABEL" >/dev/null 2>&1 || launchctl unload "$PLIST" >/dev/null 2>&1 || true
+  launchctl bootout "gui/$(id -u)/$LABEL" >/dev/null 2>&1 || true
+  launchctl bootout "user/$(id -u)/$LABEL" >/dev/null 2>&1 || true
+  launchctl unload "$PLIST" >/dev/null 2>&1 || true
   stop_old
   cat > "$PLIST" <<PL
 <?xml version="1.0" encoding="UTF-8"?>
@@ -181,7 +183,7 @@ PL
   APPB="$APPS/PiXeL FIELD.app"
   cat > "$TMP/open.applescript" <<'AS'
 try
-  do shell script "for i in $(seq 1 20); do curl -fs http://localhost:3000/api/health >/dev/null && exit 0; launchctl kickstart gui/$(id -u)/com.pixel.field >/dev/null 2>&1; sleep 1; done; exit 0"
+  do shell script "for i in $(seq 1 20); do curl -fs http://localhost:3000/api/health >/dev/null && exit 0; launchctl kickstart gui/$(id -u)/com.pixel.field >/dev/null 2>&1 || launchctl kickstart user/$(id -u)/com.pixel.field >/dev/null 2>&1; sleep 1; done; exit 0"
 end try
 open location "http://localhost:3000/yonetim"
 AS
@@ -224,7 +226,7 @@ cat > "$DESK/PiXeL FIELD Güncelle.command" <<SH
 #!/bin/bash
 echo "PiXeL FIELD güncelleniyor. Verileriniz (personel, kayıtlar, yedekler) korunur."
 echo "Güncellemeden önce otomatik yedek alınır."
-launchctl bootout "gui/\$(id -u)/$LABEL" >/dev/null 2>&1 || true
+launchctl bootout "gui/\$(id -u)/$LABEL" >/dev/null 2>&1 || launchctl bootout "user/\$(id -u)/$LABEL" >/dev/null 2>&1 || launchctl unload "\$HOME/Library/LaunchAgents/$LABEL.plist" >/dev/null 2>&1 || true
 if [ -f "$DATA/pixel-field.db" ]; then
   mkdir -p "$DATA/backups"
   "$NODE_BIN/node" --disable-warning=ExperimentalWarning -e 'const {DatabaseSync}=require("node:sqlite");const d=new DatabaseSync(process.argv[1]);d.exec("VACUUM INTO \x27"+process.argv[2].replace(/\x27/g,"\x27\x27")+"\x27");d.close()' \
