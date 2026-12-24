@@ -129,11 +129,17 @@ elif [ -d "$ICLOUD" ]; then BK="$ICLOUD/PiXeL FIELD Yedekler"
 else BK="$HOME/Documents/PiXeL FIELD Yedekler"; fi
 mkdir -p "$BK" 2>/dev/null || true
 
-# Elle başlatılmış eski sunucuyu (yalnızca bu kurulumunkini) durdur
+# Elle başlatılmış eski PiXeL FIELD sunucusunu durdur (3000'de PiXeL FIELD cevap veriyorsa).
+# Eski başlatıcı sunucuyu göreli yolla çalıştırdığından süreç adına değil, sağlık yanıtına bakılır.
 stop_old() {
   command -v lsof >/dev/null 2>&1 || return 0
+  curl -fs --max-time 3 http://localhost:3000/api/health 2>/dev/null | grep -q '"app":"PiXeL FIELD"' || return 0
   for pid in $(lsof -nP -tiTCP:3000 -sTCP:LISTEN 2>/dev/null || true); do
-    if ps -o command= -p "$pid" 2>/dev/null | grep -q "$HOME_DIR"; then kill "$pid" 2>/dev/null || true; fi
+    if ps -o command= -p "$pid" 2>/dev/null | grep -q "node"; then echo "Eski PiXeL FIELD sunucusu kapatılıyor (süreç $pid)"; kill "$pid" 2>/dev/null || true; fi
+  done
+  for i in 1 2 3 4 5; do lsof -nP -tiTCP:3000 -sTCP:LISTEN >/dev/null 2>&1 || return 0; sleep 1; done
+  for pid in $(lsof -nP -tiTCP:3000 -sTCP:LISTEN 2>/dev/null || true); do
+    ps -o command= -p "$pid" 2>/dev/null | grep -q "node" && kill -9 "$pid" 2>/dev/null || true
   done
 }
 
@@ -260,8 +266,12 @@ echo "Yedeklerin kopyası: $BK"
 
 if [ "$OS_NAME" = "Darwin" ]; then
   for i in $(seq 1 30); do curl -fs http://localhost:3000/api/health >/dev/null 2>&1 && break; sleep 1; done
-  if curl -fs http://localhost:3000/api/health >/dev/null 2>&1; then
+  WANT="$(grep -m1 '"version"' "$APP/package.json" | sed -E 's/.*"([0-9.]+)".*/\1/')"
+  if curl -fs http://localhost:3000/api/health 2>/dev/null | grep -q "\"version\":\"$WANT\""; then
+    echo "Çalışan sürüm: $WANT"
     [ -n "${PIXEL_NO_OPEN:-}" ] || open "http://localhost:3000/yonetim"
+  elif curl -fs http://localhost:3000/api/health >/dev/null 2>&1; then
+    echo "UYARI: 3000 adresinde başka bir sürüm çalışıyor. Mac'i yeniden başlatın ya da 'PiXeL FIELD Güncelle'yi tekrar çalıştırın."
   else
     echo "Sunucu başlamadı. Hata kaydı: $HOME_DIR/logs/hata.log"; tail -n 20 "$HOME_DIR/logs/hata.log" 2>/dev/null || true
   fi
