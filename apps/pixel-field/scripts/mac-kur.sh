@@ -250,7 +250,7 @@ done
 SH
 chmod +x "$DESK/PiXeL FIELD iPad Bağlantısı.command"
 
-say "${PIXEL_UPDATE:+Güncelleme}${PIXEL_UPDATE:-Kurulum} tamam"
+if [ -n "${PIXEL_UPDATE:-}" ]; then say "Güncelleme tamam"; else say "Kurulum tamam"; fi
 echo "Açmak için: $START_MSG."
 [ "$OS_NAME" = "Darwin" ] && echo "İpucu: Uygulamalar klasöründeki simgeyi Dock'a sürükleyin; Mac her açıldığında sunucu kendiliğinden başlar."
 echo "Adres: http://localhost:3000/yonetim"
