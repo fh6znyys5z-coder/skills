@@ -32,6 +32,16 @@ npm run seed         # data/pixel-field.db dosyasını silip yeniden üretir
 | `http://localhost:3000/personel` | Personel uygulaması |
 | `http://localhost:3000/yonetim` | Yönetim paneli |
 
+### Mac'te tek komutla kurulum
+
+Terminal'e yapıştırın (yönetici parolası istemez, Node.js'i de kendisi indirir):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/fh6znyys5z-coder/skills/claude/gifted-fermat-4khgrq/apps/pixel-field/scripts/mac-kur.sh | bash
+```
+
+Kurulum `~/PiXeL-Field` klasörüne yapılır; masaüstüne **PiXeL FIELD Başlat** ve **PiXeL FIELD iPad Bağlantısı** simgeleri eklenir.
+
 ### Demo hesapları (örnek veri)
 
 | Hesap | Personel no | Parola |

@@ -45,7 +45,7 @@ else
   tar -xzf "$TMP/node.tgz" -C "$NODE_DIR" --strip-components=1
   NODE_BIN="$NODE_DIR/bin"
 fi
-export PATH="$NODE_BIN:$PATH"
+export PATH="$NODE_BIN:$PATH"; export NPM_CONFIG_UPDATE_NOTIFIER=false
 echo "Node.js $(node -v)"
 
 # 2) Uygulama kodu (veriler data/ klasöründe korunur)
