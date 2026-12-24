@@ -237,6 +237,19 @@ echo; read -r -p "Bitti. Kapatmak için Enter'a basın"
 SH
 chmod +x "$DESK/PiXeL FIELD Güncelle.command"
 
+# Giriş kurtarma: yönetici hesabı oluşturur / parolasını sıfırlar, kilidi kaldırır
+cat > "$DESK/PiXeL FIELD Giriş Sıfırla.command" <<SH
+#!/bin/bash
+echo "PiXeL FIELD giriş sıfırlama: yönetici hesabı için yeni parola üretilir. Diğer veriler değişmez."
+read -r -p "Personel no (boş bırakırsanız YONETICI): " NO
+PIXEL_DATA_DIR="$DATA" "$NODE_BIN/node" --disable-warning=ExperimentalWarning "$APP/scripts/yonetici.js" "\${NO:-YONETICI}" || { read -r -p "Hata. Kapatmak için Enter'a basın"; exit 1; }
+echo "Bu bilgileri bir yere yazın; pencere kapanınca tekrar gösterilmez."
+launchctl kickstart -k "gui/\$(id -u)/$LABEL" >/dev/null 2>&1 || launchctl kickstart -k "user/\$(id -u)/$LABEL" >/dev/null 2>&1 || true
+sleep 4; open "http://localhost:3000/yonetim"
+echo; read -r -p "Kapatmak için Enter'a basın"
+SH
+chmod +x "$DESK/PiXeL FIELD Giriş Sıfırla.command"
+
 # iPad için geçici HTTPS adresi
 cat > "$DESK/PiXeL FIELD iPad Bağlantısı.command" <<SH
 #!/bin/bash
