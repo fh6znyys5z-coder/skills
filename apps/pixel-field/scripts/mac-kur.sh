@@ -1,15 +1,17 @@
 #!/bin/bash
-# PiXeL FIELD — tek komutla kurulum (macOS; Linux'ta da çalışır)
-# Kullanım (Terminal):
-#   curl -fsSL https://raw.githubusercontent.com/fh6znyys5z-coder/skills/claude/gifted-fermat-4khgrq/apps/pixel-field/scripts/mac-kur.sh | bash
-# Yönetici parolası istemez; her şey ~/PiXeL-Field klasörüne kurulur. Silmek için o klasörü çöpe atmanız yeterli.
+# PiXeL FIELD — kurulum ve güncelleme (macOS; Linux'ta da çalışır)
+# Kod gizli GitHub deposundadır (fh6znyys5z-coder/PiXeL-Saha-Kontrol). İlk çalıştırmada yalnızca bu depoyu
+# okuyabilen bir GitHub erişim anahtarı sorulur ve macOS Anahtar Zinciri'ne kaydedilir (Linux: ~/PiXeL-Field/.github-token, izin 600).
+# Yönetici parolası istemez; her şey ~/PiXeL-Field klasörüne kurulur. Veriler (data/) güncellemelerde korunur.
 set -euo pipefail
 
 # Tüm betik önce okunur, sonra çalışır (curl | bash ile güvenli)
 main() {
 
-BRANCH="claude/gifted-fermat-4khgrq"
-REPO="fh6znyys5z-coder/skills"
+REPO="fh6znyys5z-coder/PiXeL-Saha-Kontrol"
+# Önce ana dal denenir; ana dalda henüz uygulama yoksa taşıma dalı kullanılır.
+BRANCHES="${PIXEL_BRANCH:-main claude/pixel-field-tasima}"
+KC_SERVICE="pixel-field-github"
 HOME_DIR="${PIXEL_HOME:-$HOME/PiXeL-Field}"
 APP="$HOME_DIR/app"
 DATA="$HOME_DIR/data"
@@ -20,7 +22,47 @@ say() { printf '\n\033[1;34m▶ %s\033[0m\n' "$1"; }
 fail() { printf '\n\033[1;31m✘ %s\033[0m\n' "$1"; exit 1; }
 
 mkdir -p "$HOME_DIR" "$DATA"
-TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+TMP="$(mktemp -d)"; trap 'rm -rf "$TMP" ${PIXEL_CLEAN_TMP:+"$PIXEL_CLEAN_TMP"}' EXIT
+
+# 0) GitHub erişim anahtarı (gizli depo için)
+TOKEN_FILE="$HOME_DIR/.github-token"
+read_token() {
+  if [ -n "${PIXEL_GITHUB_TOKEN:-}" ]; then printf '%s' "$PIXEL_GITHUB_TOKEN"; return; fi
+  if command -v security >/dev/null 2>&1; then security find-generic-password -a "$USER" -s "$KC_SERVICE" -w 2>/dev/null && return; fi
+  [ -f "$TOKEN_FILE" ] && cat "$TOKEN_FILE"
+}
+save_token() {
+  if command -v security >/dev/null 2>&1; then
+    security add-generic-password -U -a "$USER" -s "$KC_SERVICE" -l "PiXeL FIELD GitHub" -w "$1" >/dev/null 2>&1 && return
+  fi
+  ( umask 077; printf '%s' "$1" > "$TOKEN_FILE" )
+}
+token_ok() { [ "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $1" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$REPO")" = "200" ]; }
+TOKEN=""
+if [ -z "${PIXEL_SRC:-}" ]; then TOKEN="$(read_token || true)"; fi
+unset PIXEL_GITHUB_TOKEN
+if [ -z "${PIXEL_SRC:-}" ] && { [ -z "$TOKEN" ] || ! token_ok "$TOKEN"; }; then
+  [ -n "$TOKEN" ] && echo "Kayıtlı GitHub anahtarı geçersiz veya süresi dolmuş."
+  [ -r /dev/tty ] || fail "GitHub anahtarı gerekiyor ama soru sorulamıyor. Komutu Terminal'de çalıştırın."
+  cat <<'TXT'
+
+PiXeL FIELD kodu gizli bir GitHub deposunda. Bir kereye mahsus, yalnızca bu depoyu OKUYABİLEN bir anahtar gerekiyor:
+  1) Tarayıcıda açın: https://github.com/settings/personal-access-tokens/new
+  2) Token name: PiXeL FIELD Mac   ·   Expiration: 1 yıl (veya en uzun seçenek)
+  3) Repository access: "Only select repositories" → PiXeL-Saha-Kontrol
+  4) Permissions → Repository permissions → Contents: "Read-only"  (başka izin vermeyin)
+  5) "Generate token" → çıkan github_pat_... ile başlayan anahtarı kopyalayın
+Anahtar ekranda görünmez; Mac'in Anahtar Zinciri'nde saklanır, depoya veya kayıt dosyalarına yazılmaz.
+TXT
+  for try in 1 2 3; do
+    printf '\nAnahtarı yapıştırıp Enter'"'"'a basın: ' > /dev/tty
+    IFS= read -rs TOKEN < /dev/tty; echo > /dev/tty
+    TOKEN="$(printf '%s' "$TOKEN" | tr -d '[:space:]')"
+    if [ -n "$TOKEN" ] && token_ok "$TOKEN"; then save_token "$TOKEN"; echo "Anahtar doğrulandı ve kaydedildi."; break; fi
+    echo "Anahtar çalışmadı (depoya erişimi yok veya hatalı kopyalandı)."; TOKEN=""
+  done
+  [ -n "$TOKEN" ] || fail "GitHub anahtarı doğrulanamadı. Adımları kontrol edip tekrar deneyin."
+fi
 
 # 1) Node.js (22.13+). Uygunu yoksa yalnızca bu klasöre indirilir.
 node_ok() { "$1" -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=13)?0:1)' 2>/dev/null; }
@@ -49,12 +91,27 @@ export PATH="$NODE_BIN:$PATH"; export NPM_CONFIG_UPDATE_NOTIFIER=false
 echo "Node.js $(node -v)"
 
 # 2) Uygulama kodu (veriler data/ klasöründe korunur)
-say "PiXeL FIELD indiriliyor"
-curl -fsSL "https://codeload.github.com/$REPO/tar.gz/refs/heads/$BRANCH" -o "$TMP/src.tgz" || fail "GitHub'dan indirilemedi."
-mkdir -p "$TMP/src"; tar -xzf "$TMP/src.tgz" -C "$TMP/src"
-SRC="$(find "$TMP/src" -maxdepth 3 -type d -path '*/apps/pixel-field' | head -1)"
-[ -n "$SRC" ] || fail "İndirilen pakette uygulama bulunamadı."
-rm -rf "$APP"; mv "$SRC" "$APP"
+if [ -n "${PIXEL_SRC:-}" ]; then
+  SRC="$PIXEL_SRC"
+else
+  say "PiXeL FIELD indiriliyor"
+  SRC=""
+  for BR in $BRANCHES; do
+    rm -rf "$TMP/src"; mkdir -p "$TMP/src"
+    if curl -fsSL -H "Authorization: Bearer $TOKEN" -H 'Accept: application/vnd.github+json' \
+         "https://api.github.com/repos/$REPO/tarball/$BR" -o "$TMP/src.tgz" 2>/dev/null \
+       && tar -xzf "$TMP/src.tgz" -C "$TMP/src" 2>/dev/null; then
+      CAND="$(find "$TMP/src" -mindepth 1 -maxdepth 1 -type d | head -1)"
+      if [ -n "$CAND" ] && [ -f "$CAND/package.json" ] && [ -f "$CAND/server/index.js" ]; then SRC="$CAND"; echo "Dal: $BR"; break; fi
+    fi
+  done
+  [ -n "$SRC" ] || fail "GitHub'dan indirilemedi. İnternet bağlantısını ve anahtarın depoya erişimini kontrol edin."
+  # İndirilen sürümün kurulum betiği daha yeniyse kurulum onunla sürer
+  if [ -f "$SRC/scripts/mac-kur.sh" ]; then
+    PIXEL_SRC="$SRC" PIXEL_CLEAN_TMP="$TMP" exec bash "$SRC/scripts/mac-kur.sh"
+  fi
+fi
+rm -rf "$APP"; cp -R "$SRC" "$APP"
 
 say "Bağımlılıklar kuruluyor (1-2 dakika)"
 ( cd "$APP" && npm install --omit=dev --no-audit --no-fund --loglevel=error )
@@ -63,7 +120,7 @@ say "Bağımlılıklar kuruluyor (1-2 dakika)"
 mkdir -p "$DESK" "$HOME_DIR/logs"
 OS_NAME="$(uname -s)"
 LABEL="com.pixel.field"
-INSTALL_URL="https://raw.githubusercontent.com/$REPO/$BRANCH/apps/pixel-field/scripts/mac-kur.sh"
+
 
 # Yedeklerin bir kopyası: iCloud Drive varsa oraya, yoksa Belgeler'e
 ICLOUD="$HOME/Library/Mobile Documents/com~apple~CloudDocs"
@@ -167,7 +224,7 @@ if [ -f "$DATA/pixel-field.db" ]; then
   "$NODE_BIN/node" --disable-warning=ExperimentalWarning -e 'const {DatabaseSync}=require("node:sqlite");const d=new DatabaseSync(process.argv[1]);d.exec("VACUUM INTO \x27"+process.argv[2].replace(/\x27/g,"\x27\x27")+"\x27");d.close()' \
     "$DATA/pixel-field.db" "$DATA/backups/pixel-field-\$(date +%Y%m%d-%H%M%S)-preupdate.db" && echo "Yedek alındı." || echo "Uyarı: güncelleme öncesi yedek alınamadı."
 fi
-curl -fsSL "$INSTALL_URL" | PIXEL_UPDATE=1 bash
+cp "$APP/scripts/mac-kur.sh" "\${TMPDIR:-/tmp}/pixel-field-kur.sh" && PIXEL_UPDATE=1 bash "\${TMPDIR:-/tmp}/pixel-field-kur.sh"
 echo; read -r -p "Bitti. Kapatmak için Enter'a basın"
 SH
 chmod +x "$DESK/PiXeL FIELD Güncelle.command"

@@ -1,5 +1,7 @@
 # PiXeL FIELD
 
+> **Taşındı.** Uygulamanın güncel kodu artık gizli **fh6znyys5z-coder/PiXeL-Saha-Kontrol** deposundadır. Bu klasör eski kopyadır ve yakında kaldırılacaktır. `scripts/mac-kur.sh` yalnızca köprü olarak tutulur: GitHub erişim anahtarını sorar, kodu yeni depodan indirir ve kurulumu orada sürdürür.
+
 **PiXeL Digital Display Network** için saha operasyonu ve personel yönetim uygulaması: çalışan prototip.
 *Görünürlük Gelecektir.*
 
